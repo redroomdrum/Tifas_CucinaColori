@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+
+<AnchorPane id="AnchorPane" prefHeight="850.0" prefWidth="1040.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/8.0.171" fx:controller="cucinacolorigestione.MagazzinoController">
+   <children>
+      <Button fx:id="jb_cerca" layoutX="14.0" layoutY="811.0" mnemonicParsing="false" onMouseClicked="#cercaBtnClick" prefHeight="30.0" prefWidth="150.0" text="CERCA" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="675.0">
+         <font>
+            <Font name="Verdana" size="16.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Label layoutX="14.0" layoutY="749.0" text="Fornitore:" AnchorPane.bottomAnchor="90.0" AnchorPane.leftAnchor="14.0">
+         <font>
+            <Font name="Verdana" size="18.0" />
+         </font>
+      </Label>
+      <Label layoutX="14.0" layoutY="697.0" text="Prodotto:" AnchorPane.bottomAnchor="130.0" AnchorPane.leftAnchor="14.0">
+         <font>
+            <Font name="Verdana" size="18.0" />
+         </font>
+      </Label>
+      <ComboBox fx:id="jb_fornitore" editable="true" layoutX="115.0" layoutY="736.0" prefWidth="250.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="85.0" AnchorPane.leftAnchor="115.0" AnchorPane.rightAnchor="675.0" />
+      <TextField fx:id="jtf_prodotto" layoutX="115.0" layoutY="696.0" AnchorPane.bottomAnchor="128.0" AnchorPane.leftAnchor="115.0" AnchorPane.rightAnchor="675.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+      </TextField>
+      <TableView fx:id="jt_view_dati" layoutX="15.0" layoutY="14.0" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="180.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+         <columns>
+            <TableColumn fx:id="colCodice" editable="false" maxWidth="80.0" minWidth="80.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
+            <TableColumn fx:id="colNome" editable="false" maxWidth="310.0" minWidth="310.0" prefWidth="310.0" resizable="false" sortable="false" text="Nome" />
+            <TableColumn fx:id="colFornitore" editable="false" maxWidth="170.0" minWidth="170.0" prefWidth="170.0" resizable="false" sortable="false" text="Fornitore" />
+            <TableColumn fx:id="colGiacAttuale" editable="false" maxWidth="145.0" minWidth="145.0" prefWidth="145.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Giac. attuale" />
+            <TableColumn fx:id="colScortaMin" editable="false" maxWidth="145.0" minWidth="145.0" prefWidth="145.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Scorta min." />
+            <TableColumn fx:id="colConsumoMedio" editable="false" maxWidth="145.0" minWidth="145.0" prefWidth="145.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Consumo medio mensile" />
+         </columns>
+      </TableView>
+   </children>
+</AnchorPane>

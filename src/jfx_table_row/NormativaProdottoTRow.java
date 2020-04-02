@@ -1,0 +1,77 @@
+package jfx_table_row;
+
+import javafx.beans.property.SimpleStringProperty;
+
+/**
+ *
+ * @author t.bernasconi
+ */
+public class NormativaProdottoTRow 
+{
+    private SimpleStringProperty normativa = new SimpleStringProperty("");
+    private SimpleStringProperty anno = new SimpleStringProperty("");
+    private SimpleStringProperty versione = new SimpleStringProperty("");
+    private SimpleStringProperty classe = new SimpleStringProperty("");
+    private SimpleStringProperty conformita = new SimpleStringProperty("");
+    private SimpleStringProperty commenti = new SimpleStringProperty("");
+
+    public String getNormativa()
+    {
+	return normativa.get();
+    }
+
+    public void setNormativa(String normativa)
+    {
+	this.normativa.set(normativa);
+    }
+
+    public String getAnno()
+    {
+	return anno.get();
+    }
+
+    public void setAnno(String anno)
+    {
+	this.anno.set(anno);
+    }
+
+    public String getVersione()
+    {
+	return versione.get();
+    }
+
+    public void setVersione(String versione)
+    {
+	this.versione.set(versione);
+    }
+
+    public String getClasse()
+    {
+	return classe.get();
+    }
+
+    public void setClasse(String classe)
+    {
+	this.classe.set(classe);
+    }
+
+    public String getConformita()
+    {
+	return conformita.get();
+    }
+
+    public void setConformita(String conformita)
+    {
+	this.conformita.set(conformita);
+    }
+
+    public String getCommenti()
+    {
+	return commenti.get();
+    }
+
+    public void setCommenti(String commenti)
+    {
+	this.commenti.set(commenti);
+    }
+}

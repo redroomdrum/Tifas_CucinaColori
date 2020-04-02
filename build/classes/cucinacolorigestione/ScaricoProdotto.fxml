@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+
+<AnchorPane id="AnchorPane" prefHeight="720.0" prefWidth="960.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/8.0.171" fx:controller="cucinacolorigestione.ScaricoProdottoController">
+   <children>
+      <Label layoutX="47.0" layoutY="40.0" prefHeight="28.0" prefWidth="85.0" text="Prodotto:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+         <font>
+            <Font name="Verdana" size="18.0" />
+         </font>
+      </Label>
+      <TextField fx:id="jtf_prod" layoutX="111.0" layoutY="13.0" onKeyReleased="#jtfProdKeyReleased" AnchorPane.leftAnchor="105.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+      </TextField>
+      <TableView fx:id="jt_view" layoutX="57.0" layoutY="66.0" onMouseClicked="#jtViewMouseClick" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="55.0">
+         <columns>
+            <TableColumn fx:id="colCodice" editable="false" maxWidth="125.0" minWidth="125.0" prefWidth="125.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
+            <TableColumn fx:id="colNome" editable="false" maxWidth="470.0" minWidth="470.0" prefWidth="470.0" resizable="false" sortable="false" text="Nome" />
+            <TableColumn fx:id="colFornitore" editable="false" maxWidth="320.0" minWidth="320.0" prefWidth="320.0" resizable="false" sortable="false" text="Fornitore" />
+         </columns>
+      </TableView>
+      <AnchorPane fx:id="paneSilos" layoutX="14.0" layoutY="270.0" prefHeight="78.0" prefWidth="200.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="265.0">
+         <children>
+            <ImageView fx:id="jb_fine_lotto_silos" fitHeight="50.0" fitWidth="50.0" layoutX="14.0" layoutY="14.0" onMouseClicked="#fineLottoSilosBtnClick" pickOnBounds="true" preserveRatio="true" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <image>
+                  <Image url="@../img/empty_box.png" />
+               </image>
+            </ImageView>
+            <Label fx:id="jl_lotto_silos" layoutX="85.0" layoutY="14.0" prefHeight="50.0" text="Lotto attuale silos:" AnchorPane.leftAnchor="80.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Label>
+         </children>
+      </AnchorPane>
+      <AnchorPane fx:id="paneManuale" prefHeight="78.0" prefWidth="200.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="343.0">
+         <children>
+            <ImageView fx:id="jb_fine_lotto_man" fitHeight="50.0" fitWidth="50.0" layoutX="14.0" layoutY="14.0" onMouseClicked="#fineLottoManBtnClick" pickOnBounds="true" preserveRatio="true" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <image>
+                  <Image url="@../img/empty_box.png" />
+               </image>
+            </ImageView>
+            <Label fx:id="jl_lotto_man" layoutX="85.0" layoutY="14.0" prefHeight="50.0" text="Lotto attuale manuale:" AnchorPane.leftAnchor="80.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Label>
+         </children>
+      </AnchorPane>
+      <AnchorPane fx:id="paneCisterna" prefHeight="78.0" prefWidth="200.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="421.0">
+         <children>
+            <ImageView fx:id="jb_fine_lotto_cis" fitHeight="50.0" fitWidth="50.0" layoutX="14.0" layoutY="14.0" onMouseClicked="#fineLottoCisBtnClick" pickOnBounds="true" preserveRatio="true" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <image>
+                  <Image url="@../img/empty_box.png" />
+               </image>
+            </ImageView>
+            <Label fx:id="jl_lotto_cis" layoutX="85.0" layoutY="14.0" prefHeight="50.0" text="Lotto attuale cisterna:" AnchorPane.leftAnchor="80.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Label>
+         </children>
+      </AnchorPane>
+      <AnchorPane fx:id="paneLottiMag" layoutX="14.0" layoutY="499.0" prefHeight="200.0" prefWidth="200.0" style="-fx-border-color: black;" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="500.0">
+         <children>
+            <Button fx:id="jb_lotto_1" layoutX="14.0" layoutY="14.0" mnemonicParsing="false" onMouseClicked="#apriLotto" prefWidth="445.0" text="Button" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Button>
+            <Button fx:id="jb_lotto_2" layoutX="779.0" layoutY="15.0" mnemonicParsing="false" onMouseClicked="#apriLotto" prefWidth="445.0" text="Button" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Button>
+            <Button fx:id="jb_lotto_3" layoutX="24.0" layoutY="24.0" mnemonicParsing="false" onMouseClicked="#apriLotto" prefWidth="445.0" text="Button" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="60.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Button>
+            <Button fx:id="jb_lotto_4" layoutX="789.0" layoutY="25.0" mnemonicParsing="false" onMouseClicked="#apriLotto" prefWidth="445.0" text="Button" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="60.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Button>
+            <Button fx:id="jb_lotto_5" layoutX="34.0" layoutY="34.0" mnemonicParsing="false" onMouseClicked="#apriLotto" prefWidth="445.0" text="Button" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="106.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Button>
+            <Button fx:id="jb_lotto_6" layoutX="799.0" layoutY="35.0" mnemonicParsing="false" onMouseClicked="#apriLotto" prefWidth="445.0" text="Button" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="106.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Button>
+            <Button fx:id="jb_lotto_7" layoutX="44.0" layoutY="44.0" mnemonicParsing="false" onMouseClicked="#apriLotto" prefWidth="445.0" text="Button" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Button>
+            <Button fx:id="jb_lotto_8" layoutX="809.0" layoutY="45.0" mnemonicParsing="false" onMouseClicked="#apriLotto" prefWidth="445.0" text="Button" AnchorPane.bottomAnchor="14.0" AnchorPane.rightAnchor="14.0">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <font>
+                  <Font name="Verdana" size="18.0" />
+               </font>
+            </Button>
+         </children>
+      </AnchorPane>
+   </children>
+</AnchorPane>

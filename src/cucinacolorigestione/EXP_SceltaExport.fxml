@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+
+<AnchorPane id="AnchorPane" prefHeight="220.0" prefWidth="380.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/8.0.171" fx:controller="export_prodotti.EXP_SceltaExportController">
+   <children>
+      <Label fx:id="jl_titolo" layoutX="14.0" layoutY="14.0" text="Export quantità prodotti utilizzata" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+         <font>
+            <Font name="Verdana Bold" size="16.0" />
+         </font>
+      </Label>
+      <Label layoutX="14.0" layoutY="45.0" text="Data inizio:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="50.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+      </Label>
+      <DatePicker fx:id="jdc_data_inizio" layoutX="103.0" layoutY="47.0" AnchorPane.leftAnchor="100.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="47.0" />
+      <Label layoutX="25.0" layoutY="94.0" text="Data fine:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="90.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+      </Label>
+      <DatePicker fx:id="jdc_data_fine" layoutX="114.0" layoutY="96.0" AnchorPane.leftAnchor="100.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="87.0" />
+      <Label fx:id="jl_tipo" layoutX="14.0" layoutY="134.0" text="Tipo:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="130.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+      </Label>
+      <ComboBox fx:id="jcb_tipo" layoutX="100.0" layoutY="136.0" prefWidth="150.0" AnchorPane.leftAnchor="100.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="127.0" />
+      <Button fx:id="jb_crea_export" layoutX="14.0" layoutY="161.0" mnemonicParsing="false" onMouseClicked="#creaExportBtnClick" text="Crea export" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+   </children>
+</AnchorPane>

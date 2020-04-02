@@ -1,0 +1,3 @@
+﻿CREATE TRIGGER add_ordine 
+AFTER INSERT ON prodotti_in 
+ FOR EACH ROW EXECUTE PROCEDURE add_ordine(); 

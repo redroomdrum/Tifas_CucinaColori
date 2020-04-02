@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane id="AnchorPane" prefHeight="650.0" prefWidth="1350.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="prodotti_giac_premio.PPG_ShowDataTablePremioController">
+   <children>
+      <Label layoutX="38.0" layoutY="65.0" text="Consumo prodotti premio" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+         <font>
+            <Font name="Verdana Bold" size="18.0" />
+         </font>
+      </Label>
+      <Label layoutX="55.0" layoutY="74.0" text="Anno:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="50.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+      </Label>
+      <ComboBox fx:id="jcb_anno" layoutX="68.0" layoutY="47.0" onAction="#annoSelectionChange" prefWidth="100.0" AnchorPane.leftAnchor="65.0" AnchorPane.topAnchor="47.0" />
+      <TableView fx:id="jt_view_data" layoutX="125.0" layoutY="152.0" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 13px;" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="100.0">
+         <columns>
+            <TableColumn fx:id="colCodice" editable="false" maxWidth="80.0" minWidth="80.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
+            <TableColumn fx:id="colNome" editable="false" maxWidth="250.0" minWidth="250.0" prefWidth="250.0" resizable="false" sortable="false" text="Nome" />
+            <TableColumn fx:id="colGennaio" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Gennaio" />
+            <TableColumn fx:id="colFebbraio" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Febbraio" />
+            <TableColumn fx:id="colMarzo" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Marzo" />
+            <TableColumn fx:id="colAprile" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Aprile" />
+            <TableColumn fx:id="colMaggio" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Maggio" />
+            <TableColumn fx:id="colGiugno" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Giugno" />
+            <TableColumn fx:id="colLuglio" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Luglio" />
+            <TableColumn fx:id="colAgosto" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Agosto" />
+            <TableColumn fx:id="colSettembre" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Settembre" />
+            <TableColumn fx:id="colOttobre" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Ottobre" />
+            <TableColumn fx:id="colNovembre" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Novembre" />
+            <TableColumn fx:id="colDicembre" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Dicembre" />
+            <TableColumn fx:id="colTotale" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Totale" />
+         </columns>
+      </TableView>
+   </children>
+</AnchorPane>
