@@ -37,10 +37,10 @@ public class CucinaColoriGestione extends Application
 
     @Override
     public void start(Stage primaryStage)
-    {	
+    {
 	try
 	{
-	    SwitchDB.getIstance().setDbTifas("test-tifas");
+	    SwitchDB.getIstance().setDbTifas("tifas");
 	    UserSing userSing = UserSing.getInstance(true, "TrackerView");
 
 	    if (SwitchDB.getIstance().getDbTifas().startsWith("test"))
@@ -50,7 +50,7 @@ public class CucinaColoriGestione extends Application
 			"Database di test",
 			JOptionPane.QUESTION_MESSAGE);
 
-		if (psw == null || !psw.equals("bamba"))	  
+		if (psw == null || !psw.equals("bamba"))
 		    System.exit(0);
 	    }
 
@@ -72,9 +72,9 @@ public class CucinaColoriGestione extends Application
 
 	    if (!((boolean)ht.get("stato").equals("t")))
 	    {
-		DialogCreator.getInstance().showAlertDialog("Attenzioe", 
-			"Il programma è attualmente in manutenzione", 
-			"Ci scusiamo per il disagio", 
+		DialogCreator.getInstance().showAlertDialog("Attenzioe",
+			"Il programma è attualmente in manutenzione",
+			"Ci scusiamo per il disagio",
 			Alert.AlertType.WARNING);
 
 		return;
@@ -87,7 +87,7 @@ public class CucinaColoriGestione extends Application
 	    
 	    Login login = new Login();
 	    
-	    login.doLogin(controllerTemplate);	    
+	    login.doLogin(controllerTemplate);
 	}
 	catch (SQLException e)
 	{

@@ -3,6 +3,7 @@ package cucinacolorigestione;
 import export_prodotti.EXP_LottiProdotti;
 import export_prodotti.EXP_SceltaExportController;
 import export_prodotti.EXP_SceltaExportMensileController;
+
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
@@ -11,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.ResourceBundle;
 import java.util.Vector;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -36,589 +38,615 @@ import my.utils.DialogCreator;
 
 public class MainGuiController implements Initializable
 {
-    private DialogCreator dialogCreator = DialogCreator.getInstance();
-    private String dbTifas = SwitchDB.getIstance().getDbTifas();
-    private MachineConfig mc = MachineConfig.getInstanceData();
-    private Metodi met = new Metodi();
-    private UserSing userSing = UserSing.getInstance(false, "");
-
-    @FXML
-    private Button jb_gestione_ordini;
-    @FXML
-    private Button jb_ins_arrivo;
-    @FXML
-    private Button jb_storico_arrivi;
-    @FXML
-    private Button jb_magazzino;
-    @FXML
-    private Button jb_pesata_ricetta;
-    @FXML
-    private Button jb_giac_mensile;
-    @FXML
-    private Button jb_documentazione;
-    @FXML
-    private Button jb_scarico_prod;
-    @FXML
-    private Button jb_info;
-    @FXML
-    private Button jb_report;
-    @FXML
-    private Button jb_ins_giac;
-    @FXML
-    private Button jb_premio;
-    @FXML
-    private Button jb_new_prod;
-    @FXML
-    private Button jb_reso_prod;
-    @FXML
-    private TableView<ToDoOrdiniTRow> jt_todo_ordini;
-    @FXML
-    private TableColumn<ToDoOrdiniTRow, String> colCodice;
-    @FXML
-    private TableColumn<ToDoOrdiniTRow, String> colNome;
-    @FXML
-    private TableColumn<ToDoOrdiniTRow, String> colGiac;
-    @FXML
-    private TableColumn<ToDoOrdiniTRow, String> colScortaMin;
-
-    @Override
-    public void initialize(URL location, ResourceBundle resources)
-    {
-	jb_new_prod.setVisible(false);
-	setPermessiAccesso();
-	setTableToDoOrdini();
-	fillTableToDoOrdini();
-    }
-    
-    private void setPermessiAccesso()
-    {
-	if (userSing.getUtenteLoggato() == null || userSing.getUtenteLoggato().getIdGruppo() == 0 ||
-		userSing.getUtenteLoggato().getIdGruppo() == 2)
-	{
-	    jb_gestione_ordini.setDisable(true);
-	    jb_ins_arrivo.setDisable(true);
-	    jb_storico_arrivi.setDisable(true);
-	    jb_magazzino.setDisable(true);
-	    jb_pesata_ricetta.setDisable(true);
-	    jb_giac_mensile.setDisable(true);
-	    jb_documentazione.setDisable(true);
-	    jb_scarico_prod.setDisable(true);
-	    jb_report.setDisable(true);
-	    jb_ins_giac.setDisable(true);
-	    jb_premio.setDisable(true);
-	    jb_new_prod.setDisable(true);
-	    jb_reso_prod.setDisable(true);
-	}
-	else if (userSing.getUtenteLoggato().getIdGruppo() == 1 || 
-		userSing.getUtenteLoggato().getIdGruppo() == 5 ||
-		userSing.getUtenteLoggato().getIdGruppo() == 6 ||
-		userSing.getUtenteLoggato().getIdGruppo() == 7)
-	    jb_pesata_ricetta.setDisable(true);
-	else if (userSing.getUtenteLoggato().getIdGruppo() == 9)
-	{
-	    jb_gestione_ordini.setDisable(true);
-	    jb_ins_arrivo.setDisable(true);
-	    jb_giac_mensile.setDisable(true);
-	    jb_documentazione.setDisable(true);
-	    jb_ins_giac.setDisable(true);
-	    jb_premio.setDisable(true);
-	    jb_new_prod.setDisable(true);
-	    jb_reso_prod.setDisable(true);
-	}
-    }
-
-    @FXML
-    private void gestioneOrdiniBtnClick(MouseEvent me)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Ordine.fxml"));	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void inserimentoArrivoBtnClick(MouseEvent me)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ControlloDDT.fxml"));
-	    
-	    if (userSing.getUtenteLoggato().getIdGruppo() == 8)
-		loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Ordini.fxml"));
-	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void storicoArriviBtnClick(MouseEvent me)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Arrivi.fxml"));	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void magazzinoBtnClick(MouseEvent me)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Magazzino.fxml"));	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void pesaturaRicettaBtnClick(MouseEvent me)
-    {
-	ricetta_time ric = new ricetta_time();
-    }
-
-    @FXML
-    private void giacMensileBtnClick(MouseEvent me)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("GIAC_ShowData.fxml"));	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void documentazioneBtnClick(MouseEvent me)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("DocumentiProdotti.fxml"));	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void scaricoProdottiBtnClick(MouseEvent me)
-    {	
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ScaricoProdotto.fxml"));	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void infoBtnClick(MouseEvent me)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("InfoProdotti.fxml"));	    
-	    Parent root = loader.load();
-	    InfoProdottiController controller = loader.getController();
-	    
-	    controller.initView(null, null, null);
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void reportBtnClick(MouseEvent me)
-    {
-	ArrayList<String> al_opz = new ArrayList<>();
+	private DialogCreator dialogCreator = DialogCreator.getInstance();
+	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private MachineConfig mc = MachineConfig.getInstanceData();
+	private Metodi met = new Metodi();
+	private UserSing userSing = UserSing.getInstance(false, "");
 	
-	al_opz.add("");
-	al_opz.add("Esistenza magazzino");
-	al_opz.add("Esistenza magazzino - lotti");
-	al_opz.add("Consumo");
-	al_opz.add("Consumo per lotto");
-	al_opz.add("Costo totale");
+	@FXML
+	private Button jb_gestione_ordini;
+	@FXML
+	private Button jb_ins_arrivo;
+	@FXML
+	private Button jb_storico_arrivi;
+	@FXML
+	private Button jb_magazzino;
+	@FXML
+	private Button jb_pesata_ricetta;
+	@FXML
+	private Button jb_giac_mensile;
+	@FXML
+	private Button jb_documentazione;
+	@FXML
+	private Button jb_scarico_prod;
+	@FXML
+	private Button jb_info;
+	@FXML
+	private Button jb_report;
+	@FXML
+	private Button jb_ins_giac;
+	@FXML
+	private Button jb_premio;
+	@FXML
+	private Button jb_new_prod;
+	@FXML
+	private Button jb_reso_prod;
+	@FXML
+	private TableView<ToDoOrdiniTRow> jt_todo_ordini;
+	@FXML
+	private TableColumn<ToDoOrdiniTRow, String> colCodice;
+	@FXML
+	private TableColumn<ToDoOrdiniTRow, String> colNome;
+	@FXML
+	private TableColumn<ToDoOrdiniTRow, String> colGiac;
+	@FXML
+	private TableColumn<ToDoOrdiniTRow, String> colScortaMin;
 	
-	String sel_opz = dialogCreator.showChoiceDialog("", 
-		"Esportazione dati", 
-		"Esporta il seguente report:", 
-		al_opz);
+	@Override
+	public void initialize(URL location, ResourceBundle resources)
+	{
+		jb_new_prod.setVisible(false);
+		setPermessiAccesso();
+		setTableToDoOrdini();
+		fillTableToDoOrdini();
+	}
 	
-	if (sel_opz != null && !sel_opz.isEmpty())
+	private void setPermessiAccesso()
 	{
-            String file = "";
-	    
-	    switch (sel_opz)
-	    {
-		case "Esistenza magazzino":
-		    EXP_LottiProdotti elp = new EXP_LottiProdotti();
-		    file = elp.run(true);
-		    break;
-		case "Esistenza magazzino - lotti":
-		    EXP_LottiProdotti elpl = new EXP_LottiProdotti();
-		    file = elpl.run(false);
-		    break;
-		case "Consumo":		    
-		    try
-		    {
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("EXP_SceltaExportMensile.fxml"));	    
-			Parent root = loader.load();
-			EXP_SceltaExportMensileController controller = loader.getController();
-
-			controller.initView(sel_opz);
-
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			stage_new.show();
-		    }
-		    catch (IOException ex)
-		    {
-			ex.printStackTrace();
-		    }
-		    break;
-		case "Costo totale":
-		case "Consumo per lotto":		    
-		    try
-		    {
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("EXP_SceltaExport.fxml"));	    
-			Parent root = loader.load();
-			EXP_SceltaExportController controller = loader.getController();
-
-			controller.initView(sel_opz);
-
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			stage_new.show();
-		    }
-		    catch (IOException ex)
-		    {
-			ex.printStackTrace();
-		    }
-		default:
-		    break;
-	    }
-	    
-	    if (!file.isEmpty())
-		new OpenDocument(new File(file));
-	}
-    }
-
-    @FXML
-    private void inserimentoGiacenzaBtnClick(MouseEvent me)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PPG_ShowDataTable.fxml"));	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void premioBtnClick(MouseEvent me)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PPG_ShowDataTablePremio.fxml"));	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void nuovoProdottoBtnClick(MouseEvent me)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("NuovoProdotto.fxml"));	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    @FXML
-    private void resoProdBtnClick(MouseEvent event)
-    {
-	try
-	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ResoProdotto.fxml"));	    
-	    Parent root = loader.load();
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.show();
-	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-    
-    private void setTableToDoOrdini()
-    {
-	jt_todo_ordini.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
-	jt_todo_ordini.getItems().clear();
-	
-	colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
-	colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
-	colGiac.setCellValueFactory(new PropertyValueFactory<>("giac"));
-	colScortaMin.setCellValueFactory(new PropertyValueFactory<>("scortaMin"));
-    }
-    
-    private void fillTableToDoOrdini()
-    {
-	try
-	{
-	    ConnessionePG con = new ConnessionePG(dbTifas);
-	    String s_sql_giacenza
-                    = "SELECT codice_prodotto, SUM(numero_lotti) AS giac "
-                    + "FROM prodotti_magazzino p "
-                    + "GROUP BY codice_prodotto "
-                    + "ORDER BY codice_prodotto";
-
-            String s_sql_scorta_min
-                    = "SELECT codice, nome, (scorta_min_calcolata + qta_ordine_std) AS min_scorta "
-                    + "FROM archivio_prodotti "
-                    + "WHERE uso = 't' "
-                    + "AND tipo = 'colorante' "
-                    + "AND stato_fisico = 'polvere' "
-                    + "AND qta_ordine_std_manuale = 'f' "
-                    + "AND (scorta_min_calcolata + qta_ordine_std) > 0 "
-                    + "ORDER BY min_scorta DESC";
-
-            Vector v_par_giac = new Vector();
-            v_par_giac.add("codice");
-            v_par_giac.add("scatole");
-
-            Vector v_par_scorta_min = new Vector();
-            v_par_scorta_min.add("codice");
-            v_par_scorta_min.add("nome");
-            v_par_scorta_min.add("scatole");
-
-            System.out.println(s_sql_scorta_min);
-            System.out.println(s_sql_giacenza);
-
-            Vector v_giac = con.getResult(s_sql_giacenza, v_par_giac);
-            Vector v_scorta_min = con.getResult(s_sql_scorta_min, v_par_scorta_min);
-	    
-	    con.close();
-	    
-	    ArrayList<ToDoOrdiniTRow> al_data = new ArrayList<>();
-	    
-	    for (int j = 0; j < v_scorta_min.size(); j++) 
-	    {
-                Hashtable ht_scorta_min = (Hashtable) v_scorta_min.get(j);
-                boolean b_check = false;
-
-                int i_giac = 0;
-                int i_scorta_min = 0;
-		
-		for (int i = 0; i < v_giac.size(); i++)
+		if (userSing.getUtenteLoggato() == null || userSing.getUtenteLoggato().getIdGruppo() == 0 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 2)
 		{
-		    Hashtable ht_giac = (Hashtable) v_giac.get(i);
-		    
-                    if (ht_giac.get("codice").equals(ht_scorta_min.get("codice"))) 
-		    {
-			ToDoOrdiniTRow toDoOrdiniTRow = new ToDoOrdiniTRow();
-			
-                        b_check = true;
-
-                        try 
-			{
-                            String s_scorta_min = (String) ht_scorta_min.get("scatole");
-                            double d_temp = Double.parseDouble(s_scorta_min);
-
-                            i_scorta_min = met.approssimaIntero(d_temp / 25d, 1);
-                        } 
-			catch (java.lang.ClassCastException e) { }
-
-                        try 
-			{
-                            String s_giac = (String) ht_giac.get("scatole");
-                            i_giac = Integer.parseInt(s_giac);
-                        } 
-			catch (java.lang.ClassCastException e) { }
-			
-                        if (i_giac < i_scorta_min) 
-			{
-			    toDoOrdiniTRow.setCodice((String)ht_scorta_min.get("codice"));
-			    toDoOrdiniTRow.setNome((String)ht_scorta_min.get("nome"));
-			    toDoOrdiniTRow.setGiac(Integer.toString(i_giac));
-			    toDoOrdiniTRow.setScortaMin(Integer.toString(i_scorta_min));
-			    
-			    al_data.add(toDoOrdiniTRow);
-			}
-                        
-                        break;
-                    }
+			jb_gestione_ordini.setDisable(true);
+			jb_ins_arrivo.setDisable(true);
+			jb_storico_arrivi.setDisable(true);
+			jb_magazzino.setDisable(true);
+			jb_pesata_ricetta.setDisable(true);
+			jb_giac_mensile.setDisable(true);
+			jb_documentazione.setDisable(true);
+			jb_scarico_prod.setDisable(true);
+			jb_report.setDisable(true);
+			jb_ins_giac.setDisable(true);
+			jb_premio.setDisable(true);
+			jb_new_prod.setDisable(true);
+			jb_reso_prod.setDisable(true);
 		}
-
-                if (b_check == false) 
+		else if (userSing.getUtenteLoggato().getIdGruppo() == 1 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 5 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 6 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 7)
+			jb_pesata_ricetta.setDisable(true);
+		else if (userSing.getUtenteLoggato().getIdGruppo() == 9)
 		{
-                    try 
-		    {
-                        String s_scorta_min = (String) ht_scorta_min.get("scatole");
-                        double d_temp = Double.parseDouble(s_scorta_min);
-
-                        i_scorta_min = met.approssimaIntero(d_temp / 25d, 1);
-                    } 
-		    catch (java.lang.ClassCastException e) { }
-
-                    if (i_scorta_min > 0) 
-		    {
-			ToDoOrdiniTRow toDoOrdiniTRow = new ToDoOrdiniTRow();
-			
-			toDoOrdiniTRow.setCodice((String)ht_scorta_min.get("codice"));
-			toDoOrdiniTRow.setNome((String)ht_scorta_min.get("nome"));
-			toDoOrdiniTRow.setGiac(Integer.toString(i_giac));
-			toDoOrdiniTRow.setScortaMin(Integer.toString(i_scorta_min));
-			    
-			al_data.add(toDoOrdiniTRow);             
-		    }
-                }
-	    }
-	    
-	    ObservableList<ToDoOrdiniTRow> data = FXCollections.observableList(al_data);
-	    
-	    jt_todo_ordini.setItems(data);
+			jb_gestione_ordini.setDisable(true);
+			jb_ins_arrivo.setDisable(true);
+			jb_giac_mensile.setDisable(true);
+			jb_documentazione.setDisable(true);
+			jb_ins_giac.setDisable(true);
+			jb_premio.setDisable(true);
+			jb_new_prod.setDisable(true);
+			jb_reso_prod.setDisable(true);
+		}
 	}
-	catch (SQLException e)
+	
+	@FXML
+	private void gestioneOrdiniBtnClick(MouseEvent me)
 	{
-	    e.printStackTrace();
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Ordine.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
 	}
-    }
+	
+	@FXML
+	private void inserimentoArrivoBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ControlloDDT.fxml"));
+			
+			if (userSing.getUtenteLoggato().getIdGruppo() == 8)
+				loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Ordini.fxml"));
+			
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	@FXML
+	private void storicoArriviBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Arrivi.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	@FXML
+	private void magazzinoBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Magazzino.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	@FXML
+	private void pesaturaRicettaBtnClick(MouseEvent me)
+	{
+		ricetta_time ric = new ricetta_time();
+	}
+	
+	@FXML
+	private void giacMensileBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("GIAC_ShowData.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	@FXML
+	private void documentazioneBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("DocumentiProdotti.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	@FXML
+	private void scaricoProdottiBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ScaricoProdotto.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	@FXML
+	private void infoBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("InfoProdotti.fxml"));
+			Parent root = loader.load();
+			InfoProdottiController controller = loader.getController();
+			
+			controller.initView(null, null, null);
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	@FXML
+	private void reportBtnClick(MouseEvent me)
+	{
+		ArrayList<String> al_opz = new ArrayList<>();
+		
+		al_opz.add("");
+		al_opz.add("Esistenza magazzino");
+		al_opz.add("Esistenza magazzino - lotti");
+		al_opz.add("Consumo");
+		al_opz.add("Consumo per lotto");
+		al_opz.add("Costo totale");
+		al_opz.add("Fatture arrivi");
+		
+		String sel_opz = dialogCreator.showChoiceDialog("",
+				"Esportazione dati",
+				"Esporta il seguente report:",
+				al_opz);
+		
+		if (sel_opz != null && !sel_opz.isEmpty())
+		{
+			String file = "";
+			
+			switch (sel_opz)
+			{
+				case "Esistenza magazzino":
+					EXP_LottiProdotti elp = new EXP_LottiProdotti();
+					file = elp.run(true);
+					break;
+				case "Esistenza magazzino - lotti":
+					EXP_LottiProdotti elpl = new EXP_LottiProdotti();
+					file = elpl.run(false);
+					break;
+				case "Consumo":
+					try
+					{
+						FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("EXP_SceltaExportMensile.fxml"));
+						Parent root = loader.load();
+						EXP_SceltaExportMensileController controller = loader.getController();
+						
+						controller.initView(sel_opz);
+						
+						Scene scene = new Scene(root);
+						Stage stage_new = new Stage();
+						
+						stage_new.setScene(scene);
+						stage_new.setResizable(false);
+						stage_new.centerOnScreen();
+						stage_new.show();
+					}
+					catch (IOException ex)
+					{
+						ex.printStackTrace();
+					}
+					break;
+				case "Costo totale":
+				case "Consumo per lotto":
+					try
+					{
+						FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("EXP_SceltaExport.fxml"));
+						Parent root = loader.load();
+						EXP_SceltaExportController controller = loader.getController();
+						
+						controller.initView(sel_opz);
+						
+						Scene scene = new Scene(root);
+						Stage stage_new = new Stage();
+						
+						stage_new.setScene(scene);
+						stage_new.setResizable(false);
+						stage_new.centerOnScreen();
+						stage_new.show();
+					}
+					catch (IOException ex)
+					{
+						ex.printStackTrace();
+					}
+					break;
+				case "Fatture arrivi":
+					try
+					{
+						FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("EXP_ArriviFattureDDT.fxml"));
+						Parent root = loader.load();
+						Scene scene = new Scene(root);
+						Stage stage_new = new Stage();
+						
+						stage_new.setScene(scene);
+						stage_new.setResizable(false);
+						stage_new.centerOnScreen();
+						stage_new.show();
+					}
+					catch (IOException ex)
+					{
+						ex.printStackTrace();
+					}
+					break;
+				default:
+					break;
+			}
+			
+			if (!file.isEmpty())
+				new OpenDocument(new File(file));
+		}
+	}
+	
+	@FXML
+	private void inserimentoGiacenzaBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PPG_ShowDataTable.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	@FXML
+	private void premioBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PPG_ShowDataTablePremio.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	@FXML
+	private void nuovoProdottoBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("NuovoProdotto.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	@FXML
+	private void resoProdBtnClick(MouseEvent event)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ResoProdotto.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	private void setTableToDoOrdini()
+	{
+		jt_todo_ordini.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+		jt_todo_ordini.getItems().clear();
+		
+		colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
+		colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
+		colGiac.setCellValueFactory(new PropertyValueFactory<>("giac"));
+		colScortaMin.setCellValueFactory(new PropertyValueFactory<>("scortaMin"));
+	}
+	
+	private void fillTableToDoOrdini()
+	{
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String s_sql_giacenza
+					= "SELECT codice_prodotto, SUM(numero_lotti) AS giac "
+					+ "FROM prodotti_magazzino p "
+					+ "GROUP BY codice_prodotto "
+					+ "ORDER BY codice_prodotto";
+			
+			String s_sql_scorta_min
+					= "SELECT codice, nome, (scorta_min_calcolata + qta_ordine_std) AS min_scorta "
+					+ "FROM archivio_prodotti "
+					+ "WHERE uso = 't' "
+					+ "AND tipo = 'colorante' "
+					+ "AND stato_fisico = 'polvere' "
+					+ "AND qta_ordine_std_manuale = 'f' "
+					+ "AND (scorta_min_calcolata + qta_ordine_std) > 0 "
+					+ "ORDER BY min_scorta DESC";
+			
+			Vector v_par_giac = new Vector();
+			v_par_giac.add("codice");
+			v_par_giac.add("scatole");
+			
+			Vector v_par_scorta_min = new Vector();
+			v_par_scorta_min.add("codice");
+			v_par_scorta_min.add("nome");
+			v_par_scorta_min.add("scatole");
+			
+			System.out.println(s_sql_scorta_min);
+			System.out.println(s_sql_giacenza);
+			
+			Vector v_giac = con.getResult(s_sql_giacenza, v_par_giac);
+			Vector v_scorta_min = con.getResult(s_sql_scorta_min, v_par_scorta_min);
+			
+			con.close();
+			
+			ArrayList<ToDoOrdiniTRow> al_data = new ArrayList<>();
+			
+			for (int j = 0; j < v_scorta_min.size(); j++)
+			{
+				Hashtable ht_scorta_min = (Hashtable) v_scorta_min.get(j);
+				boolean b_check = false;
+				
+				int i_giac = 0;
+				int i_scorta_min = 0;
+				
+				for (int i = 0; i < v_giac.size(); i++)
+				{
+					Hashtable ht_giac = (Hashtable) v_giac.get(i);
+					
+					if (ht_giac.get("codice").equals(ht_scorta_min.get("codice")))
+					{
+						ToDoOrdiniTRow toDoOrdiniTRow = new ToDoOrdiniTRow();
+						
+						b_check = true;
+						
+						try
+						{
+							String s_scorta_min = (String) ht_scorta_min.get("scatole");
+							double d_temp = Double.parseDouble(s_scorta_min);
+							
+							i_scorta_min = met.approssimaIntero(d_temp / 25d, 1);
+						}
+						catch (java.lang.ClassCastException e)
+						{
+						}
+						
+						try
+						{
+							String s_giac = (String) ht_giac.get("scatole");
+							i_giac = Integer.parseInt(s_giac);
+						}
+						catch (java.lang.ClassCastException e)
+						{
+						}
+						
+						if (i_giac < i_scorta_min)
+						{
+							toDoOrdiniTRow.setCodice((String) ht_scorta_min.get("codice"));
+							toDoOrdiniTRow.setNome((String) ht_scorta_min.get("nome"));
+							toDoOrdiniTRow.setGiac(Integer.toString(i_giac));
+							toDoOrdiniTRow.setScortaMin(Integer.toString(i_scorta_min));
+							
+							al_data.add(toDoOrdiniTRow);
+						}
+						
+						break;
+					}
+				}
+				
+				if (b_check == false)
+				{
+					try
+					{
+						String s_scorta_min = (String) ht_scorta_min.get("scatole");
+						double d_temp = Double.parseDouble(s_scorta_min);
+						
+						i_scorta_min = met.approssimaIntero(d_temp / 25d, 1);
+					}
+					catch (java.lang.ClassCastException e)
+					{
+					}
+					
+					if (i_scorta_min > 0)
+					{
+						ToDoOrdiniTRow toDoOrdiniTRow = new ToDoOrdiniTRow();
+						
+						toDoOrdiniTRow.setCodice((String) ht_scorta_min.get("codice"));
+						toDoOrdiniTRow.setNome((String) ht_scorta_min.get("nome"));
+						toDoOrdiniTRow.setGiac(Integer.toString(i_giac));
+						toDoOrdiniTRow.setScortaMin(Integer.toString(i_scorta_min));
+						
+						al_data.add(toDoOrdiniTRow);
+					}
+				}
+			}
+			
+			ObservableList<ToDoOrdiniTRow> data = FXCollections.observableList(al_data);
+			
+			jt_todo_ordini.setItems(data);
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+		}
+	}
 }
