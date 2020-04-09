@@ -367,7 +367,7 @@ public class EXP_ArriviFattureDDTController implements Initializable
 					c_nome.setCellValue(alValue.getNomeProdotto());
 					c_qta.setCellValue(alValue.getQta());
 					c_prezzo.setCellValue(alValue.getPrezzo());
-					c_tot.setCellFormula("F" + (i + 1) + " * G" + (i + 1));
+					c_tot.setCellFormula("F" + (i_row + i + 1) + " * G" + (i_row + i + 1));
 					
 					c_codice.setCellStyle(cs_center);
 					c_nome.setCellStyle(cs_left);
