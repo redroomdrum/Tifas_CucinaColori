@@ -10,7 +10,10 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.input.MouseEvent;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
-import my.metodi.*;
+import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
+import my.metodi.OpenDocument;
+import my.metodi.SwitchDB;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -287,8 +290,8 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		cell_numero_bolla.setCellValue("N° bolla");
 		cell_codice.setCellValue("Codice");
 		cell_nome.setCellValue("Nome");
-		cell_qta.setCellValue("Qta. (Kg)");
-		cell_prezzo.setCellValue("Prezzo (€/Kg)");
+		cell_qta.setCellValue("Qta. (kg)");
+		cell_prezzo.setCellValue("Prezzo (€/kg)");
 		cell_tot.setCellValue("Totale (€)");
 		cell_totale_fornitore.setCellValue("Totale fattura (€)");
 		

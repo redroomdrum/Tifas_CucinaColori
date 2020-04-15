@@ -3,16 +3,6 @@ package cucinacolorigestione;
 import export_prodotti.EXP_LottiProdotti;
 import export_prodotti.EXP_SceltaExportController;
 import export_prodotti.EXP_SceltaExportMensileController;
-
-import java.io.File;
-import java.io.IOException;
-import java.net.URL;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Hashtable;
-import java.util.ResourceBundle;
-import java.util.Vector;
-
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -29,12 +19,17 @@ import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import jfx_table_row.ToDoOrdiniTRow;
 import metodiFX.login.singleton.UserSing;
-import my.metodi.ConnessionePG;
-import my.metodi.MachineConfig;
-import my.metodi.Metodi;
-import my.metodi.OpenDocument;
-import my.metodi.SwitchDB;
+import my.metodi.*;
 import my.utils.DialogCreator;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.URL;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Hashtable;
+import java.util.ResourceBundle;
+import java.util.Vector;
 
 public class MainGuiController implements Initializable
 {
@@ -326,10 +321,15 @@ public class MainGuiController implements Initializable
 		al_opz.add("");
 		al_opz.add("Esistenza magazzino");
 		al_opz.add("Esistenza magazzino - lotti");
-		al_opz.add("Consumo");
+		/*al_opz.add("Consumo");
 		al_opz.add("Consumo per lotto");
-		al_opz.add("Costo totale");
-		al_opz.add("Fatture arrivi");
+		al_opz.add("Costo totale");*/
+		
+		if (userSing.getUtenteLoggato() != null &&
+				(userSing.getUtenteLoggato().getIdGruppo() == 3 ||
+						userSing.getUtenteLoggato().getIdGruppo() == 4 ||
+						userSing.getUtenteLoggato().getIdGruppo() == 7))
+			al_opz.add("Fatture arrivi");
 		
 		String sel_opz = dialogCreator.showChoiceDialog("",
 				"Esportazione dati",

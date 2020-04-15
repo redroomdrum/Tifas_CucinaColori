@@ -1,13 +1,17 @@
 package cucinacolorigestione;
 
-import java.awt.Color;
+import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
+import my.metodi.MetodiAS;
+import my.metodi.SwitchDB;
+import sing.ListaProdottiSing;
+
+import java.awt.*;
 import java.sql.SQLException;
 import java.util.Hashtable;
 import java.util.Vector;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import my.metodi.*;
-import sing.ListaProdottiSing;
 
 /**
  *
@@ -19,6 +23,7 @@ public class ricetta_time extends javax.swing.JFrame {
         initComponents();
         met.centerFrame(this);
         this.setVisible(true);
+        this.toFront();
         selOk();
     }
 

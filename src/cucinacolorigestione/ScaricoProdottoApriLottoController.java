@@ -1,9 +1,5 @@
 package cucinacolorigestione;
 
-import java.net.URL;
-import java.sql.SQLException;
-import java.util.Calendar;
-import java.util.ResourceBundle;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
@@ -19,168 +15,170 @@ import my.metodi.Logging;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
 
+import java.net.URL;
+import java.sql.SQLException;
+import java.util.Calendar;
+import java.util.ResourceBundle;
+
 public class ScaricoProdottoApriLottoController implements Initializable
 {
-    private DialogCreator dialogCreator = DialogCreator.getInstance();
-    private String dbTifas = SwitchDB.getIstance().getDbTifas();    
-    private String s_collocazione = "";
-    private String s_tipo = "";
-    private String s_info = "";
-    private String s_nome = "";
-    private String s_nome_fornitore = "";
-    
-    @FXML
-    private Label jl_colorante;
-    @FXML
-    private Label jl_info;
-    @FXML
-    private Button jb_ok;
-    @FXML
-    private ComboBox<String> jcb_collocazione;
-    @FXML
-    private ComboBox<String> jcb_scatole;
-    
-    @Override
-    public void initialize(URL url, ResourceBundle rb) { }    
-    
-    public void initView(String info, String nome, String tipo, String nm)
-    {
-	s_info = info;
-	s_nome = nome;
-	s_tipo = tipo;
-        s_nome_fornitore = nm;
+	private DialogCreator dialogCreator = DialogCreator.getInstance();
+	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private String s_collocazione = "";
+	private String s_tipo = "";
+	private String s_info = "";
+	private String s_nome = "";
+	private String s_nome_fornitore = "";
 	
-	setView();
-    }
-    
-    private void setView()
-    {
-	jl_colorante.setText(s_nome);
-	jl_info.setText(s_info);
+	@FXML
+	private Label jl_colorante;
+	@FXML
+	private Label jl_info;
+	@FXML
+	private Button jb_ok;
+	@FXML
+	private ComboBox<String> jcb_collocazione;
+	@FXML
+	private ComboBox<String> jcb_scatole;
 	
-	jcb_collocazione.getItems().clear();
+	@Override
+	public void initialize(URL url, ResourceBundle rb) { }
 	
-	if (s_tipo.equals("colorante auto"))
-	    jcb_collocazione.getItems().add("Silos");
-	else if (s_tipo.equals("colorante manuale"))
-	    jcb_collocazione.getItems().add("Manuale");
-	else
+	public void initView(String info, String nome, String tipo, String nm)
 	{
-	    jcb_collocazione.getItems().add("");
-	    jcb_collocazione.getItems().add("Manuale");
-	    jcb_collocazione.getItems().add("Cisterna");
-	}
-
-	setNumeroScatole();
-    }
-
-    private void setNumeroScatole()
-    {
-	String s = s_info.split("->")[1];
-	String numero = s.split("x")[1].replace("pz", "").trim();
-	int i_numero = Integer.parseInt(numero);
-	
-	jcb_scatole.getItems().clear();
-
-	for (int i = 0; i < i_numero; i++)
-	    jcb_scatole.getItems().add(Integer.toString(i + 1));
-    }
-
-    @FXML
-    private void jbOKMouseClick(MouseEvent event)
-    {
-	try
-	{
-	    s_collocazione = jcb_collocazione.getSelectionModel().getSelectedItem();
-	    
-	    if (s_collocazione == null || s_collocazione.isEmpty())
-	    {
-		dialogCreator.showAlertDialog("Attenzione", 
-			"Collocazione del prodotto mancance", 
-			"", Alert.AlertType.WARNING);
+		s_info = info;
+		s_nome = nome;
+		s_tipo = tipo;
+		s_nome_fornitore = nm;
 		
-		return;
-	    }
-
-	    String s_lotto = s_info.split("->")[0].trim();
-	    String s_peso_lotto = s_info.split("->")[1];
-	    
-	    s_peso_lotto = s_peso_lotto.split("Kg")[0];
-	    s_peso_lotto = s_peso_lotto.trim();
-
-	    int i_scatole = Integer.parseInt(jcb_scatole.getSelectionModel().getSelectedItem());
-	    Calendar now = Calendar.getInstance();
-	    my.metodi.ConnessionePG conPG = new my.metodi.ConnessionePG(dbTifas);
-	    
-	    for (int i = 0; i < i_scatole; i++)
-	    {
-		if (i == 0)
-		    setDataFineLotto(s_nome.split("-")[0].trim(), s_collocazione, true);
+		setView();
+	}
+	
+	private void setView()
+	{
+		jl_colorante.setText(s_nome);
+		jl_info.setText(s_info);
+		
+		jcb_collocazione.getItems().clear();
+		
+		if (s_tipo.equals("colorante auto"))
+			jcb_collocazione.getItems().add("Silos");
+		else if (s_tipo.equals("colorante manuale"))
+			jcb_collocazione.getItems().add("Manuale");
 		else
-		    setDataFineLotto(s_nome.split("-")[0].trim(), s_collocazione, false);
+		{
+			jcb_collocazione.getItems().add("");
+			jcb_collocazione.getItems().add("Manuale");
+			jcb_collocazione.getItems().add("Cisterna");
+		}
 		
-		now.add(Calendar.SECOND, 1);
+		setNumeroScatole();
+	}
+	
+	private void setNumeroScatole()
+	{
+		String s = s_info.split("->")[1];
+		String numero = s.split("x")[1].replace("pz", "").trim();
+		int i_numero = Integer.parseInt(numero);
 		
-                String s_sql = "INSERT INTO prodotti_uso_cc (id_prodotto, lotto, "
-			+ "peso_lotto, collocazione, utente, codice_fornitore) "
-			+ "VALUES ("
-			+ "'" + s_nome.split("-")[0].trim() + "',"
-			+ "'" + s_lotto + "'," 
-			+ s_peso_lotto
-			+ ",'" + s_collocazione + "',"
-			+ "'" + UserSing.getInstance(false, "TrackerView").getUtenteLoggato().getUsername() + "'"
-			+ ",'" + FornitoreSing.getInstance().getFornitoreByNome(s_nome_fornitore).getCodice() + "')";
-
-		Logging.getInstance("cuc_col").addLogString(s_sql);
-		conPG.update(s_sql);
-	    }
-	    
-	    conPG.close();
-	    
-	    Stage stage = (Stage)jl_colorante.getScene().getWindow();
-	    
-	    stage.close();
+		jcb_scatole.getItems().clear();
+		
+		for (int i = 0; i < i_numero; i++)
+			jcb_scatole.getItems().add(Integer.toString(i + 1));
 	}
-	catch (SQLException ex)
+	
+	@FXML
+	private void jbOKMouseClick(MouseEvent event)
 	{
-	    ex.printStackTrace();
+		try
+		{
+			s_collocazione = jcb_collocazione.getSelectionModel().getSelectedItem();
+			
+			if (s_collocazione == null || s_collocazione.isEmpty())
+			{
+				dialogCreator.showAlertDialog("Attenzione",
+						"Collocazione del prodotto mancance",
+						"", Alert.AlertType.WARNING);
+				
+				return;
+			}
+			
+			String s_lotto = s_info.split("->")[0].trim();
+			String s_peso_lotto = s_info.split("->")[1];
+			
+			s_peso_lotto = s_peso_lotto.split("Kg")[0];
+			s_peso_lotto = s_peso_lotto.trim();
+			
+			int i_scatole = Integer.parseInt(jcb_scatole.getSelectionModel().getSelectedItem());
+			Calendar now = Calendar.getInstance();
+			my.metodi.ConnessionePG conPG = new my.metodi.ConnessionePG(dbTifas);
+			
+			for (int i = 0; i < i_scatole; i++)
+			{
+				setDataFineLotto(s_nome.split("-")[0].trim(), s_collocazione, i == 0);
+				
+				now.add(Calendar.SECOND, 1);
+				
+				String s_sql = "INSERT INTO prodotti_uso_cc (id_prodotto, lotto, "
+						+ "peso_lotto, collocazione, utente, codice_fornitore) "
+						+ "VALUES ("
+						+ "'" + s_nome.split("-")[0].trim() + "',"
+						+ "'" + s_lotto + "',"
+						+ s_peso_lotto
+						+ ",'" + s_collocazione + "',"
+						+ "'" + UserSing.getInstance(false, "TrackerView").getUtenteLoggato().getUsername() + "'"
+						+ ",'" + FornitoreSing.getInstance().getFornitoreByNome(s_nome_fornitore).getCodice() + "')";
+				
+				Logging.getInstance("cuc_col").addLogString(s_sql);
+				conPG.update(s_sql);
+			}
+			
+			conPG.close();
+			
+			Stage stage = (Stage) jl_colorante.getScene().getWindow();
+			
+			stage.close();
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+		}
 	}
-    }
-    
-    private void setDataFineLotto(String codice_prodotto, String collocazione, boolean first)
-    {
-	try
+	
+	private void setDataFineLotto(String codice_prodotto, String collocazione, boolean first)
 	{
-	    ConnessionePG con = new ConnessionePG(dbTifas);
-	    String sql = "UPDATE prodotti_uso_cc pcc3 ";
-
-	    if (first)
-		sql += "SET data_fine = now() ";
-	    else
-		sql += "SET data_fine = data_inserimento + INTERVAL '999 milliseconds' ";
-
-	    sql += "WHERE "
-		    + " data_fine is NULL "
-		    + " AND (pcc3.id_prodotto, pcc3.lotto, pcc3.data_inserimento, pcc3.collocazione) = ("
-		    + "SELECT pcc1.id_prodotto, pcc1.lotto, pcc1.data_inserimento, pcc1.collocazione "
-		    + "FROM prodotti_uso_cc pcc1 "
-		    + "WHERE pcc1.id_prodotto = '" + codice_prodotto + "' "
-		    + "AND pcc1.collocazione = '" + collocazione + "' "
-		    + "AND pcc1.data_inserimento = ("
-		    + "SELECT MAX(pcc2.data_inserimento) "
-		    + "FROM prodotti_uso_cc pcc2 "
-		    + "WHERE pcc2.id_prodotto = '" + codice_prodotto + "' "
-		    + "AND pcc2.collocazione = '" + collocazione + "' "
-		    + ")"
-		    + ")";
-	    Logging.getInstance("cuc_col").addLogString(sql);
-	    
-	    con.update(sql);
-	    con.close();
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql = "UPDATE prodotti_uso_cc pcc3 ";
+			
+			if (first)
+				sql += "SET data_fine = now() ";
+			else
+				sql += "SET data_fine = data_inserimento + INTERVAL '999 milliseconds' ";
+			
+			sql += "WHERE "
+					+ " data_fine is NULL "
+					+ " AND (pcc3.id_prodotto, pcc3.lotto, pcc3.data_inserimento, pcc3.collocazione) = ("
+					+ "SELECT pcc1.id_prodotto, pcc1.lotto, pcc1.data_inserimento, pcc1.collocazione "
+					+ "FROM prodotti_uso_cc pcc1 "
+					+ "WHERE pcc1.id_prodotto = '" + codice_prodotto + "' "
+					+ "AND pcc1.collocazione = '" + collocazione + "' "
+					+ "AND pcc1.data_inserimento = ("
+					+ "SELECT MAX(pcc2.data_inserimento) "
+					+ "FROM prodotti_uso_cc pcc2 "
+					+ "WHERE pcc2.id_prodotto = '" + codice_prodotto + "' "
+					+ "AND pcc2.collocazione = '" + collocazione + "' "
+					+ ")"
+					+ ")";
+			Logging.getInstance("cuc_col").addLogString(sql);
+			
+			con.update(sql);
+			con.close();
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+		}
 	}
-	catch (SQLException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
 }

@@ -1,10 +1,6 @@
 package frasi_rischio;
 
 import cucinacolorigestione.CucinaColoriGestione;
-import java.io.IOException;
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.ResourceBundle;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -12,11 +8,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
@@ -28,128 +20,135 @@ import my.metodi.MachineConfig;
 import my.metodi.Metodi;
 import sing.FR_Sing;
 
+import java.io.IOException;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.ResourceBundle;
+
 public class FR_ShowController implements Initializable
 {
-    private FR_Sing sing = FR_Sing.getInstance();
-    private String codice_prodotto = "";
-    private String codice_fornitore = "";
-    private Metodi met = new Metodi();
-    private MachineConfig mc = MachineConfig.getInstanceData();
-    private DialogCreator dialogCreator = DialogCreator.getInstance();
-    
-    @FXML
-    private Button jb_modifica;
-    @FXML
-    private TableView<FrasiRischioTRow> jt_view;
-    @FXML
-    private TableColumn<FrasiRischioTRow, String> colCodice;
-    @FXML
-    private TableColumn<FrasiRischioTRow, String> colTipo;
-    @FXML
-    private TableColumn<FrasiRischioTRow, String> colNota;
-
-    @Override
-    public void initialize(URL url, ResourceBundle rb) { }
-
-    public void initView(String codice_prodotto, String fornitore)
-    {
-	this.codice_prodotto = codice_prodotto;
-        this.codice_fornitore = fornitore;
-       
-	UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
+	private FR_Sing sing = FR_Sing.getInstance();
+	private String codice_prodotto = "";
+	private String codice_fornitore = "";
+	private Metodi met = new Metodi();
+	private MachineConfig mc = MachineConfig.getInstanceData();
+	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	
-	if (utente == null || utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2 || utente.getIdGruppo() == 9)
-	    jb_modifica.setVisible(false);
+	@FXML
+	private Button jb_modifica;
+	@FXML
+	private TableView<FrasiRischioTRow> jt_view;
+	@FXML
+	private TableColumn<FrasiRischioTRow, String> colCodice;
+	@FXML
+	private TableColumn<FrasiRischioTRow, String> colTipo;
+	@FXML
+	private TableColumn<FrasiRischioTRow, String> colNota;
 	
-	initTable();
-	setDatiTable();
-    }
-    
-    private void initTable()
-    {
-	jt_view.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
-	jt_view.getItems().clear();
+	@Override
+	public void initialize(URL url, ResourceBundle rb)
+	{
+	}
 	
-	colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
-	colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
-	colNota.setCellValueFactory(new PropertyValueFactory<>("nota"));
-    }
-    
-    private void setDatiTable()
-    {
-	ArrayList<FR_Frasi> al_frasi = sing.getListaFrasiByCodici(codice_prodotto, 
-                codice_fornitore);
+	public void initView(String codice_prodotto, String fornitore)
+	{
+		this.codice_prodotto = codice_prodotto;
+		this.codice_fornitore = fornitore;
+		
+		UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
+		
+		if (utente == null || utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2 || utente.getIdGruppo() == 9)
+			jb_modifica.setVisible(false);
+		
+		initTable();
+		setDatiTable();
+	}
 	
-	if (al_frasi == null)	
-	    dialogCreator.showAlertDialog("", 
-		    "Non sono presenti frasi di rischio associate al prodotto selezionato", 
-		    "", Alert.AlertType.WARNING);
-	else
-	{	    
-	    ArrayList<FrasiRischioTRow> al_data = new ArrayList<>();
-	    
-	    for (FR_Frasi frase : al_frasi)
-	    {
-		FrasiRischioTRow row = new FrasiRischioTRow();
+	private void initTable()
+	{
+		jt_view.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+		jt_view.getItems().clear();
 		
-		row.setCodice(frase.getCodice());
-		row.setTipo(frase.getTipo());
+		colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
+		colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
+		colNota.setCellValueFactory(new PropertyValueFactory<>("nota"));
+	}
+	
+	private void setDatiTable()
+	{
+		ArrayList<FR_Frasi> al_frasi = sing.getListaFrasiByCodici(codice_prodotto,
+				codice_fornitore);
 		
-		String nota_def = frase.getNota();
-		String nota = "";
-		
-		if (!frase.isAttivo())
-		    nota_def += " (Non più in vigore)";
-		
-		ArrayList<String> al_split = met.splitLineText(nota_def, 400);
-		
-		for (int i = 0; i < al_split.size(); i++)
+		if (al_frasi == null)
+			dialogCreator.showAlertDialog("",
+					"Non sono presenti frasi di rischio associate al prodotto selezionato",
+					"", Alert.AlertType.WARNING);
+		else
 		{
-		    if (i == 0)
-			nota += al_split.get(i);
-		    else
-			nota += "\n" + al_split.get(i);
+			ArrayList<FrasiRischioTRow> al_data = new ArrayList<>();
+			
+			for (FR_Frasi frase : al_frasi)
+			{
+				FrasiRischioTRow row = new FrasiRischioTRow();
+				
+				row.setCodice(frase.getCodice());
+				row.setTipo(frase.getTipo());
+				
+				String nota_def = frase.getNota();
+				String nota = "";
+				
+				if (!frase.isAttivo())
+					nota_def += " (Non più in vigore)";
+				
+				ArrayList<String> al_split = met.splitLineText(nota_def, 400);
+				
+				for (int i = 0; i < al_split.size(); i++)
+				{
+					if (i == 0)
+						nota += al_split.get(i);
+					else
+						nota += "\n" + al_split.get(i);
+				}
+				
+				row.setNota(nota);
+				
+				al_data.add(row);
+			}
+			
+			ObservableList<FrasiRischioTRow> data = FXCollections.observableArrayList(al_data);
+			
+			jt_view.setItems(data);
 		}
-		
-		row.setNota(nota);
-		
-		al_data.add(row);
-	    }	  
-	    
-	    ObservableList<FrasiRischioTRow> data = FXCollections.observableArrayList(al_data);
-	    
-	    jt_view.setItems(data);
 	}
-    }
-    
-    @FXML
-    private void modificaBtnClick(MouseEvent event)
-    {	
-	try
+	
+	@FXML
+	private void modificaBtnClick(MouseEvent event)
 	{
-	    FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("FR_InserisciFrasi.fxml"));	    
-	    Parent root = loader.load();
-	    FR_InserisciFrasiController controller = loader.getController();
-	    
-	    controller.initView(codice_prodotto, codice_fornitore);
-	    
-	    Scene scene = new Scene(root);
-	    Stage stage_new = new Stage();
-	    
-	    stage_new.setScene(scene);
-	    stage_new.setResizable(false);
-	    stage_new.centerOnScreen();
-	    stage_new.showAndWait();
-	    
-	    sing.reload();
-	    sing = FR_Sing.getInstance();
-	    
-	    initTable();
-	    setDatiTable();
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("FR_InserisciFrasi.fxml"));
+			Parent root = loader.load();
+			FR_InserisciFrasiController controller = loader.getController();
+			
+			controller.initView(codice_prodotto, codice_fornitore);
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.showAndWait();
+			
+			sing.reload();
+			sing = FR_Sing.getInstance();
+			
+			initTable();
+			setDatiTable();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
 	}
-	catch (IOException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
 }

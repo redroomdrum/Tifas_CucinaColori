@@ -1,31 +1,11 @@
 package prodotti_giac;
 
-import java.net.URL;
-import java.sql.SQLException;
-import java.text.DateFormatSymbols;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Hashtable;
-import java.util.Locale;
-import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.TreeMap;
-import java.util.Vector;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.image.Image;
@@ -39,717 +19,724 @@ import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
 
+import java.net.URL;
+import java.sql.SQLException;
+import java.text.DateFormatSymbols;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
 public class GIAC_ShowDataController implements Initializable
 {
-    private ArrayList<Integer> al_row_compiled = new ArrayList<>();
-    private String img_ok_path = "img/giac_ok.png";
-    private String img_err_path = "img/giac_no.png";
-    private String dbTifas = SwitchDB.getIstance().getDbTifas();
-    private TreeMap<String, ArrayList<GIAC_DatiControllo>> tm_dati_controllo = new TreeMap<>();
-    private TreeMap<Integer, GIAC_DatiProdotto> tm_prodotti = new TreeMap<>();
-    private TreeMap<Integer, ArrayList<String>> tm_anno2mesi = new TreeMap<>();
-    private ArrayList<String> al_locked_cell = new ArrayList<>();
-    private String start_date = "";
-    private String end_date = "";
-    private FornitoreSing fornitoreSing = FornitoreSing.getInstance();
-    private DialogCreator dialogCreator = DialogCreator.getInstance();
-    
-    @FXML
-    private ComboBox<String> jcb_anno;
-    @FXML
-    private ComboBox<String> jcb_mese;
-    @FXML
-    private Button jb_inserisci;
-    @FXML
-    private TableView<GIAC_TableTRow> jt_view;
-    @FXML
-    private TableColumn<GIAC_TableTRow, String> colCodice;
-    @FXML
-    private TableColumn<GIAC_TableTRow, String> colNome;
-    @FXML
-    private TableColumn<GIAC_TableTRow, String> colFornitore;
-    @FXML
-    private TableColumn<GIAC_TableTRow, String> colGiacEffettiva;
-    @FXML
-    private TableColumn<GIAC_TableTRow, String> colGiacDB;
-    @FXML
-    private TableColumn<GIAC_TableTRow, Image> colCorretto;
-    
-    @Override
-    public void initialize(URL url, ResourceBundle rb)
-    {
-	UserData user = UserSing.getInstance(false, "").getUtenteLoggato();
+	private ArrayList<Integer> al_row_compiled = new ArrayList<>();
+	private String img_ok_path = "img/giac_ok.png";
+	private String img_err_path = "img/giac_no.png";
+	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private TreeMap<String, ArrayList<GIAC_DatiControllo>> tm_dati_controllo = new TreeMap<>();
+	private TreeMap<Integer, GIAC_DatiProdotto> tm_prodotti = new TreeMap<>();
+	private TreeMap<Integer, ArrayList<String>> tm_anno2mesi = new TreeMap<>();
+	private ArrayList<String> al_locked_cell = new ArrayList<>();
+	private String start_date = "";
+	private String end_date = "";
+	private FornitoreSing fornitoreSing = FornitoreSing.getInstance();
+	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	
-	if (user == null || (user.getIdGruppo() != 8 && 
-		user.getIdGruppo() != 3 && user.getIdGruppo() != 4))
-	    jb_inserisci.setVisible(false);
+	@FXML
+	private ComboBox<String> jcb_anno;
+	@FXML
+	private ComboBox<String> jcb_mese;
+	@FXML
+	private Button jb_inserisci;
+	@FXML
+	private TableView<GIAC_TableTRow> jt_view;
+	@FXML
+	private TableColumn<GIAC_TableTRow, String> colCodice;
+	@FXML
+	private TableColumn<GIAC_TableTRow, String> colNome;
+	@FXML
+	private TableColumn<GIAC_TableTRow, String> colFornitore;
+	@FXML
+	private TableColumn<GIAC_TableTRow, String> colGiacEffettiva;
+	@FXML
+	private TableColumn<GIAC_TableTRow, String> colGiacDB;
+	@FXML
+	private TableColumn<GIAC_TableTRow, Image> colCorretto;
 	
-	initTable();
-	getMinPeriodo();
-	getDatiGiacControllo();
-    }
-
-    private void initTable()
-    {
-	jt_view.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
-	jt_view.getItems().clear();
-	
-	colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
-	colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
-	colFornitore.setCellValueFactory(new PropertyValueFactory<>("fornitore"));
-	colGiacDB.setCellValueFactory(new PropertyValueFactory<>("giacDB"));
-	
-	colGiacEffettiva.setCellValueFactory(new PropertyValueFactory<>("giacEffettiva"));
-	colGiacEffettiva.setCellFactory(TextFieldTableCell.forTableColumn());
-	colGiacEffettiva.setOnEditCommit((TableColumn.CellEditEvent<GIAC_TableTRow, String> event) ->
+	@Override
+	public void initialize(URL url, ResourceBundle rb)
 	{
-	    ((GIAC_TableTRow)event.getTableView().getItems().get(event.getTablePosition().getRow())).setGiacEffettiva(event.getNewValue());
-	});
-	
-	colCorretto.setCellFactory(param -> 
-	{
-	    ImageView img = new ImageView();
-	    
-	    TableCell<GIAC_TableTRow, Image> cell = new TableCell<GIAC_TableTRow, Image>()
-	    {
-		@Override
-		public void updateItem(Image item, boolean empty)
-		{
-		    if (item != null)
-			img.setImage(item);
-		}
-	    };
-	    
-	    cell.setGraphic(img);
-	    
-	    return cell;
-	});
-	colCorretto.setCellValueFactory(new PropertyValueFactory<>("img"));
-    }
-
-    private void getMinPeriodo()
-    {
-	jcb_anno.getItems().clear();
-	
-	try
-	{
-	    ConnessionePG con = new ConnessionePG(dbTifas);
-	    String sql_select = "SELECT DISTINCT mese, anno "
-		    + "FROM prodotti_controllo_giac "
-		    + "ORDER BY anno, mese";
-	    System.out.println(sql_select);
-	    Vector v_res = con.getResult(sql_select);
-
-	    con.close();
-
-	    if (!v_res.isEmpty())
-	    {
-		for (Object o : v_res)
-		{
-		    Hashtable ht = (Hashtable) o;
-		    int anno = Integer.parseInt((String) ht.get("anno"));
-		    int mese = Integer.parseInt((String) ht.get("mese"));
-		    ArrayList<String> al_mesi = tm_anno2mesi.getOrDefault(anno, new ArrayList<String>());
-
-		    if (al_mesi.isEmpty())
-			al_mesi.add("");
-
-		    String str = getMonthNameByNumber(mese);
-
-		    str = str.substring(0, 1).toUpperCase() + str.substring(1);
-
-		    al_mesi.add(str);
-
-		    tm_anno2mesi.put(anno, al_mesi);
-		}
-
-		Integer curr_month = getCurrentMonth();
-
-		if (curr_month != null)
-		{
-		    String str = getMonthNameByNumber(curr_month);
-
-		    str = str.substring(0, 1).toUpperCase() + str.substring(1);
-
-		    ArrayList<String> al_mesi = tm_anno2mesi.getOrDefault(getCurrentYear(), new ArrayList<String>());
-		    
-		    if (!al_mesi.contains(str))
-			al_mesi.add(str);
-
-		    tm_anno2mesi.put(getCurrentYear(), al_mesi);
-		}
-	    }
-	    else
-	    {
-		Integer curr_month = getCurrentMonth();
-
-		if (curr_month != null)
-		{
-		    String str = getMonthNameByNumber(getCurrentMonth());
-
-		    str = str.substring(0, 1).toUpperCase() + str.substring(1);
-
-		    ArrayList<String> al_mesi = new ArrayList<>();
-
-		    al_mesi.add("");
-		    al_mesi.add(str);
-
-		    tm_anno2mesi.put(getCurrentYear(), al_mesi);
-		}
-	    }
-
-	    jcb_anno.getItems().add("");
-
-	    for (int i_anno : tm_anno2mesi.keySet())
-		jcb_anno.getItems().add(Integer.toString(i_anno));
-	}
-	catch (SQLException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    private String getMonthNameByNumber(int month)
-    {
-	return new DateFormatSymbols().getMonths()[month];
-    }
-
-    private void getDatiGiacControllo()
-    {
-	try
-	{
-	    tm_dati_controllo = new TreeMap<>();
-	    ConnessionePG con = new ConnessionePG(dbTifas);
-	    String sql_select = "SELECT pcg.codice_prodotto, pcg.giac_controllo, "
-		    + "pcg.giac_db, pcg.ts_controllo, pcg.mese, pcg.anno, ap.nome, "
-		    + "f.nome, f.codice "
-		    + "FROM prodotti_controllo_giac pcg, archivio_prodotti ap, "
-		    + "archivio_prodotti2fornitore ap2f, fornitore f "
-		    + "WHERE pcg.codice_prodotto = ap.codice "
-		    + "AND pcg.codice_prodotto = ap2f.codice_prodotto "
-		    + "AND ap.codice = ap2f.codice_prodotto "
-		    + "AND pcg.codice_fornitore = ap2f.codice_fornitore "
-		    + "AND pcg.giac_controllo IS NOT NULL "
-		    + "AND pcg.giac_db IS NOT NULL "
-                    + "AND ap.in_produzione = true ";
-	    System.out.println(sql_select);
-	    Vector v_res = con.getResult(sql_select);
-
-	    con.close();
-
-	    for (Object o : v_res)
-	    {
-		Hashtable ht = (Hashtable) o;
-		String codice_prodotto = (String) ht.get("pcg.codice_prodotto");
-		int giac_controllo = Integer.parseInt((String) ht.get("pcg.giac_controllo"));
-		int giac_db = Integer.parseInt((String) ht.get("pcg.giac_db"));
-		String ts_controllo = (String) ht.get("pcg.ts_controllo");
-		String nome = (String) ht.get("ap.nome");
-		String fornitore = (String) ht.get("f.nome");
-		int mese = Integer.parseInt((String) ht.get("pcg.mese"));
-		int anno = Integer.parseInt((String) ht.get("pcg.anno"));
-		String codice_fornitore = (String)ht.get("f.codice");
-		GIAC_DatiControllo dc = new GIAC_DatiControllo();
-
-		dc.setCodiceProdotto(codice_prodotto);
-		dc.setGiacControllo(giac_controllo);
-		dc.setGiacDB(giac_db);
-		dc.setTsControllo(ts_controllo);
-		dc.setMese(mese);
-		dc.setAnno(anno);
-		dc.setNomeProdotto(nome);
-		dc.setFornitore(fornitore);
-
-		ArrayList<GIAC_DatiControllo> al = tm_dati_controllo.getOrDefault(codice_prodotto + ";" + codice_fornitore, new ArrayList<GIAC_DatiControllo>());
-
-		al.add(dc);
-
-		tm_dati_controllo.put(codice_prodotto + ";" + codice_fornitore, al);
-	    }
-	}
-	catch (SQLException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-
-    private int loadPreviousData(String inizio, String fine)
-    {
-	tm_prodotti = new TreeMap<>();
-	int i_out = 0;
-	
-	try
-	{
-	    ConnessionePG con = new ConnessionePG(dbTifas);
-	    String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
-	    String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-	    int month_number = getMonthNumberByName(sel_mese);
-	    int year_number = Integer.parseInt(sel_anno);
-	    String sql_select = "SELECT pcc.id_prodotto, ap.nome, f.nome, SUM(pcc.peso_lotto), pcg.ordine "
-		    + "FROM prodotti_uso_cc pcc, archivio_prodotti ap, prodotti_controllo_giac pcg, fornitore f  "
-		    + "WHERE pcc.id_prodotto = ap.codice "
-		    + "AND pcg.codice_prodotto = ap.codice "
-		    + "AND pcg.codice_fornitore = pcc.codice_fornitore "
-		    + "AND f.codice = pcg.codice_fornitore "
-		    + "AND f.codice = pcc.codice_fornitore "
-		    + "AND pcg.mese = " + month_number + " "
-		    + "AND pcg.anno = " + year_number + " "
-		    + "AND pcc.data_inserimento >= '" + inizio + "' "
-		    + "AND pcc.data_inserimento <= '" + fine + "' "
-		    + "AND ap.tipo = 'colorante' "
-                    + "AND ap.in_produzione = true "
-		    + "GROUP BY pcc.id_prodotto, ap.nome, f.nome, pcg.ordine "
-		    + "ORDER BY pcg.ordine";
-	    System.out.println(sql_select);
-	    Vector v_res = con.getResult(sql_select);
-
-	    con.close();
-
-	    i_out = v_res.size();
-
-	    if (!v_res.isEmpty())
-	    {
-		for (int i = 0; i < v_res.size(); i++)
-		{
-		    Hashtable ht = (Hashtable) v_res.get(i);
-		    String codice_prodotto = (String) ht.get("pcc.id_prodotto");
-		    String nome = (String) ht.get("ap.nome");
-		    String fornitore = (String) ht.get("f.nome");
-		    int qta_usata = Integer.parseInt((String) ht.get("SUM(pcc.peso_lotto)"));
-		    GIAC_DatiProdotto dp = new GIAC_DatiProdotto();
-
-		    dp.setCodice(codice_prodotto);
-		    dp.setNome(nome);
-		    dp.setFornitore(fornitore);
-		    dp.setQtaUsata(qta_usata);
-
-		    tm_prodotti.put(i, dp);
-		}
-	    }
-	}
-	catch (SQLException ex)
-	{
-	    ex.printStackTrace();
-	}
-
-	return i_out;
-    }
-
-    private GIAC_DatiProdotto getGiacFromCodice(String cod, Vector v)
-    {
-	GIAC_DatiProdotto dp = new GIAC_DatiProdotto();
-
-	for (int i = 0; i < v.size(); i++)
-	{
-	    Hashtable ht = (Hashtable) v.get(i);
-	    String codice = ((String) ht.get("pcc.id_prodotto")) + ";" + ((String) ht.get("f.nome"));
-	    
-	    if (codice.equals(cod))
-	    {
-		dp.setCodice((String) ht.get("pcc.id_prodotto"));
-		dp.setFornitore((String) ht.get("f.nome"));
-		dp.setNome((String) ht.get("ap.nome"));
-		dp.setQtaUsata(Integer.parseInt((String) ht.get("SUM(pcc.peso_lotto)")));
-	    }
-	}
-	
-	return dp;
-    }
-
-    private void getDatiProdotti(String inizio, String fine)
-    {
-	int dati_load_count = loadPreviousData(inizio, fine);
-
-	if (dati_load_count == 0)
-	{
-	    tm_prodotti = new TreeMap<>();
-
-	    try
-	    {
-		ConnessionePG con = new ConnessionePG(dbTifas);
-		String sql_select_totale = "SELECT pcc.id_prodotto, ap.nome, f.nome, SUM(pcc.peso_lotto) "
-			+ "FROM prodotti_uso_cc pcc, archivio_prodotti ap, fornitore f "
-			+ "WHERE pcc.id_prodotto = ap.codice "
-			+ "AND pcc.codice_fornitore = f.codice "
-			+ "AND pcc.data_inserimento >= '" + inizio + "' "
-			+ "AND pcc.data_inserimento <= '" + fine + "' "
-			+ "AND ap.tipo = 'colorante' "
-                        + "AND ap.in_produzione = true "
-			+ "GROUP BY pcc.id_prodotto, ap.nome, f.nome "
-			+ "ORDER BY sum(pcc.peso_lotto) DESC";
-		ArrayList<GIAC_DatiProdotto> al_prodotti_controllo = new ArrayList<>();
-
-		Vector v_prodotti_totale = con.getResult(sql_select_totale);
-		System.out.println(sql_select_totale);
-		System.out.println(v_prodotti_totale);
-
-		for (int i = 0; i < v_prodotti_totale.size(); i++)
-		{
-		    Hashtable ht_temp = (Hashtable) v_prodotti_totale.get(i);
-		    String codice = ((String) ht_temp.get("pcc.id_prodotto")) + ";" + ((String) ht_temp.get("f.nome"));
-		    
-		    al_prodotti_controllo.add(getGiacFromCodice(codice, v_prodotti_totale));		    
-		}
-
-		ArrayList<TreeMap<String, String>> al_insert = new ArrayList<>();
-		String table = "prodotti_controllo_giac";
-		String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
-		String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-		Integer year_number = Integer.parseInt(sel_anno);
-		Integer month_number = getMonthNumberByName(sel_mese);
-		Integer count = 0;
+		UserData user = UserSing.getInstance(false, "").getUtenteLoggato();
 		
-		for (GIAC_DatiProdotto item : al_prodotti_controllo)
+		if (user == null || (user.getIdGruppo() != 8 &&
+				user.getIdGruppo() != 3 && user.getIdGruppo() != 4))
+			jb_inserisci.setVisible(false);
+		
+		initTable();
+		getMinPeriodo();
+		getDatiGiacControllo();
+	}
+	
+	private void initTable()
+	{
+		jt_view.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+		jt_view.getItems().clear();
+		
+		colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
+		colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
+		colFornitore.setCellValueFactory(new PropertyValueFactory<>("fornitore"));
+		colGiacDB.setCellValueFactory(new PropertyValueFactory<>("giacDB"));
+		
+		colGiacEffettiva.setCellValueFactory(new PropertyValueFactory<>("giacEffettiva"));
+		colGiacEffettiva.setCellFactory(TextFieldTableCell.forTableColumn());
+		colGiacEffettiva.setOnEditCommit((TableColumn.CellEditEvent<GIAC_TableTRow, String> event) ->
 		{
-		    TreeMap<String, String> tm = new TreeMap<>();
-		    tm.put("codice_prodotto", item.getCodice());
-		    tm.put("anno", year_number.toString());
-		    tm.put("mese", month_number.toString());
-		    tm.put("ordine", count.toString());
-		    
-		    try
-		    {
-			tm.put("codice_fornitore", FornitoreSing.getInstance().getFornitoreByNome(item.getFornitore()).getCodice());
-		    }
-		    catch (NullPointerException ex)
-		    {
-			System.err.println(" ERR " + item.getFornitore() + " " + item.getCodice());
-		    }
-		    
-		    al_insert.add(tm);
-		    tm_prodotti.put(count, item);
-		    count++;
-		}
+			((GIAC_TableTRow) event.getTableView().getItems().get(event.getTablePosition().getRow())).setGiacEffettiva(event.getNewValue());
+		});
 		
-		con.insertAl(al_insert, table);
-		con.close();
-	    }
-	    catch (SQLException ex)
-	    {
-		ex.printStackTrace();
-	    }
-	}
-    }
-
-    private boolean isDataOk(String data_check)
-    {
-	String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
-	String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-	int current_year = Integer.parseInt(sel_anno);
-
-	if (!sel_mese.equals("") && !sel_anno.equals(""))
-	{
-	    String s_start_date = "";
-	    String s_end_date = "";
-
-	    int month_number = getMonthNumberByName(sel_mese);
-	    String s_mese = "";
-
-	    if (month_number + 1 < 10)
-		s_mese = "0" + (month_number + 1);
-	    else
-		s_mese = Integer.toString(month_number + 1);
-
-	    s_start_date = current_year + "-" + s_mese + "-01 00:00:00";
-	    s_end_date = current_year + "-" + s_mese + "-" + getLastMonthDay(current_year, month_number) + " 23:59:59";
-
-	    try
-	    {
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-		Date d_start = sdf.parse(s_start_date);
-		Date d_end = sdf.parse(s_end_date);
-		Date d_check = sdf.parse(data_check);
-
-		if (d_check.getTime() >= d_start.getTime() && d_check.getTime() <= d_end.getTime())
-		    return true;
-
-		return false;
-	    }
-	    catch (ParseException ex)
-	    {
-		return false;
-	    }
-	}
-
-	return false;
-    }
-
-    private int getCurrentYear()
-    {
-	Calendar c = Calendar.getInstance();
-
-	return c.get(Calendar.YEAR);
-    }
-
-    private int getMonthNumberByName(String month_name)
-    {
-	try
-	{
-	    Date d = new SimpleDateFormat("MMMM", Locale.ITALIAN).parse(month_name);
-	    Calendar c = Calendar.getInstance();
-
-	    c.setTime(d);
-
-	    return c.get(Calendar.MONTH);
-	}
-	catch (ParseException ex)
-	{
-	    System.err.println(ex.getMessage());
-	}
-
-	return -1;
-    }
-
-    private int getLastMonthDay(int year, int month)
-    {
-	Calendar c = Calendar.getInstance();
-
-	c.set(Calendar.DAY_OF_MONTH, 1);
-	c.set(Calendar.YEAR, year);
-	c.set(Calendar.MONTH, month);
-	c.set(Calendar.DAY_OF_MONTH, c.getActualMaximum(Calendar.DATE));
-
-	return c.get(Calendar.DAY_OF_MONTH);
-    }
-
-    private Integer getCurrentMonth()
-    {
-	if (Calendar.getInstance().get(Calendar.DAY_OF_MONTH) > 15)
-	    return Calendar.getInstance().get(Calendar.MONTH);
-
-	return null;
-    }
-    
-    private int getGiacenzaAttuale(String codice_prodotto, String codice_fornitore)
-    {
-	try
-	{
-	    ConnessionePG con = new ConnessionePG(dbTifas);
-	    String sql_select = "SELECT SUM(peso_lotto * numero_lotti) "
-		    + "FROM prodotti_magazzino "
-		    + "WHERE codice_prodotto = '" + codice_prodotto + "' "
-		    + "AND codice_fornitore = '" + codice_fornitore + "' "
-		    + "GROUP BY codice_prodotto";
-	    Vector v_res = con.getResult(sql_select);
-
-	    con.close();
-
-	    if (v_res.isEmpty())
-		return 0;
-	    
-	    Hashtable ht = (Hashtable) v_res.get(0);
-
-	    return Integer.parseInt((String) ht.get("SUM(peso_lotto * numero_lotti)"));
-	}
-	catch (SQLException ex)
-	{
-	    ex.printStackTrace();
-	    
-	    return 0;
-	}
-    }
-    
-    private void fillTable()
-    {
-	al_locked_cell = new ArrayList<>();
-	al_row_compiled = new ArrayList<>();
-	
-	jt_view.getItems().clear();
-	
-	ArrayList<GIAC_TableTRow> al_row = new ArrayList<>();
-	int i = 0;
-	
-	for (Map.Entry<Integer, GIAC_DatiProdotto> entry : tm_prodotti.entrySet())
-	{
-	    GIAC_DatiProdotto dp = entry.getValue();
-	    GIAC_TableTRow row = new GIAC_TableTRow();
-	    
-	    row.setCodice(dp.getCodice());
-	    row.setNome(dp.getNome());
-	    row.setFornitore(dp.getFornitore());
-	    
-	    ArrayList<GIAC_DatiControllo> al = tm_dati_controllo.getOrDefault(dp.getCodice() + ";" +
-		    FornitoreSing.getInstance().getFornitoreByNome(dp.getFornitore()).getCodice(), new ArrayList<>());
-	    
-	    if (!al.isEmpty())
-	    {
-		boolean trovato = false;
-		boolean giac_ok = false;
-		
-		for (GIAC_DatiControllo dc : al)
-		    if (isDataOk(dc.getTsControllo()))
-		    {
-			row.setGiacEffettiva(Integer.toString(dc.getGiacControllo()));
-			row.setGiacDB(Integer.toString(dc.getGiacDB()));
+		colCorretto.setCellFactory(param ->
+		{
+			ImageView img = new ImageView();
 			
-			trovato = true;
+			TableCell<GIAC_TableTRow, Image> cell = new TableCell<GIAC_TableTRow, Image>()
+			{
+				@Override
+				public void updateItem(Image item, boolean empty)
+				{
+					if (item != null)
+						img.setImage(item);
+				}
+			};
 			
-			al_locked_cell.add(i + "");
-			al_row_compiled.add(i);
+			cell.setGraphic(img);
 			
-			if (dc.getGiacControllo() == dc.getGiacDB())
-			    giac_ok = true;
-
-			break;
-		    }
+			return cell;
+		});
+		colCorretto.setCellValueFactory(new PropertyValueFactory<>("img"));
+	}
+	
+	private void getMinPeriodo()
+	{
+		jcb_anno.getItems().clear();
 		
-		if (trovato)
-		{
-		    if (giac_ok)
-			row.setImg(new Image(img_ok_path));
-		    else
-			row.setImg(new Image(img_err_path));
-		}
-	    }
-	    
-	    al_row.add(row);
-	    
-	    i++;
-	}
-	
-	Integer current_month = getCurrentMonth();
-	String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
-	int month_number = getMonthNumberByName(sel_mese);
-	int current_year = getCurrentYear();
-	String sel_year = jcb_anno.getSelectionModel().getSelectedItem();
-	int i_sel_anno = Integer.parseInt(sel_year);
-	
-	if (current_month != null && (current_month != month_number || current_year != i_sel_anno))
-	    for (int j = 0; j < jt_view.getItems().size(); j++)
-		al_locked_cell.add(j + "");
-	
-	ObservableList<GIAC_TableTRow> data = FXCollections.observableArrayList(al_row);
-	
-	jt_view.setItems(data);
-    }
-    
-    @FXML
-    private void annoSelChange(ActionEvent event)
-    {
-	String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-	
-	jcb_mese.getItems().clear();
-	
-	if (sel_anno != null && !sel_anno.isEmpty())
-	{
-	    ArrayList<String> al_mesi = tm_anno2mesi.get(Integer.parseInt(sel_anno));
-
-	    for (String s : al_mesi)
-		jcb_mese.getItems().add(s);
-	    
-	    jcb_mese.getSelectionModel().select(0);
-	}
-    }
-
-    @FXML
-    private void maseSelChange(ActionEvent event)
-    {
-	String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
-	String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-	
-	if (sel_mese != null && !sel_mese.isEmpty() &&
-		sel_anno != null && !sel_anno.isEmpty())
-	{
-	    int month_number = getMonthNumberByName(sel_mese);
-	    int current_year = Integer.parseInt(sel_anno);
-
-	    Calendar cal_end = Calendar.getInstance();
-	    cal_end.set(Calendar.YEAR, current_year);
-	    cal_end.set(Calendar.MONTH, month_number);
-
-	    Calendar cal_start = (Calendar) cal_end.clone();
-	    cal_start.add(Calendar.MONTH, -12);
-
-	    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-	    start_date = sdf.format(cal_start.getTime());
-	    end_date = sdf.format(cal_end.getTime());
-
-	    getDatiGiacControllo();
-	    getDatiProdotti(start_date, end_date);
-	    fillTable();
-	}
-    }
-
-    @FXML
-    private void inserisciBtnClick(MouseEvent event)
-    {
-	if (!areGiacOk())
-	{
-	    dialogCreator.showAlertDialog("Attenzione", 
-		    "Inserire solo numeri nella colonna delle giacenze", 
-		    "", Alert.AlertType.WARNING);
-	    
-	    return;
-	}
-	
-	try
-	{
-	    ConnessionePG con = new ConnessionePG(dbTifas);
-	    String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
-	    int month_number = getMonthNumberByName(sel_mese);
-	    String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-	    int year_number = Integer.parseInt(sel_anno);
-	    
-	    for (int i = 0; i < jt_view.getItems().size(); i++)
-	    {
-		GIAC_TableTRow row = jt_view.getItems().get(i);
-		
-		if (row.getGiacEffettiva() != null && !row.getGiacEffettiva().isEmpty() && !al_row_compiled.contains(i))
-		{
-		    int giac_attuale = getGiacenzaAttuale(row.getCodice(),
-			    FornitoreSing.getInstance().getFornitoreByNome(row.getFornitore()).getCodice());
-		    
-		    String sql_update = "UPDATE prodotti_controllo_giac "
-			    + "SET giac_controllo = " + row.getGiacEffettiva() + ", "
-			    + "giac_db = " + giac_attuale + " "
-			    + "WHERE codice_prodotto = '" + row.getCodice() + "' "
-			    + "AND codice_fornitore = '" + FornitoreSing.getInstance().getFornitoreByNome(row.getFornitore()).getCodice() + "' "
-			    + "AND mese = " + month_number + " "
-			    + "AND anno = " + year_number;
-		    
-		    con.update(sql_update);
-		}
-	    }
-	    
-	    con.close();
-	    	    
-	    jcb_mese.getSelectionModel().select(0);
-	    jcb_mese.getSelectionModel().select(sel_mese);
-	}
-	catch (SQLException ex)
-	{
-	    ex.printStackTrace();
-	}
-    }
-    
-    private boolean areGiacOk()
-    {
-	for (int i = 0; i < jt_view.getItems().size(); i++)
-	{
-	    String val_giac =  jt_view.getItems().get(i).getGiacEffettiva().trim();
-	    
-	    if (!val_giac.isEmpty() && !al_row_compiled.contains(i))
-	    {
 		try
 		{
-		    Integer.parseInt(val_giac);
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_select = "SELECT DISTINCT mese, anno "
+					+ "FROM prodotti_controllo_giac "
+					+ "ORDER BY anno, mese";
+			System.out.println(sql_select);
+			Vector v_res = con.getResult(sql_select);
+			
+			con.close();
+			
+			if (!v_res.isEmpty())
+			{
+				for (Object o : v_res)
+				{
+					Hashtable ht = (Hashtable) o;
+					int anno = Integer.parseInt((String) ht.get("anno"));
+					int mese = Integer.parseInt((String) ht.get("mese"));
+					ArrayList<String> al_mesi = tm_anno2mesi.getOrDefault(anno, new ArrayList<String>());
+					
+					if (al_mesi.isEmpty())
+						al_mesi.add("");
+					
+					String str = getMonthNameByNumber(mese);
+					
+					str = str.substring(0, 1).toUpperCase() + str.substring(1);
+					
+					al_mesi.add(str);
+					
+					tm_anno2mesi.put(anno, al_mesi);
+				}
+				
+				Integer curr_month = getCurrentMonth();
+				
+				if (curr_month != null)
+				{
+					String str = getMonthNameByNumber(curr_month);
+					
+					str = str.substring(0, 1).toUpperCase() + str.substring(1);
+					
+					ArrayList<String> al_mesi = tm_anno2mesi.getOrDefault(getCurrentYear(), new ArrayList<String>());
+					
+					if (!al_mesi.contains(str))
+						al_mesi.add(str);
+					
+					tm_anno2mesi.put(getCurrentYear(), al_mesi);
+				}
+			}
+			else
+			{
+				Integer curr_month = getCurrentMonth();
+				
+				if (curr_month != null)
+				{
+					String str = getMonthNameByNumber(getCurrentMonth());
+					
+					str = str.substring(0, 1).toUpperCase() + str.substring(1);
+					
+					ArrayList<String> al_mesi = new ArrayList<>();
+					
+					al_mesi.add("");
+					al_mesi.add(str);
+					
+					tm_anno2mesi.put(getCurrentYear(), al_mesi);
+				}
+			}
+			
+			jcb_anno.getItems().add("");
+			
+			for (int i_anno : tm_anno2mesi.keySet())
+				jcb_anno.getItems().add(Integer.toString(i_anno));
 		}
-		catch (NumberFormatException ex)
+		catch (SQLException ex)
 		{
-		    return false;
+			ex.printStackTrace();
 		}
-	    }
 	}
 	
-	return true;
-    }
-
-    @FXML
-    private void colGiacEffEditStart(TableColumn.CellEditEvent<GIAC_TableTRow, String> event)
-    {
-	String key = event.getTablePosition().getRow() + "";
+	private String getMonthNameByNumber(int month)
+	{
+		return new DateFormatSymbols().getMonths()[month];
+	}
 	
-	if (al_locked_cell.contains(key))
-	    jt_view.edit(-1, null);
-    }
+	private void getDatiGiacControllo()
+	{
+		try
+		{
+			tm_dati_controllo = new TreeMap<>();
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_select = "SELECT pcg.codice_prodotto, pcg.giac_controllo, "
+					+ "pcg.giac_db, pcg.ts_controllo, pcg.mese, pcg.anno, ap.nome, "
+					+ "f.nome, f.codice "
+					+ "FROM prodotti_controllo_giac pcg, archivio_prodotti ap, "
+					+ "archivio_prodotti2fornitore ap2f, fornitore f "
+					+ "WHERE pcg.codice_prodotto = ap.codice "
+					+ "AND pcg.codice_prodotto = ap2f.codice_prodotto "
+					+ "AND ap.codice = ap2f.codice_prodotto "
+					+ "AND pcg.codice_fornitore = ap2f.codice_fornitore "
+					+ "AND pcg.giac_controllo IS NOT NULL "
+					+ "AND pcg.giac_db IS NOT NULL "
+					+ "AND ap.in_produzione = true ";
+			System.out.println(sql_select);
+			Vector v_res = con.getResult(sql_select);
+			
+			con.close();
+			
+			for (Object o : v_res)
+			{
+				Hashtable ht = (Hashtable) o;
+				String codice_prodotto = (String) ht.get("pcg.codice_prodotto");
+				int giac_controllo = Integer.parseInt((String) ht.get("pcg.giac_controllo"));
+				int giac_db = Integer.parseInt((String) ht.get("pcg.giac_db"));
+				String ts_controllo = (String) ht.get("pcg.ts_controllo");
+				String nome = (String) ht.get("ap.nome");
+				String fornitore = (String) ht.get("f.nome");
+				int mese = Integer.parseInt((String) ht.get("pcg.mese"));
+				int anno = Integer.parseInt((String) ht.get("pcg.anno"));
+				String codice_fornitore = (String) ht.get("f.codice");
+				GIAC_DatiControllo dc = new GIAC_DatiControllo();
+				
+				dc.setCodiceProdotto(codice_prodotto);
+				dc.setGiacControllo(giac_controllo);
+				dc.setGiacDB(giac_db);
+				dc.setTsControllo(ts_controllo);
+				dc.setMese(mese);
+				dc.setAnno(anno);
+				dc.setNomeProdotto(nome);
+				dc.setFornitore(fornitore);
+				
+				ArrayList<GIAC_DatiControllo> al = tm_dati_controllo.getOrDefault(codice_prodotto + ";" + codice_fornitore, new ArrayList<GIAC_DatiControllo>());
+				
+				al.add(dc);
+				
+				tm_dati_controllo.put(codice_prodotto + ";" + codice_fornitore, al);
+			}
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	private int loadPreviousData(String inizio, String fine)
+	{
+		tm_prodotti = new TreeMap<>();
+		int i_out = 0;
+		
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+			String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
+			int month_number = getMonthNumberByName(sel_mese);
+			int year_number = Integer.parseInt(sel_anno);
+			String sql_select = "SELECT pcc.id_prodotto, ap.nome, f.nome, SUM(pcc.peso_lotto), pcg.ordine "
+					+ "FROM prodotti_uso_cc pcc, archivio_prodotti ap, prodotti_controllo_giac pcg, fornitore f  "
+					+ "WHERE pcc.id_prodotto = ap.codice "
+					+ "AND pcg.codice_prodotto = ap.codice "
+					+ "AND pcg.codice_fornitore = pcc.codice_fornitore "
+					+ "AND f.codice = pcg.codice_fornitore "
+					+ "AND f.codice = pcc.codice_fornitore "
+					+ "AND pcg.mese = " + month_number + " "
+					+ "AND pcg.anno = " + year_number + " "
+					+ "AND pcc.data_inserimento >= '" + inizio + "' "
+					+ "AND pcc.data_inserimento <= '" + fine + "' "
+					+ "AND ap.tipo = 'colorante' "
+					+ "AND ap.in_produzione = true "
+					+ "GROUP BY pcc.id_prodotto, ap.nome, f.nome, pcg.ordine "
+					+ "ORDER BY pcg.ordine";
+			System.out.println(sql_select);
+			Vector v_res = con.getResult(sql_select);
+			
+			con.close();
+			
+			i_out = v_res.size();
+			
+			if (!v_res.isEmpty())
+			{
+				for (int i = 0; i < v_res.size(); i++)
+				{
+					Hashtable ht = (Hashtable) v_res.get(i);
+					String codice_prodotto = (String) ht.get("pcc.id_prodotto");
+					String nome = (String) ht.get("ap.nome");
+					String fornitore = (String) ht.get("f.nome");
+					int qta_usata = Integer.parseInt((String) ht.get("SUM(pcc.peso_lotto)"));
+					GIAC_DatiProdotto dp = new GIAC_DatiProdotto();
+					
+					dp.setCodice(codice_prodotto);
+					dp.setNome(nome);
+					dp.setFornitore(fornitore);
+					dp.setQtaUsata(qta_usata);
+					
+					tm_prodotti.put(i, dp);
+				}
+			}
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+		}
+		
+		return i_out;
+	}
+	
+	private GIAC_DatiProdotto getGiacFromCodice(String cod, Vector v)
+	{
+		GIAC_DatiProdotto dp = new GIAC_DatiProdotto();
+		
+		for (int i = 0; i < v.size(); i++)
+		{
+			Hashtable ht = (Hashtable) v.get(i);
+			String codice = ((String) ht.get("pcc.id_prodotto")) + ";" + ((String) ht.get("f.nome"));
+			
+			if (codice.equals(cod))
+			{
+				dp.setCodice((String) ht.get("pcc.id_prodotto"));
+				dp.setFornitore((String) ht.get("f.nome"));
+				dp.setNome((String) ht.get("ap.nome"));
+				dp.setQtaUsata(Integer.parseInt((String) ht.get("SUM(pcc.peso_lotto)")));
+			}
+		}
+		
+		return dp;
+	}
+	
+	private void getDatiProdotti(String inizio, String fine)
+	{
+		int dati_load_count = loadPreviousData(inizio, fine);
+		
+		if (dati_load_count == 0)
+		{
+			tm_prodotti = new TreeMap<>();
+			
+			try
+			{
+				ConnessionePG con = new ConnessionePG(dbTifas);
+				String sql_select_totale = "SELECT pcc.id_prodotto, ap.nome, f.nome, SUM(pcc.peso_lotto) "
+						+ "FROM prodotti_uso_cc pcc, archivio_prodotti ap, fornitore f "
+						+ "WHERE pcc.id_prodotto = ap.codice "
+						+ "AND pcc.codice_fornitore = f.codice "
+						+ "AND pcc.data_inserimento >= '" + inizio + "' "
+						+ "AND pcc.data_inserimento <= '" + fine + "' "
+						+ "AND ap.tipo = 'colorante' "
+						+ "AND ap.in_produzione = true "
+						+ "GROUP BY pcc.id_prodotto, ap.nome, f.nome "
+						+ "ORDER BY sum(pcc.peso_lotto) DESC";
+				ArrayList<GIAC_DatiProdotto> al_prodotti_controllo = new ArrayList<>();
+				
+				Vector v_prodotti_totale = con.getResult(sql_select_totale);
+				System.out.println(sql_select_totale);
+				System.out.println(v_prodotti_totale);
+				
+				for (int i = 0; i < v_prodotti_totale.size(); i++)
+				{
+					Hashtable ht_temp = (Hashtable) v_prodotti_totale.get(i);
+					String codice = ((String) ht_temp.get("pcc.id_prodotto")) + ";" + ((String) ht_temp.get("f.nome"));
+					
+					al_prodotti_controllo.add(getGiacFromCodice(codice, v_prodotti_totale));
+				}
+				
+				ArrayList<TreeMap<String, String>> al_insert = new ArrayList<>();
+				String table = "prodotti_controllo_giac";
+				String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+				String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
+				Integer year_number = Integer.parseInt(sel_anno);
+				Integer month_number = getMonthNumberByName(sel_mese);
+				Integer count = 0;
+				
+				for (GIAC_DatiProdotto item : al_prodotti_controllo)
+				{
+					TreeMap<String, String> tm = new TreeMap<>();
+					tm.put("codice_prodotto", item.getCodice());
+					tm.put("anno", year_number.toString());
+					tm.put("mese", month_number.toString());
+					tm.put("ordine", count.toString());
+					
+					try
+					{
+						tm.put("codice_fornitore", FornitoreSing.getInstance().getFornitoreByNome(item.getFornitore()).getCodice());
+					}
+					catch (NullPointerException ex)
+					{
+						System.err.println(" ERR " + item.getFornitore() + " " + item.getCodice());
+					}
+					
+					al_insert.add(tm);
+					tm_prodotti.put(count, item);
+					count++;
+				}
+				
+				con.insertAl(al_insert, table);
+				con.close();
+			}
+			catch (SQLException ex)
+			{
+				ex.printStackTrace();
+			}
+		}
+	}
+	
+	private boolean isDataOk(String data_check)
+	{
+		String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+		String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
+		int current_year = Integer.parseInt(sel_anno);
+		
+		if (!sel_mese.equals("") && !sel_anno.equals(""))
+		{
+			String s_start_date = "";
+			String s_end_date = "";
+			
+			int month_number = getMonthNumberByName(sel_mese);
+			String s_mese = "";
+			
+			if (month_number + 1 < 10)
+				s_mese = "0" + (month_number + 1);
+			else
+				s_mese = Integer.toString(month_number + 1);
+			
+			s_start_date = current_year + "-" + s_mese + "-01 00:00:00";
+			s_end_date = current_year + "-" + s_mese + "-" + getLastMonthDay(current_year, month_number) + " 23:59:59";
+			
+			try
+			{
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+				Date d_start = sdf.parse(s_start_date);
+				Date d_end = sdf.parse(s_end_date);
+				Date d_check = sdf.parse(data_check);
+				
+				if (d_check.getTime() >= d_start.getTime() && d_check.getTime() <= d_end.getTime())
+					return true;
+				
+				return false;
+			}
+			catch (ParseException ex)
+			{
+				return false;
+			}
+		}
+		
+		return false;
+	}
+	
+	private int getCurrentYear()
+	{
+		Calendar c = Calendar.getInstance();
+		
+		return c.get(Calendar.YEAR);
+	}
+	
+	private int getMonthNumberByName(String month_name)
+	{
+		try
+		{
+			Date d = new SimpleDateFormat("MMMM", Locale.ITALIAN).parse(month_name);
+			Calendar c = Calendar.getInstance();
+			
+			c.setTime(d);
+			
+			return c.get(Calendar.MONTH);
+		}
+		catch (ParseException ex)
+		{
+			System.err.println(ex.getMessage());
+		}
+		
+		return -1;
+	}
+	
+	private int getLastMonthDay(int year, int month)
+	{
+		Calendar c = Calendar.getInstance();
+		
+		c.set(Calendar.DAY_OF_MONTH, 1);
+		c.set(Calendar.YEAR, year);
+		c.set(Calendar.MONTH, month);
+		c.set(Calendar.DAY_OF_MONTH, c.getActualMaximum(Calendar.DATE));
+		
+		return c.get(Calendar.DAY_OF_MONTH);
+	}
+	
+	private Integer getCurrentMonth()
+	{
+		if (Calendar.getInstance().get(Calendar.DAY_OF_MONTH) > 15)
+			return Calendar.getInstance().get(Calendar.MONTH);
+		
+		return null;
+	}
+	
+	private int getGiacenzaAttuale(String codice_prodotto, String codice_fornitore)
+	{
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_select = "SELECT SUM(peso_lotto * numero_lotti) "
+					+ "FROM prodotti_magazzino "
+					+ "WHERE codice_prodotto = '" + codice_prodotto + "' "
+					+ "AND codice_fornitore = '" + codice_fornitore + "' "
+					+ "GROUP BY codice_prodotto";
+			Vector v_res = con.getResult(sql_select);
+			
+			con.close();
+			
+			if (v_res.isEmpty())
+				return 0;
+			
+			Hashtable ht = (Hashtable) v_res.get(0);
+			
+			return Integer.parseInt((String) ht.get("SUM(peso_lotto * numero_lotti)"));
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+			
+			return 0;
+		}
+	}
+	
+	private void fillTable()
+	{
+		al_locked_cell = new ArrayList<>();
+		al_row_compiled = new ArrayList<>();
+		
+		jt_view.getItems().clear();
+		
+		ArrayList<GIAC_TableTRow> al_row = new ArrayList<>();
+		int i = 0;
+		
+		for (Map.Entry<Integer, GIAC_DatiProdotto> entry : tm_prodotti.entrySet())
+		{
+			GIAC_DatiProdotto dp = entry.getValue();
+			GIAC_TableTRow row = new GIAC_TableTRow();
+			
+			row.setCodice(dp.getCodice());
+			row.setNome(dp.getNome());
+			row.setFornitore(dp.getFornitore());
+			
+			ArrayList<GIAC_DatiControllo> al = tm_dati_controllo.getOrDefault(dp.getCodice() + ";" +
+					FornitoreSing.getInstance().getFornitoreByNome(dp.getFornitore()).getCodice(), new ArrayList<>());
+			
+			if (!al.isEmpty())
+			{
+				boolean trovato = false;
+				boolean giac_ok = false;
+				
+				for (GIAC_DatiControllo dc : al)
+					if (isDataOk(dc.getTsControllo()))
+					{
+						row.setGiacEffettiva(Integer.toString(dc.getGiacControllo()));
+						row.setGiacDB(Integer.toString(dc.getGiacDB()));
+						
+						trovato = true;
+						
+						al_locked_cell.add(i + "");
+						al_row_compiled.add(i);
+						
+						if (dc.getGiacControllo() == dc.getGiacDB())
+							giac_ok = true;
+						
+						break;
+					}
+				
+				if (trovato)
+				{
+					if (giac_ok)
+						row.setImg(new Image(img_ok_path));
+					else
+						row.setImg(new Image(img_err_path));
+				}
+			}
+			
+			al_row.add(row);
+			
+			i++;
+		}
+		
+		Integer current_month = getCurrentMonth();
+		String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+		int month_number = getMonthNumberByName(sel_mese);
+		int current_year = getCurrentYear();
+		String sel_year = jcb_anno.getSelectionModel().getSelectedItem();
+		int i_sel_anno = Integer.parseInt(sel_year);
+		
+		if (current_month != null && (current_month != month_number || current_year != i_sel_anno))
+			for (int j = 0; j < jt_view.getItems().size(); j++)
+				al_locked_cell.add(j + "");
+		
+		ObservableList<GIAC_TableTRow> data = FXCollections.observableArrayList(al_row);
+		
+		jt_view.setItems(data);
+	}
+	
+	@FXML
+	private void annoSelChange(ActionEvent event)
+	{
+		String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
+		
+		jcb_mese.getItems().clear();
+		
+		if (sel_anno != null && !sel_anno.isEmpty())
+		{
+			ArrayList<String> al_mesi = tm_anno2mesi.get(Integer.parseInt(sel_anno));
+			
+			for (String s : al_mesi)
+				jcb_mese.getItems().add(s);
+			
+			jcb_mese.getSelectionModel().select(0);
+		}
+	}
+	
+	@FXML
+	private void maseSelChange(ActionEvent event)
+	{
+		String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+		String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
+		
+		if (sel_mese != null && !sel_mese.isEmpty() &&
+				sel_anno != null && !sel_anno.isEmpty())
+		{
+			int month_number = getMonthNumberByName(sel_mese);
+			int current_year = Integer.parseInt(sel_anno);
+			
+			Calendar cal_end = Calendar.getInstance();
+			cal_end.set(Calendar.YEAR, current_year);
+			cal_end.set(Calendar.MONTH, month_number);
+			
+			Calendar cal_start = (Calendar) cal_end.clone();
+			cal_start.add(Calendar.MONTH, -12);
+			
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			start_date = sdf.format(cal_start.getTime());
+			end_date = sdf.format(cal_end.getTime());
+			
+			getDatiGiacControllo();
+			getDatiProdotti(start_date, end_date);
+			fillTable();
+		}
+	}
+	
+	@FXML
+	private void inserisciBtnClick(MouseEvent event)
+	{
+		if (!areGiacOk())
+		{
+			dialogCreator.showAlertDialog("Attenzione",
+					"Inserire solo numeri nella colonna delle giacenze",
+					"", Alert.AlertType.WARNING);
+			
+			return;
+		}
+		
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+			int month_number = getMonthNumberByName(sel_mese);
+			String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
+			int year_number = Integer.parseInt(sel_anno);
+			
+			for (int i = 0; i < jt_view.getItems().size(); i++)
+			{
+				GIAC_TableTRow row = jt_view.getItems().get(i);
+				
+				if (row.getGiacEffettiva() != null && !row.getGiacEffettiva().isEmpty() && !al_row_compiled.contains(i))
+				{
+					int giac_attuale = getGiacenzaAttuale(row.getCodice(),
+							FornitoreSing.getInstance().getFornitoreByNome(row.getFornitore()).getCodice());
+					
+					String sql_update = "UPDATE prodotti_controllo_giac "
+							+ "SET giac_controllo = " + row.getGiacEffettiva() + ", "
+							+ "giac_db = " + giac_attuale + " "
+							+ "WHERE codice_prodotto = '" + row.getCodice() + "' "
+							+ "AND codice_fornitore = '" + FornitoreSing.getInstance().getFornitoreByNome(row.getFornitore()).getCodice() + "' "
+							+ "AND mese = " + month_number + " "
+							+ "AND anno = " + year_number;
+					
+					con.update(sql_update);
+				}
+			}
+			
+			con.close();
+			
+			jcb_mese.getSelectionModel().select(0);
+			jcb_mese.getSelectionModel().select(sel_mese);
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
+	private boolean areGiacOk()
+	{
+		for (int i = 0; i < jt_view.getItems().size(); i++)
+		{
+			String val_giac = jt_view.getItems().get(i).getGiacEffettiva().trim();
+			
+			if (!val_giac.isEmpty() && !al_row_compiled.contains(i))
+			{
+				try
+				{
+					Integer.parseInt(val_giac);
+				}
+				catch (NumberFormatException ex)
+				{
+					return false;
+				}
+			}
+		}
+		
+		return true;
+	}
+	
+	@FXML
+	private void colGiacEffEditStart(TableColumn.CellEditEvent<GIAC_TableTRow, String> event)
+	{
+		String key = event.getTablePosition().getRow() + "";
+		
+		if (al_locked_cell.contains(key))
+			jt_view.edit(-1, null);
+	}
 }
