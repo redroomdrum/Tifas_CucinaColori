@@ -31,23 +31,18 @@ public class CucinaColoriGestione extends Application
 	public static void main(String[] args)
 	{
 		SwitchDB.getIstance().setDbTifas("test-tifas");
-		MachineConfig mc = MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
 		
-		if (args.length > 0)
+		if (args.length > 0) //path del db: solo path della cartella in cui c'è il db, non il file del db
 		{
 			String db_path = "";
-			String db_reader = "";
-			String out = mc.getProgramFolder("temp", "CucinaColoriGestione");
 			
 			for (int i = 0; i < args.length; i += 2)
 			{
 				if (args[i].equals("-dbPath"))
 					db_path = args[i + 1];
-				else if (args[i].equals("-dbReader"))
-					db_reader = args[i + 1];
 			}
 			
-			CaricaDati cd = new CaricaDati(db_path, db_reader, out);
+			CaricaDati cd = new CaricaDati(db_path);
 			
 			cd.run();
 			

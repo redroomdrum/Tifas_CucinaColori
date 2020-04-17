@@ -8,49 +8,32 @@ import my.metodi.SwitchDB;
 import sing.FornitoreSing;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.sql.SQLException;
+import java.sql.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.TreeMap;
 
-/*
-lettura da Paradox: http://www.sportamok.com/development/delphi/8-paradox-dbase-reader ->
-"C:\path\to\paradox-dbase-reader\paradox-dbase-reader.exe" -C -q -i "C:\path\to\database\input.DB" -o "C:\path\dir\out" -f text -e
-*/
-
 public class CaricaDati
 {
 	private Metodi metodi = new Metodi();
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private String databasePath = "";
-	private String databaseReader = "";
-	private String databaseOut = "";
 	private TreeMap<Integer, String> tm_silos2prod = new TreeMap<>();
 	
-	public CaricaDati(String db_path, String db_reader, String db_out)
+	public CaricaDati(String db_path)
 	{
 		databasePath = db_path;
-		databaseReader = db_reader;
-		databaseOut = db_out;
 	}
 	
 	public void run()
 	{
-		if (!isDataOkForLoading())
-			return;
+		/*if (!isDataOkForLoading())
+			return;*/
 		
-		if (!new File(databasePath).exists() &&
-				!new File(databaseReader).exists())
+		if (!new File(databasePath).exists())
 			return;
-		
-		if (!convertParadoxDB())
-			return;
-		
-		databaseOut += "\\Stock.txt";
 		
 		loadSilos2Prod();
 		inserisciDati(getDati());
@@ -70,28 +53,6 @@ public class CaricaDati
 		}
 		
 		return calendar.get(Calendar.DAY_OF_MONTH) == 1;
-	}
-	
-	private boolean convertParadoxDB()
-	{
-		String path_exec = "\"" + databaseReader + "\" -C -q -i \"" + databasePath + "\" -o \"" + databaseOut + "\" -f text -e";
-		
-		try
-		{
-			ProcessBuilder builder = new ProcessBuilder("cmd.exe", "/c", path_exec);
-			Process process = builder.start();
-			
-			process.waitFor();
-			
-			return true;
-		}
-		catch (IOException | InterruptedException e)
-		{
-			e.printStackTrace();
-			Logging.getInstance("CucinaColori").addLogString("Errore lettura db Paradox: " + e.getMessage());
-			
-			return false;
-		}
 	}
 	
 	private void loadSilos2Prod()
@@ -119,34 +80,33 @@ public class CaricaDati
 	
 	private ArrayList<SilosData> getDati()
 	{
-		if (!new File(databaseOut).exists())
-			return null;
-		
 		try
 		{
-			ArrayList<String> al_lines = new ArrayList<>(Files.readAllLines( new File(databaseOut).toPath()));
 			ArrayList<SilosData> al_out = new ArrayList<>();
+			Class.forName("com.googlecode.paradox.Driver");
+			Connection connection = DriverManager.getConnection("jdbc:paradox:" + databasePath);
+			Statement stmt = connection.createStatement();
+			String sql_select = "SELECT PROD, GATT " +
+					"FROM Stock";
+			System.out.println(sql_select);
+			ResultSet rs = stmt.executeQuery(sql_select);
 			
-			for (String s : al_lines)
+			while (rs.next())
 			{
-				s = s.trim().replaceAll("\\s+", " ").trim();
+				SilosData silosData = new SilosData();
 				
-				String[] spl = s.split(" ");
+				silosData.setIdSilos(Integer.parseInt(rs.getString(1).trim()));
+				silosData.setQta(Double.parseDouble(Float.toString(rs.getFloat(2))));
 				
-				if (!spl[0].trim().isEmpty() && !spl[0].trim().equals("PROD"))
-				{
-					SilosData silosData = new SilosData();
-					
-					silosData.setIdSilos(Integer.parseInt(spl[0].trim()));
-					silosData.setQta(Double.parseDouble(spl[getQtaRowPosition(spl)].trim().replace(",", ".")));
-					
-					al_out.add(silosData);
-				}
+				al_out.add(silosData);
 			}
+			
+			rs.close();
+			connection.close();
 			
 			return al_out;
 		}
-		catch (IOException | ArrayIndexOutOfBoundsException e)
+		catch (ClassNotFoundException | SQLException e)
 		{
 			e.printStackTrace();
 			Logging.getInstance("CucinaColori").addLogString("Errore lettura db Paradox: " + e.getMessage());
