@@ -11,9 +11,8 @@ import java.io.File;
 import java.sql.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.TreeMap;
+import java.util.Date;
+import java.util.*;
 
 public class CaricaDati
 {
@@ -29,8 +28,8 @@ public class CaricaDati
 	
 	public void run()
 	{
-		/*if (!isDataOkForLoading())
-			return;*/
+		if (!isDataOkForLoading())
+			return;
 		
 		if (!new File(databasePath).exists())
 			return;
@@ -45,14 +44,59 @@ public class CaricaDati
 		
 		try
 		{
-			calendar.setTime(new SimpleDateFormat("yyyy-MM-dd").parse(metodi.getDataITACorrente(SwitchDB.getIstance().getDbTifas())));
+			calendar.setTime(new SimpleDateFormat("dd-MM-yyyy").parse(metodi.getDataITACorrente(dbTifas)));
 		}
 		catch (ParseException e)
 		{
 			return false;
 		}
 		
-		return calendar.get(Calendar.DAY_OF_MONTH) == 1;
+		int current_month = calendar.get(Calendar.MONTH) + 1;
+		int month_db = -1;
+		
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_select = "SELECT MAX(pg.data_giacenza) " +
+					"FROM prodotti_giacenza pg, archivio_prodotti ap, archivio_prodotti2fornitore ap2f " +
+					"WHERE pg.codice_prodotto = ap2f.codice_prodotto " +
+					"AND pg.codice_fornitore = ap2f.codice_fornitore " +
+					"AND pg.codice_prodotto = ap.codice " +
+					"AND ap.id_progr_cc IS NOT NULL";
+			System.out.println(sql_select);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
+			
+			con.close();
+			
+			if (v_res != null && !v_res.isEmpty())
+			{
+				if (v_res.get(0).get("MAX(pg.data_giacenza)") == null || v_res.get(0).get("MAX(pg.data_giacenza)").isEmpty())
+					return true;
+				
+				month_db = Integer.parseInt(v_res.get(0).get("MAX(pg.data_giacenza)").split("-")[1].trim());
+			}
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+			Logging.getInstance("CucinaColori").addLogString("Errore controllo ultima data aggiornamento dati: " + ex.getMessage());
+		}
+		
+		return current_month > month_db;
+	}
+	
+	private String getCurrentDate()
+	{
+		try
+		{
+			Date date = new SimpleDateFormat("dd-MM-yyyy").parse(metodi.getDataITACorrente(dbTifas));
+			
+			return new SimpleDateFormat("yyyy-MM-dd").format(date);
+		}
+		catch (ParseException e)
+		{
+			return null;
+		}
 	}
 	
 	private void loadSilos2Prod()
@@ -115,15 +159,6 @@ public class CaricaDati
 		}
 	}
 	
-	private int getQtaRowPosition(String[] spl)
-	{
-		for (int i = 0; i < spl.length; i++)
-			if (spl[i].trim().equals("False") || spl[i].trim().equals("True"))
-				return i - 1;
-		
-		return -1;
-	}
-	
 	private void inserisciDati(ArrayList<SilosData> al_dati)
 	{
 		if (al_dati == null || al_dati.isEmpty())
@@ -132,6 +167,7 @@ public class CaricaDati
 		try
 		{
 			ArrayList<TreeMap<String, String>> al_insert = new ArrayList<>();
+			String data_giac = getCurrentDate();
 			
 			for (SilosData silosData : al_dati)
 			{
@@ -147,7 +183,8 @@ public class CaricaDati
 						
 						tm_insert.put("codice_prodotto", codice_prodotto);
 						tm_insert.put("codice_fornitore", al_fornitore.get(0).getCodice());
-						tm_insert.put("giac", Double.toString(silosData.getQta()));
+						tm_insert.put("qta", Integer.toString(metodi.approssimaIntero(silosData.getQta(), 1)));
+						tm_insert.put("data_giacenza", data_giac);
 						
 						al_insert.add(tm_insert);
 					}
@@ -156,7 +193,7 @@ public class CaricaDati
 			
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			
-			con.insertAl(al_insert, "prodotti_silos");
+			con.insertAl(al_insert, "prodotti_giacenza");
 			con.close();
 		}
 		catch (SQLException ex)

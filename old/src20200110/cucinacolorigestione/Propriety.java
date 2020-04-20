@@ -28,7 +28,7 @@ public class Propriety {
     
     public  void run() {
       try{
-        readCfgFile("../inf/config.inf");
+        readCfgFile("inf/config.inf");
         System.out.println("machine: "+s_machine);
         
       }catch(IOException e){

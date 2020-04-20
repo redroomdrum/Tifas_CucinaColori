@@ -17,8 +17,10 @@ import sing.FornitoreSing;
 
 import java.net.URL;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.ResourceBundle;
+import java.util.TreeMap;
 
 public class ScaricoProdottoApriLottoController implements Initializable
 {
@@ -87,6 +89,42 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			jcb_scatole.getItems().add(Integer.toString(i + 1));
 	}
 	
+	private int getNumeroScatoleDB()
+	{
+		try
+		{
+			String s_lotto = s_info.split("->")[0].trim();
+			String s_prod = s_nome.split("-")[0].trim();
+			String s_fornitore = FornitoreSing.getInstance().getFornitoreByNome(s_nome_fornitore).getCodice();
+			String s_peso_lotto = s_info.split("->")[1];
+			
+			s_peso_lotto = s_peso_lotto.split("Kg")[0];
+			s_peso_lotto = s_peso_lotto.trim();
+			
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_select = "SELECT numero_lotti " +
+					"FROM prodotti_magazzino " +
+					"WHERE codice_prodotto = '" + s_prod + "' " +
+					"AND codice_fornitore = '" + s_fornitore + "' " +
+					"AND lotto = '" + s_lotto + "' " +
+					"AND peso_lotto = " + s_peso_lotto;
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
+			
+			con.close();
+			
+			if (al_res == null || al_res.isEmpty())
+				return -1;
+			
+			return Integer.parseInt(al_res.get(0).get("numero_lotti"));
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			
+			return -1;
+		}
+	}
+	
 	@FXML
 	private void jbOKMouseClick(MouseEvent event)
 	{
@@ -110,8 +148,25 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			s_peso_lotto = s_peso_lotto.trim();
 			
 			int i_scatole = Integer.parseInt(jcb_scatole.getSelectionModel().getSelectedItem());
+			int scatole_db = getNumeroScatoleDB();
+			
+			if (i_scatole > scatole_db)
+			{
+				dialogCreator.showAlertDialog("Attenzione",
+						"Il numero di scatole inserito supera il numero di scatole in magazzino",
+						"", Alert.AlertType.WARNING);
+				
+				jcb_scatole.getItems().clear();
+				
+				if (scatole_db != -1)
+					for (int i = 0; i < scatole_db; i++)
+						jcb_scatole.getItems().add(Integer.toString(i + 1));
+				
+				return;
+			}
+			
 			Calendar now = Calendar.getInstance();
-			my.metodi.ConnessionePG conPG = new my.metodi.ConnessionePG(dbTifas);
+			ConnessionePG conPG = new ConnessionePG(dbTifas);
 			
 			for (int i = 0; i < i_scatole; i++)
 			{

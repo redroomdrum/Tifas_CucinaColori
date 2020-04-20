@@ -1,1 +1,0 @@
-﻿INSERT INTO prodotti_uso_cc (id_prodotto, lotto, peso_lotto,  data_inserimento, collocazione, operatore) VALUES ('204017','7916001',30, '2013-07-25','a','b');

@@ -37,10 +37,11 @@ public class CucinaColoriGestione extends Application
 			String db_path = "";
 			
 			for (int i = 0; i < args.length; i += 2)
-			{
 				if (args[i].equals("-dbPath"))
 					db_path = args[i + 1];
-			}
+			
+			if (db_path.isEmpty())
+				System.exit(1);
 			
 			CaricaDati cd = new CaricaDati(db_path);
 			
@@ -57,7 +58,6 @@ public class CucinaColoriGestione extends Application
 	{
 		try
 		{
-			SwitchDB.getIstance().setDbTifas("test-tifas");
 			UserSing userSing = UserSing.getInstance(true, "TrackerView");
 			
 			if (SwitchDB.getIstance().getDbTifas().startsWith("test"))
