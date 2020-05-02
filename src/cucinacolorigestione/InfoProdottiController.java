@@ -46,7 +46,7 @@ import java.util.*;
 public class InfoProdottiController implements Initializable
 {
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private ListaProdottiSing lp = ListaProdottiSing.getIstance();
+	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private String path_sicurezza = "\\\\TIFAS-NAS-1\\Schede\\SCHEDE DI SICUREZZA\\";
 	private String path_tecnica = "\\\\TIFAS-NAS-1\\Schede\\SCHEDE TECNICHE\\";
@@ -1136,7 +1136,7 @@ public class InfoProdottiController implements Initializable
 		if (!s.isEmpty())
 		{
 			ArrayList<OrdineCreaRicercaTRow> al_data = new ArrayList<>();
-			Vector v_res = lp.getProdottiRicerca(s, jchek_uso.isSelected());
+			ArrayList<Prodotto> v_res = lp.getProdottiRicerca(s, jchek_uso.isSelected());
 			
 			if (v_res.size() >= 0)
 			{

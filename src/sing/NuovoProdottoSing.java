@@ -120,12 +120,8 @@ public class NuovoProdottoSing
 		ArrayList<String> al_out = new ArrayList<>();
 		
 		for (TreeMap<String, String> tm : al_res)
-		{
-			String valore = tm.get(key).trim();
-			
-			if (!al_out.contains(valore))
-				al_out.add(valore);
-		}
+			if (!al_out.contains(tm.get(key).trim()))
+				al_out.add(tm.get(key).trim());
 		
 		return al_out;
 	}
@@ -198,7 +194,6 @@ public class NuovoProdottoSing
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			ArrayList<TreeMap<String, String>> al_row_ap = new ArrayList<>();
 			ArrayList<TreeMap<String, String>> al_row_ap2f = new ArrayList<>();
-			
 			String sql_select = "SELECT codice "
 					+ "FROM archivio_prodotti "
 					+ "WHERE codice = '" + tm_ap.get("codice") + "'";

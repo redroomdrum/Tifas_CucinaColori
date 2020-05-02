@@ -262,7 +262,7 @@ public class ricetta_time extends javax.swing.JFrame {
         jt_ok.setBackground(Color.red);
     }
     
-    private ListaProdottiSing lp = ListaProdottiSing.getIstance();
+    private ListaProdottiSing lp = ListaProdottiSing.getInstance();
     private Metodi met = new Metodi();
     private MetodiAS metAS = new MetodiAS();
     private String dbTifas = SwitchDB.getIstance().getDbTifas();

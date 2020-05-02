@@ -6,9 +6,7 @@ import my.metodi.SwitchDB;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Hashtable;
 import java.util.TreeMap;
-import java.util.Vector;
 
 /**
  * @author t.bernasconi
@@ -44,36 +42,28 @@ public class FR_Sing
 					+ "FROM prodotti2frasi p2f, prodotti_frasi pf "
 					+ "WHERE p2f.valore = pf.codice "
 					+ "ORDER BY p2f.codice_prodotto, pf.codice";
-			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
 			
-			for (int i = 0; i < v_res.size(); i++)
-			{
-				Hashtable ht = (Hashtable) v_res.get(i);
-				String codice_prodotto = (String) ht.get("p2f.codice_prodotto");
-				String codice_fornitore = (String) ht.get("p2f.codice_fornitore");
-				String codice_frase = (String) ht.get("pf.codice");
-				String tipo_frase = (String) ht.get("pf.tipo");
-				String nota_frase = (String) ht.get("pf.nota");
-				String attivo_frase = (String) ht.get("pf.attivo");
-				FR_Frasi frase = new FR_Frasi();
-				
-				frase.setCodice(codice_frase);
-				frase.setTipo(tipo_frase);
-				frase.setNota(nota_frase);
-				frase.setAttivo(attivo_frase.equals("t"));
-				
-				ArrayList<FR_Frasi> al_frasi = tm_dati.getOrDefault(codice_prodotto
-								+ "." + codice_fornitore,
-						new ArrayList<FR_Frasi>());
-				
-				al_frasi.add(frase);
-				
-				tm_dati.put(codice_prodotto + "." +
-						codice_fornitore, al_frasi);
-			}
+			if (!al_res.isEmpty())
+				for (TreeMap<String, String> tm : al_res)
+				{
+					FR_Frasi frase = new FR_Frasi();
+					
+					frase.setCodice(tm.get("pf.codice"));
+					frase.setTipo(tm.get("pf.tipo"));
+					frase.setNota(tm.get("pf.nota"));
+					frase.setAttivo(tm.get("pf.attivo").equals("t"));
+					
+					String codice_prodotto = tm.get("p2f.codice_prodotto");
+					String codice_fornitore = tm.get("p2f.codice_fornitore");
+					ArrayList<FR_Frasi> al_frasi = tm_dati.getOrDefault(codice_prodotto + "." + codice_fornitore, new ArrayList<>());
+					
+					al_frasi.add(frase);
+					
+					tm_dati.put(codice_prodotto + "." + codice_fornitore, al_frasi);
+				}
 		}
 		catch (SQLException ex)
 		{
@@ -97,21 +87,17 @@ public class FR_Sing
 			
 			for (TreeMap<String, String> tm : al_res)
 			{
-				String codice = tm.get("codice");
-				String tipo = tm.get("tipo");
-				String nota = tm.get("nota");
-				boolean attivo = tm.get("attivo").equals("t");
 				FR_Frasi frase = new FR_Frasi();
 				
-				frase.setCodice(codice);
-				frase.setTipo(tipo);
-				frase.setNota(nota);
-				frase.setAttivo(attivo);
+				frase.setCodice(tm.get("codice"));
+				frase.setTipo(tm.get("tipo"));
+				frase.setNota(tm.get("nota"));
+				frase.setAttivo(tm.get("attivo").equals("t"));
 				
-				ArrayList<FR_Frasi> al_frasi = tm_lista_frasi.getOrDefault(tipo, new ArrayList<FR_Frasi>());
+				ArrayList<FR_Frasi> al_frasi = tm_lista_frasi.getOrDefault(tm.get("tipo"), new ArrayList<FR_Frasi>());
 				
 				al_frasi.add(frase);
-				tm_lista_frasi.put(tipo, al_frasi);
+				tm_lista_frasi.put(tm.get("tipo"), al_frasi);
 			}
 		}
 		catch (SQLException ex)
@@ -157,7 +143,8 @@ public class FR_Sing
 				if (!frase.getCodice().toLowerCase().contains(s) && !frase.getNota().toLowerCase().contains(s))
 				{
 					b_ok = false;
-					continue;
+					
+					break;
 				}
 			}
 			

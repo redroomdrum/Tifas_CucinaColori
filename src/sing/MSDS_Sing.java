@@ -88,9 +88,7 @@ public class MSDS_Sing
 	
 	private boolean isSchedaPresente(String fornitore, String nome, String s_path)
 	{
-		File f = new File(s_path + fornitore + "\\" + nome + ".pdf");
-		
-		return f.exists();
+		return new File(s_path + fornitore + "\\" + nome + ".pdf").exists();
 	}
 	
 	public ArrayList<ProdottoScheda> getSchede()

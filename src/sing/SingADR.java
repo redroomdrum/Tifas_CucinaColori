@@ -50,26 +50,16 @@ public class SingADR
 			
 			for (TreeMap<String, String> tm : al_res)
 			{
-				int id = Integer.parseInt(tm.get("id"));
-				String numero_classe = tm.get("numero_classe");
-				String descrizione = tm.get("descrizione");
 				ADR_Classi adr_c = new ADR_Classi();
 				
-				adr_c.setId(id);
-				adr_c.setDescrizione(descrizione);
-				adr_c.setNumeroClasse(numero_classe);
+				adr_c.setId(Integer.parseInt(tm.get("id")));
+				adr_c.setDescrizione(tm.get("descrizione"));
+				adr_c.setNumeroClasse(tm.get("numero_classe"));
 				
 				al_classi.add(adr_c);
 			}
 			
-			al_classi.sort(new Comparator<ADR_Classi>()
-			{
-				@Override
-				public int compare(ADR_Classi o1, ADR_Classi o2)
-				{
-					return o1.getId().compareTo(o2.getId());
-				}
-			});
+			al_classi.sort(Comparator.comparing(ADR_Classi::getId));
 		}
 		catch (SQLException ex)
 		{
@@ -90,26 +80,16 @@ public class SingADR
 			
 			for (TreeMap<String, String> tm : al_res)
 			{
-				int id = Integer.parseInt(tm.get("id"));
-				int numero_categoria = Integer.parseInt(tm.get("numero_categoria"));
-				String descrizione = tm.get("descrizione");
 				ADR_Trasporto adr_t = new ADR_Trasporto();
 				
-				adr_t.setId(id);
-				adr_t.setDescrizione(descrizione);
-				adr_t.setNumeroCategoria(numero_categoria);
+				adr_t.setId(Integer.parseInt(tm.get("id")));
+				adr_t.setDescrizione(tm.get("descrizione"));
+				adr_t.setNumeroCategoria(Integer.parseInt(tm.get("numero_categoria")));
 				
 				al_trasporto.add(adr_t);
 			}
 			
-			al_trasporto.sort(new Comparator<ADR_Trasporto>()
-			{
-				@Override
-				public int compare(ADR_Trasporto o1, ADR_Trasporto o2)
-				{
-					return o1.getId().compareTo(o2.getId());
-				}
-			});
+			al_trasporto.sort(Comparator.comparing(ADR_Trasporto::getId));
 		}
 		catch (SQLException ex)
 		{
@@ -130,24 +110,15 @@ public class SingADR
 			
 			for (TreeMap<String, String> tm : al_res)
 			{
-				int id = Integer.parseInt(tm.get("id"));
-				String descrizione = tm.get("descrizione");
 				ADR_Imballaggio adr_i = new ADR_Imballaggio();
 				
-				adr_i.setId(id);
-				adr_i.setDescrizione(descrizione);
+				adr_i.setId(Integer.parseInt(tm.get("id")));
+				adr_i.setDescrizione(tm.get("descrizione"));
 				
 				al_imballaggio.add(adr_i);
 			}
 			
-			al_imballaggio.sort(new Comparator<ADR_Imballaggio>()
-			{
-				@Override
-				public int compare(ADR_Imballaggio o1, ADR_Imballaggio o2)
-				{
-					return o1.getId().compareTo(o2.getId());
-				}
-			});
+			al_imballaggio.sort(Comparator.comparing(ADR_Imballaggio::getId));
 		}
 		catch (SQLException ex)
 		{

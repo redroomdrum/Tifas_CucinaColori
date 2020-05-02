@@ -34,7 +34,7 @@ import java.util.Vector;
 
 public class ScaricoProdottoController implements Initializable
 {
-	private ListaProdottiSing lp = ListaProdottiSing.getIstance();
+	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private ArrayList<Button> al_btn_lotti = new ArrayList<>();
@@ -346,7 +346,7 @@ public class ScaricoProdottoController implements Initializable
 	{
 		ArrayList<OrdineCreaRicercaTRow> al_row = new ArrayList<>();
 		
-		Vector v_res = lp.getProdottiRicerca(s, true);
+		ArrayList<Prodotto> v_res = lp.getProdottiRicerca(s, true);
 		
 		if (v_res.size() >= 0)
 			for (int i = 0; i < v_res.size(); i++)

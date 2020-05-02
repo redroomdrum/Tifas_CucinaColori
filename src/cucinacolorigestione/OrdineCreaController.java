@@ -35,7 +35,7 @@ import java.util.*;
 public class OrdineCreaController implements Initializable
 {
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private ListaProdottiSing lp = ListaProdottiSing.getIstance();
+	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance();
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
@@ -209,7 +209,7 @@ public class OrdineCreaController implements Initializable
 			prod_search = prod_search.toUpperCase();
 			
 			ArrayList<OrdineCreaRicercaTRow> al_data = new ArrayList<>();
-			Vector v_res = lp.getProdottiRicerca(prod_search, true);
+			ArrayList<Prodotto> v_res = lp.getProdottiRicerca(prod_search, true);
 			
 			if (!v_res.isEmpty())
 				for (int i = 0; i < v_res.size(); i++)

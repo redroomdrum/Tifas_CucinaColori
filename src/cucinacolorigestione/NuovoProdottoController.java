@@ -29,7 +29,7 @@ public class NuovoProdottoController implements Initializable
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance();
 	private NuovoProdottoSing sing = NuovoProdottoSing.getInstance();
-	private ListaProdottiSing lp = ListaProdottiSing.getIstance();
+	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	
 	@FXML
 	private TextField jtf_codice;

@@ -86,7 +86,7 @@ public class CucinaColoriGestione extends Application
 			Vector v_res = con.getResult(sql, v_par);
 			con.close();
 			Hashtable ht = (Hashtable) v_res.get(0);
-			ListaProdottiSing lp = ListaProdottiSing.getIstance();
+			ListaProdottiSing lp = ListaProdottiSing.getInstance();
 			
 			if (!((boolean) ht.get("stato").equals("t")))
 			{

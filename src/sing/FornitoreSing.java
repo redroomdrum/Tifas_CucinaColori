@@ -29,9 +29,7 @@ public class FornitoreSing
 	public static FornitoreSing getInstance()
 	{
 		if (instance == null)
-		{
 			instance = new FornitoreSing();
-		}
 		
 		return instance;
 	}
@@ -84,14 +82,11 @@ public class FornitoreSing
 			
 			for (TreeMap<String, String> tm : al_res)
 			{
-				String codice = tm.get("ap.codice");
-				String nome = tm.get("ap.nome");
-				String codice_fornitore = tm.getOrDefault("p2f.codice_fornitore", "");
 				FornitoreProdotto fp = new FornitoreProdotto();
 				
-				fp.setCodiceProdotto(codice);
-				fp.setNomeProdotto(nome);
-				fp.addFornitore(getFornitoreByCodice(codice_fornitore));
+				fp.setCodiceProdotto(tm.get("ap.codice"));
+				fp.setNomeProdotto(tm.get("ap.nome"));
+				fp.addFornitore(getFornitoreByCodice(tm.getOrDefault("p2f.codice_fornitore", "")));
 				
 				al_prodotti.add(fp);
 			}
@@ -105,12 +100,8 @@ public class FornitoreSing
 	public Fornitore getFornitoreByCodice(String codice_fornitore)
 	{
 		for (Fornitore f : al_fornitori)
-		{
 			if (f.getCodice().equals(codice_fornitore))
-			{
 				return f;
-			}
-		}
 		
 		return null;
 	}
@@ -118,12 +109,8 @@ public class FornitoreSing
 	public ArrayList<Fornitore> getFornitoreByCodiceProdotto(String codice_prodotto)
 	{
 		for (FornitoreProdotto fp : al_prodotti)
-		{
 			if (fp.getCodiceProdotto().equals(codice_prodotto))
-			{
 				return fp.getListaFornitori();
-			}
-		}
 		
 		return null;
 	}
@@ -131,25 +118,17 @@ public class FornitoreSing
 	public Fornitore getFornitoreByNome(String nome_fornitore)
 	{
 		for (Fornitore f : al_fornitori)
-		{
 			if (f.getNome().equals(nome_fornitore))
-			{
 				return f;
-			}
-		}
-		
+			
 		return null;
 	}
 	
 	public FornitoreProdotto getProdottoByCodici(String s_codice_prodotto, String s_codice_fornitore)
 	{
 		for (FornitoreProdotto fp : al_prodotti)
-		{
 			if (fp.getCodiceProdotto().equals(s_codice_prodotto) && isFornitorePresente(fp.getListaFornitori(), s_codice_fornitore))
-			{
 				return fp;
-			}
-		}
 		
 		return null;
 	}
@@ -157,14 +136,9 @@ public class FornitoreSing
 	private boolean isFornitorePresente(ArrayList<Fornitore> al_for, String codice_fornitore)
 	{
 		for (Fornitore f : al_for)
-		{
 			if (f.getCodice().equals(codice_fornitore))
-			{
 				return true;
-			}
-		}
 		
 		return false;
 	}
-	
 }
