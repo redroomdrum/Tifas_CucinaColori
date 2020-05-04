@@ -119,9 +119,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 	
 	private int getMeseByData(String data)
 	{
-		String[] spl = data.split("-");
-		
-		return Integer.parseInt(spl[1]);
+		return Integer.parseInt(data.split("-")[1]);
 	}
 	
 	private void getDatiProdotti()
@@ -129,31 +127,25 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.nome, ap.stato_fisico, ap.premio "
-					+ "FROM archivio_prodotti ap "
-					+ "WHERE ap.uso = 't' "
-					+ "AND ap.tipo = 'prodotto' "
-					+ "AND ap.tipo NOT LIKE '%manutenzione%' "
-					+ "AND ap.premio IS NOT NULL "
-					+ "ORDER BY ap.nome";
-			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			String sql_select = "SELECT codice, nome, stato_fisico, premio "
+					+ "FROM archivio_prodotti "
+					+ "WHERE uso = 't' "
+					+ "AND tipo = 'prodotto' "
+					+ "AND tipo NOT LIKE '%manutenzione%' "
+					+ "AND premio IS NOT NULL "
+					+ "ORDER BY nome";
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
 			
-			for (Object o : v_res)
+			for (TreeMap<String, String> tm_res : al_res)
 			{
-				Hashtable ht = (Hashtable) o;
-				String nome = (String) ht.get("ap.nome");
-				String codice = (String) ht.get("ap.codice");
-				String stato_fisico = (String) ht.get("ap.stato_fisico");
-				int premio = Integer.parseInt((String) ht.get("ap.premio"));
 				PPG_ProdottoDatiPremio ppg_pd = new PPG_ProdottoDatiPremio();
 				
-				ppg_pd.setCodice(codice);
-				ppg_pd.setNome(nome);
-				ppg_pd.setStatoFisico(stato_fisico);
-				ppg_pd.setPremio(premio);
+				ppg_pd.setCodice(tm_res.get("codice"));
+				ppg_pd.setNome(tm_res.get("nome"));
+				ppg_pd.setStatoFisico(tm_res.get("stato_fisico"));
+				ppg_pd.setPremio(Integer.parseInt(tm_res.get("premio")));
 				
 				al_dati_prod.add(ppg_pd);
 			}
@@ -189,36 +181,29 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					+ "GROUP BY id_prodotto, data_giac "
 					+ "ORDER BY data_giac";
 			System.out.println(sql_select);
-			Vector v_par = new Vector();
+			Vector<String> v_par = new Vector<>();
 			
 			v_par.add("codice_prodotto");
 			v_par.add("qta");
 			v_par.add("data_giac");
 			
-			Vector v_res = con.getResult(sql_select, v_par);
+			Vector<Hashtable<String, String >> v_res = con.getResult(sql_select, v_par);
 			
 			if (!v_res.isEmpty())
-				for (Object o : v_res)
+				for (Hashtable<String, String> ht : v_res)
 				{
-					Hashtable ht = (Hashtable) o;
-					String codice = (String) ht.get("codice_prodotto");
-					String s_data = (String) ht.get("data_giac");
-					Date d_data = sdf.parse(s_data);
-					int qta = Integer.parseInt((String) ht.get("qta"));
+					String codice = ht.get("codice_prodotto");
+					Date d_data = sdf.parse(ht.get("data_giac"));
 					
 					if (isDataOk(d_data))
 						for (PPG_ProdottoDatiPremio dato : al_dati_prod)
 							if (dato.getCodice().equals(codice))
-								dato.addGiacenza(sdf.format(d_data), qta);
+								dato.addGiacenza(sdf.format(d_data), Integer.parseInt(ht.get("qta")));
 				}
 			
 			con.close();
 		}
-		catch (SQLException ex)
-		{
-			ex.printStackTrace();
-		}
-		catch (ParseException ex)
+		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
 		}
@@ -258,17 +243,15 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					+ "AND data_giacenza >= '" + anno + "-01-01' "
 					+ "AND data_giacenza <= '" + anno + "-12-31' "
 					+ "ORDER BY data_giacenza";
-			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
-			if (!v_res.isEmpty())
-				for (Object o : v_res)
+			if (!al_res.isEmpty())
+				for (TreeMap<String, String> tm_res : al_res)
 				{
-					Hashtable ht = (Hashtable) o;
-					String codice = (String) ht.get("codice_prodotto");
-					String s_data = (String) ht.get("data_giacenza");
+					String codice = tm_res.get("codice_prodotto");
+					String s_data = tm_res.get("data_giacenza");
 					Date d_data = sdf.parse(s_data);
-					int qta = Integer.parseInt((String) ht.get("qta"));
+					int qta = Integer.parseInt(tm_res.get("qta"));
 					
 					if (isDataOk(d_data))
 						for (PPG_ProdottoDatiPremio dato : al_dati_prod)
@@ -283,15 +266,11 @@ public class PPG_ShowDataTablePremioController implements Initializable
 										+ "AND data_inserimento <= '" + s_data_end + " 23:59:59' "
 										+ "GROUP BY id_prodotto";
 								System.out.println(sql_select_aperti);
-								Vector v_res_aperti = con.getResult(sql_select_aperti);
+								Vector<Hashtable<String, String>> v_res_aperti = con.getResult(sql_select_aperti);
 								int tot_aperti = 0;
 								
 								if (!v_res_aperti.isEmpty())
-								{
-									Hashtable ht_arrivi = (Hashtable) v_res_aperti.get(0);
-									
-									tot_aperti = Integer.parseInt((String) ht_arrivi.get("SUM(peso_lotto)"));
-								}
+									tot_aperti = Integer.parseInt(v_res_aperti.get(0).get("SUM(peso_lotto)"));
 								
 								dato.addArrivo(sdf.format(d_data), tot_aperti);
 								dato.addGiacenza(sdf.format(d_data), qta);
@@ -300,11 +279,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 			
 			con.close();
 		}
-		catch (SQLException ex)
-		{
-			ex.printStackTrace();
-		}
-		catch (ParseException ex)
+		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
 		}
@@ -370,11 +345,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					out = Integer.parseInt(qta);
 			}
 		}
-		catch (SQLException ex)
-		{
-			ex.printStackTrace();
-		}
-		catch (ParseException ex)
+		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
 		}
@@ -534,13 +505,13 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		s_cella = s_cella.trim();
 		s_val = s_val.trim();
 		
-		if (s_cella.equals("") && s_val.equals(""))
+		if (s_cella.isEmpty() && s_val.isEmpty())
 			return "";
-		else if (s_cella.equals("") && !s_val.equals(""))
+		else if (s_cella.isEmpty() && !s_val.isEmpty())
 			return s_val;
-		else if (!s_cella.equals("") && s_val.equals(""))
+		else if (!s_cella.isEmpty() && s_val.isEmpty())
 			return s_cella;
-		else if (!s_cella.equals("") && !s_val.equals(""))
+		else if (!s_cella.isEmpty() && !s_val.isEmpty())
 		{
 			int i_cella = Integer.parseInt(s_cella);
 			int i_val = Integer.parseInt(s_val);

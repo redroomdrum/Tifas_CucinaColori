@@ -117,7 +117,6 @@ public class ShowNormativaProdottoController implements Initializable
 				{
 					Hashtable<String, String> ht = v_res.get(i);
 					String s_normativa = ht.get("pnorm.nome");
-					
 					String s_anno = ht.get("pnorm.anno") != null ? ht.get("pnorm.anno") : "";
 					String s_versione = ht.get("pnorm.versione") != null ? ht.get("pnorm.versione") : "";
 					String s_valoreClasse = ht.get("pc.valore");

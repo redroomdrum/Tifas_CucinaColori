@@ -90,7 +90,7 @@ public class GIAC_ShowDataController implements Initializable
 		colGiacEffettiva.setCellFactory(TextFieldTableCell.forTableColumn());
 		colGiacEffettiva.setOnEditCommit((TableColumn.CellEditEvent<GIAC_TableTRow, String> event) ->
 		{
-			((GIAC_TableTRow) event.getTableView().getItems().get(event.getTablePosition().getRow())).setGiacEffettiva(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setGiacEffettiva(event.getNewValue());
 		});
 		
 		colCorretto.setCellFactory(param ->
@@ -125,17 +125,16 @@ public class GIAC_ShowDataController implements Initializable
 					+ "FROM prodotti_controllo_giac "
 					+ "ORDER BY anno, mese";
 			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
 			
 			if (!v_res.isEmpty())
 			{
-				for (Object o : v_res)
+				for (Hashtable<String, String> ht : v_res)
 				{
-					Hashtable ht = (Hashtable) o;
-					int anno = Integer.parseInt((String) ht.get("anno"));
-					int mese = Integer.parseInt((String) ht.get("mese"));
+					int anno = Integer.parseInt(ht.get("anno"));
+					int mese = Integer.parseInt(ht.get("mese"));
 					ArrayList<String> al_mesi = tm_anno2mesi.getOrDefault(anno, new ArrayList<String>());
 					
 					if (al_mesi.isEmpty())
@@ -219,33 +218,24 @@ public class GIAC_ShowDataController implements Initializable
 					+ "AND pcg.giac_controllo IS NOT NULL "
 					+ "AND pcg.giac_db IS NOT NULL "
 					+ "AND ap.in_produzione = true ";
-			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
 			
-			for (Object o : v_res)
+			for (TreeMap<String, String> tm_res : al_res)
 			{
-				Hashtable ht = (Hashtable) o;
-				String codice_prodotto = (String) ht.get("pcg.codice_prodotto");
-				int giac_controllo = Integer.parseInt((String) ht.get("pcg.giac_controllo"));
-				int giac_db = Integer.parseInt((String) ht.get("pcg.giac_db"));
-				String ts_controllo = (String) ht.get("pcg.ts_controllo");
-				String nome = (String) ht.get("ap.nome");
-				String fornitore = (String) ht.get("f.nome");
-				int mese = Integer.parseInt((String) ht.get("pcg.mese"));
-				int anno = Integer.parseInt((String) ht.get("pcg.anno"));
-				String codice_fornitore = (String) ht.get("f.codice");
+				String codice_prodotto = tm_res.get("pcg.codice_prodotto");
+				String codice_fornitore = tm_res.get("f.codice");
 				GIAC_DatiControllo dc = new GIAC_DatiControllo();
 				
-				dc.setCodiceProdotto(codice_prodotto);
-				dc.setGiacControllo(giac_controllo);
-				dc.setGiacDB(giac_db);
-				dc.setTsControllo(ts_controllo);
-				dc.setMese(mese);
-				dc.setAnno(anno);
-				dc.setNomeProdotto(nome);
-				dc.setFornitore(fornitore);
+				dc.setCodiceProdotto(tm_res.get("pcg.codice_prodotto"));
+				dc.setGiacControllo(Integer.parseInt(tm_res.get("pcg.giac_controllo")));
+				dc.setGiacDB(Integer.parseInt(tm_res.get("pcg.giac_db")));
+				dc.setTsControllo(tm_res.get("pcg.ts_controllo"));
+				dc.setMese(Integer.parseInt(tm_res.get("pcg.mese")));
+				dc.setAnno(Integer.parseInt(tm_res.get("pcg.anno")));
+				dc.setNomeProdotto(tm_res.get("ap.nome"));
+				dc.setFornitore(tm_res.get("f.nome"));
 				
 				ArrayList<GIAC_DatiControllo> al = tm_dati_controllo.getOrDefault(codice_prodotto + ";" + codice_fornitore, new ArrayList<GIAC_DatiControllo>());
 				
@@ -288,31 +278,25 @@ public class GIAC_ShowDataController implements Initializable
 					+ "GROUP BY pcc.id_prodotto, ap.nome, f.nome, pcg.ordine "
 					+ "ORDER BY pcg.ordine";
 			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
 			
 			i_out = v_res.size();
 			
 			if (!v_res.isEmpty())
-			{
 				for (int i = 0; i < v_res.size(); i++)
 				{
-					Hashtable ht = (Hashtable) v_res.get(i);
-					String codice_prodotto = (String) ht.get("pcc.id_prodotto");
-					String nome = (String) ht.get("ap.nome");
-					String fornitore = (String) ht.get("f.nome");
-					int qta_usata = Integer.parseInt((String) ht.get("SUM(pcc.peso_lotto)"));
+					Hashtable<String, String> ht = v_res.get(i);
 					GIAC_DatiProdotto dp = new GIAC_DatiProdotto();
 					
-					dp.setCodice(codice_prodotto);
-					dp.setNome(nome);
-					dp.setFornitore(fornitore);
-					dp.setQtaUsata(qta_usata);
+					dp.setCodice(ht.get("pcc.id_prodotto"));
+					dp.setNome(ht.get("ap.nome"));
+					dp.setFornitore(ht.get("f.nome"));
+					dp.setQtaUsata(Integer.parseInt(ht.get("SUM(pcc.peso_lotto)")));
 					
 					tm_prodotti.put(i, dp);
 				}
-			}
 		}
 		catch (SQLException ex)
 		{
@@ -322,21 +306,20 @@ public class GIAC_ShowDataController implements Initializable
 		return i_out;
 	}
 	
-	private GIAC_DatiProdotto getGiacFromCodice(String cod, Vector v)
+	private GIAC_DatiProdotto getGiacFromCodice(String cod, Vector<Hashtable<String, String>> v)
 	{
 		GIAC_DatiProdotto dp = new GIAC_DatiProdotto();
 		
-		for (int i = 0; i < v.size(); i++)
+		for (Hashtable<String, String> ht : v)
 		{
-			Hashtable ht = (Hashtable) v.get(i);
-			String codice = ((String) ht.get("pcc.id_prodotto")) + ";" + ((String) ht.get("f.nome"));
+			String codice = ht.get("pcc.id_prodotto") + ";" + ht.get("f.nome");
 			
 			if (codice.equals(cod))
 			{
-				dp.setCodice((String) ht.get("pcc.id_prodotto"));
-				dp.setFornitore((String) ht.get("f.nome"));
-				dp.setNome((String) ht.get("ap.nome"));
-				dp.setQtaUsata(Integer.parseInt((String) ht.get("SUM(pcc.peso_lotto)")));
+				dp.setCodice(ht.get("pcc.id_prodotto"));
+				dp.setFornitore(ht.get("f.nome"));
+				dp.setNome(ht.get("ap.nome"));
+				dp.setQtaUsata(Integer.parseInt(ht.get("SUM(pcc.peso_lotto)")));
 			}
 		}
 		
@@ -366,14 +349,13 @@ public class GIAC_ShowDataController implements Initializable
 						+ "ORDER BY sum(pcc.peso_lotto) DESC";
 				ArrayList<GIAC_DatiProdotto> al_prodotti_controllo = new ArrayList<>();
 				
-				Vector v_prodotti_totale = con.getResult(sql_select_totale);
+				Vector<Hashtable<String, String>> v_prodotti_totale = con.getResult(sql_select_totale);
 				System.out.println(sql_select_totale);
-				System.out.println(v_prodotti_totale);
 				
 				for (int i = 0; i < v_prodotti_totale.size(); i++)
 				{
-					Hashtable ht_temp = (Hashtable) v_prodotti_totale.get(i);
-					String codice = ((String) ht_temp.get("pcc.id_prodotto")) + ";" + ((String) ht_temp.get("f.nome"));
+					Hashtable<String, String> ht_temp =v_prodotti_totale.get(i);
+					String codice =  ht_temp.get("pcc.id_prodotto") + ";" + ht_temp.get("f.nome");
 					
 					al_prodotti_controllo.add(getGiacFromCodice(codice, v_prodotti_totale));
 				}
@@ -447,10 +429,7 @@ public class GIAC_ShowDataController implements Initializable
 				Date d_end = sdf.parse(s_end_date);
 				Date d_check = sdf.parse(data_check);
 				
-				if (d_check.getTime() >= d_start.getTime() && d_check.getTime() <= d_end.getTime())
-					return true;
-				
-				return false;
+				return d_check.getTime() >= d_start.getTime() && d_check.getTime() <= d_end.getTime();
 			}
 			catch (ParseException ex)
 			{
@@ -517,16 +496,14 @@ public class GIAC_ShowDataController implements Initializable
 					+ "WHERE codice_prodotto = '" + codice_prodotto + "' "
 					+ "AND codice_fornitore = '" + codice_fornitore + "' "
 					+ "GROUP BY codice_prodotto";
-			Vector v_res = con.getResult(sql_select);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
 			
 			if (v_res.isEmpty())
 				return 0;
 			
-			Hashtable ht = (Hashtable) v_res.get(0);
-			
-			return Integer.parseInt((String) ht.get("SUM(peso_lotto * numero_lotti)"));
+			return Integer.parseInt(v_res.get(0).get("SUM(peso_lotto * numero_lotti)"));
 		}
 		catch (SQLException ex)
 		{

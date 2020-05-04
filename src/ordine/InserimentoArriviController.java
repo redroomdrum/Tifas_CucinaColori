@@ -122,19 +122,10 @@ public class InserimentoArriviController implements Initializable
 		
 		ArrayList<Fornitore> al_fornitori = fornitoreSing.getListaFornitori();
 		
-		al_fornitori.sort(new Comparator<Fornitore>()
-		{
-			@Override
-			public int compare(Fornitore o1, Fornitore o2)
-			{
-				return o1.getNome().compareTo(o2.getNome());
-			}
-		});
+		al_fornitori.sort(Comparator.comparing(Fornitore::getNome));
 		
 		for (Fornitore fornitore : al_fornitori)
-		{
 			jcb_fornitore.getItems().add(fornitore.getNome());
-		}
 		
 		new AutoCompleteComboBoxListener<>(jcb_fornitore);
 	}
@@ -203,14 +194,7 @@ public class InserimentoArriviController implements Initializable
 			}
 		}
 		
-		Collections.sort(al_data, new Comparator<OrdiniApertiTRow>()
-		{
-			@Override
-			public int compare(OrdiniApertiTRow o1, OrdiniApertiTRow o2)
-			{
-				return o1.getNomeProdotto().compareTo(o2.getNomeProdotto());
-			}
-		});
+		al_data.sort(Comparator.comparing(OrdiniApertiTRow::getNomeProdotto));
 		
 		ObservableList<OrdiniApertiTRow> data = FXCollections.observableList(al_data);
 		
@@ -374,7 +358,7 @@ public class InserimentoArriviController implements Initializable
 		}
 		catch (NumberFormatException e)
 		{
-			return true;
+			return false;
 		}
 	}
 	

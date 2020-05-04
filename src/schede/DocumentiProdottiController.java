@@ -76,7 +76,6 @@ public class DocumentiProdottiController implements Initializable
 	@Override
 	public void initialize(URL url, ResourceBundle rb)
 	{
-		new AutoCompleteComboBoxListener<>(jcb_fornitore);
 		initCBoxFornitore();
 		initTableViewData();
 		al_schede = sing.getSchede();
@@ -98,6 +97,8 @@ public class DocumentiProdottiController implements Initializable
 		
 		for (String s : al_fornitori)
 			jcb_fornitore.getItems().add(s);
+		
+		new AutoCompleteComboBoxListener<>(jcb_fornitore);
 	}
 	
 	private void initTableViewData()

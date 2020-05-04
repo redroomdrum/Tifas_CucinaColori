@@ -12,8 +12,10 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.Hashtable;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.Vector;
 
 /**
  * @author T.BERNASCONI
@@ -52,17 +54,16 @@ public class EXP_LottiProdotti
 					+ "GROUP BY ap.codice, ap.nome, f.nome "
 					+ "ORDER BY ap.nome";
 			System.out.println(sql);
-			Vector v_res = con.getResult(sql);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql);
 			
 			if (!v_res.isEmpty())
 			{
-				for (Object o : v_res)
+				for (Hashtable<String, String> ht : v_res)
 				{
-					Hashtable ht = (Hashtable) o;
-					String codice = (String) ht.get("ap.codice");
-					String nome = (String) ht.get("ap.nome");
-					String fornitore = (String) ht.get("f.nome");
-					String numero_lotti = (String) ht.get("SUM(pm.numero_lotti * pm.peso_lotto)");
+					String codice = ht.get("ap.codice");
+					String nome = ht.get("ap.nome");
+					String fornitore = ht.get("f.nome");
+					String numero_lotti = ht.get("SUM(pm.numero_lotti * pm.peso_lotto)");
 					String map_key = nome + ";" + codice + ";" + fornitore;
 					EXP_Prodotto2Lotto p2l = hm_dati.getOrDefault(map_key, new EXP_Prodotto2Lotto());
 					
@@ -103,18 +104,16 @@ public class EXP_LottiProdotti
 					+ "GROUP BY ap.codice, ap.nome, f.nome, pm.lotto "
 					+ "ORDER BY ap.nome";
 			System.out.println(sql);
-			Vector v_res = con.getResult(sql);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql);
 			
 			if (!v_res.isEmpty())
-			{
-				for (Object o : v_res)
+				for (Hashtable<String, String> ht : v_res)
 				{
-					Hashtable ht = (Hashtable) o;
-					String codice = (String) ht.get("ap.codice");
-					String nome = (String) ht.get("ap.nome");
-					String fornitore = (String) ht.get("f.nome");
-					String lotto = (String) ht.get("pm.lotto");
-					String numero_lotti = (String) ht.get("SUM(pm.numero_lotti)");
+					String codice = ht.get("ap.codice");
+					String nome = ht.get("ap.nome");
+					String fornitore = ht.get("f.nome");
+					String lotto = ht.get("pm.lotto");
+					String numero_lotti = ht.get("SUM(pm.numero_lotti)");
 					String map_key = nome + ";" + codice + ";" + lotto + ";" + fornitore;
 					EXP_Prodotto2Lotto p2l = hm_dati.getOrDefault(map_key, new EXP_Prodotto2Lotto());
 					
@@ -131,7 +130,6 @@ public class EXP_LottiProdotti
 					else
 						hm_dati.put(map_key, p2l);
 				}
-			}
 			
 			con.close();
 		}
@@ -251,14 +249,6 @@ public class EXP_LottiProdotti
 		{
 			System.err.println(ex.getMessage());
 		}
-	}
-	
-	private String getCurrentTS()
-	{
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd HHmm");
-		Date d = new Date();
-		
-		return sdf.format(d).replace(" ", "_");
 	}
 	
 	private XSSFCellStyle creaStileIntestazione(XSSFWorkbook wb)

@@ -55,9 +55,7 @@ public class FR_InserisciFrasiController implements Initializable
 	private TextField jtf_cerca_frase;
 	
 	@Override
-	public void initialize(URL url, ResourceBundle rb)
-	{
-	}
+	public void initialize(URL url, ResourceBundle rb) { }
 	
 	public void initView(String codice_prodotto, String codice_fornitore)
 	{

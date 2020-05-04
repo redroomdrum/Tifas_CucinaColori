@@ -38,9 +38,7 @@ public class MSDS_SetiDatiController implements Initializable
 	private Button jb_inserisci;
 	
 	@Override
-	public void initialize(URL url, ResourceBundle rb)
-	{
-	}
+	public void initialize(URL url, ResourceBundle rb) { }
 	
 	public void initView(String codice_prodotto, String codice_fornitore)
 	{

@@ -63,7 +63,7 @@ public class AutoCompleteComboBoxListener<T> implements EventHandler<KeyEvent>
 				break;
 		}
 		
-		ObservableList list = FXCollections.observableArrayList();
+		ObservableList<T> list = FXCollections.observableArrayList();
 		
 		for (int i = 0; i < data.size(); i++)
 			if (data.get(i).toString().toLowerCase().contains(AutoCompleteComboBoxListener.this.comboBox.getEditor().getText().toLowerCase()))

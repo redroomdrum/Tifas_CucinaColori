@@ -106,8 +106,6 @@ public class ControlloDDTController implements Initializable
 	
 	private void setJCBFornitori()
 	{
-		new AutoCompleteComboBoxListener<>(jcb_fornitore);
-		
 		jcb_fornitore.getItems().clear();
 		jcb_fornitore.getItems().add("");
 		
@@ -122,6 +120,8 @@ public class ControlloDDTController implements Initializable
 			jcb_fornitore.getItems().add(s);
 		
 		jcb_fornitore.getSelectionModel().select("");
+		
+		new AutoCompleteComboBoxListener<>(jcb_fornitore);
 	}
 	
 	private void setTableListDDT()

@@ -10,7 +10,10 @@ import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.xssf.usermodel.*;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -58,19 +61,18 @@ public class EXP_CostoColoranti
 					+ "GROUP BY ap.codice, ap.nome, f.nome, pcc.lotto, ap.classe_spec, ap.tipo "
 					+ "ORDER BY ap.codice, ap.nome, f.nome, pcc.lotto";
 			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
 			
-			for (Object o : v_res)
+			for (Hashtable<String, String> ht : v_res)
 			{
-				Hashtable ht = (Hashtable) o;
-				String codice = (String) ht.get("ap.codice");
-				String nome = (String) ht.get("ap.nome");
-				String fornitore = (String) ht.get("f.nome");
-				String lotto = (String) ht.get("pcc.lotto");
-				String classe_spec = (String) ht.get("ap.classe_spec");
-				int peso_lotto = Integer.parseInt((String) ht.get("SUM(pcc.peso_lotto)"));
+				String codice = ht.get("ap.codice");
+				String nome = ht.get("ap.nome");
+				String fornitore = ht.get("f.nome");
+				String lotto = ht.get("pcc.lotto");
+				String classe_spec = ht.get("ap.classe_spec");
+				int peso_lotto = Integer.parseInt(ht.get("SUM(pcc.peso_lotto)"));
 				String map_key = codice + ";" + lotto + ";" + fornitore;
 				EXP_Prodotto p = new EXP_Prodotto();
 				
@@ -80,7 +82,7 @@ public class EXP_CostoColoranti
 				p.setLotto(lotto);
 				p.setSommaQtaLotto(peso_lotto);
 				p.setClasseSpec(classe_spec);
-				p.setTipo((String) ht.get("ap.tipo"));
+				p.setTipo(ht.get("ap.tipo"));
 				
 				hm_prodotti.put(map_key, p);
 			}
@@ -108,16 +110,10 @@ public class EXP_CostoColoranti
 						+ "AND pi.codice_prodotto = '" + codice + "' "
 						+ "AND f.nome = '" + p.getFornitore() + "' "
 						+ "AND pi.lotto = '" + lotto + "'";
-				System.out.println(sql_select);
-				Vector v_res = con.getResult(sql_select);
+				ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 				
-				for (Object o : v_res)
-				{
-					Hashtable ht = (Hashtable) o;
-					String data_bolla = (String) ht.get("pi.data_arrivo_bolla");
-					
-					p.addDataBolla(data_bolla);
-				}
+				for (TreeMap<String, String> tm_res : al_res)
+					p.addDataBolla(tm_res.get("pi.data_arrivo_bolla"));
 				
 				hm_prodotti.replace(entry.getKey(), p);
 			}
@@ -152,18 +148,12 @@ public class EXP_CostoColoranti
 							+ "AND ap.data <= '" + s_data + "' "
 							+ "AND f.nome = '" + p.getFornitore() + "' "
 							+ "ORDER BY ap.data DESC";
-					System.out.println(sql_select);
-					Vector v_res = con.getResult(sql_select);
+					ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 					
-					if (!v_res.isEmpty())
-					{
-						Hashtable ht = (Hashtable) v_res.get(0);
-						double d_prezzo = Double.parseDouble((String) ht.get("ap.prezzo"));
-						
-						p.setPrezzoDataBolla(s_data, d_prezzo);
-					}
+					if (!al_res.isEmpty())
+						p.setPrezzoDataBolla(s_data, Double.parseDouble(al_res.get(0).get("ap.prezzo")));
 				}
-				System.out.println(codice + " " + hm_data_bolla);
+				
 				hm_prodotti.replace(entry.getKey(), p);
 			}
 			
@@ -182,8 +172,6 @@ public class EXP_CostoColoranti
 			EXP_Prodotto p = entry.getValue();
 			String key = p.getCodice();
 			double costo = p.getPrezzo();
-			
-			System.out.println("pppp " + key + " " + costo + " " + p.getSommaQtaLotto() + " " + p.getHmDataBolla2Prezzo());
 			
 			if (hm_prodotti_somma.containsKey(key))
 			{
@@ -239,24 +227,31 @@ public class EXP_CostoColoranti
 			
 			String sql_select_tot = sql_select + " UNION " + sql_select_aus_jet;
 			System.out.println(sql_select_tot);
-			Vector v_res = con.getResult(sql_select_tot);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select_tot);
 			
 			con.close();
 			
-			for (Object o : v_res)
+			for (Hashtable<String, String> ht : v_res)
 			{
-				Hashtable ht = (Hashtable) o;
-				String reparto = (String) ht.get("l.reparto");
-				String codice_prodotto = (String) ht.get("t.prodotto_codice");
-				double d_qta = Double.parseDouble((String) ht.get("SUM(t.qta)"));
+				String reparto = ht.get("l.reparto");
+				String codice_prodotto = ht.get("t.prodotto_codice");
+				double d_qta = Double.parseDouble(ht.get("SUM(t.qta)"));
 				EXP_Prodotto2RepartoPerc p2rp = hm_prodottoPerc2reparto.getOrDefault(codice_prodotto, new EXP_Prodotto2RepartoPerc());
 				
-				if (reparto.equals("jet"))
-					p2rp.setTotAbb(d_qta);
-				else if (reparto.equals("fs"))
-					p2rp.setTotFs(d_qta);
-				else if (reparto.equals("jigger"))
-					p2rp.setTotFodera(d_qta);
+				switch (reparto)
+				{
+					case "jet":
+						p2rp.setTotAbb(d_qta);
+						break;
+					case "fs":
+						p2rp.setTotFs(d_qta);
+						break;
+					case "jigger":
+						p2rp.setTotFodera(d_qta);
+						break;
+					default:
+						break;
+				}
 				
 				p2rp.setCodice(codice_prodotto);
 				p2rp.setClasseSpec(getClasseSpecByCodice(codice_prodotto));
@@ -276,12 +271,8 @@ public class EXP_CostoColoranti
 	private String getClasseSpecByCodice(String codice)
 	{
 		for (Map.Entry<String, EXP_Prodotto> entry : hm_prodotti.entrySet())
-		{
-			String[] prod_key = entry.getKey().split(";");
-			
-			if (prod_key[0].equals(codice))
+			if (entry.getKey().split(";")[0].equals(codice))
 				return entry.getValue().getClasseSpec();
-		}
 		
 		return null;
 	}
@@ -383,13 +374,11 @@ public class EXP_CostoColoranti
 							String sql_select = "SELECT dpa_finix_auto "
 									+ "FROM archivio_prodotti "
 									+ "WHERE codice = '" + prodotto.getCodice() + "'";
-							System.out.println(sql_select);
-							Vector v_res = con.getResult(sql_select);
+							ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 							
 							con.close();
 							
-							Hashtable ht = (Hashtable) v_res.get(0);
-							String auto = (String) ht.get("dpa_finix_auto");
+							String auto = al_res.get(0).get("dpa_finix_auto");
 							
 							if (auto.equals("t"))
 							{
@@ -428,6 +417,7 @@ public class EXP_CostoColoranti
 						hm_prodottoPerc2reparto.replace(entry.getKey(), p2rp);
 					
 				}
+				
 				System.err.println("no data: " + entry.getKey());
 			}
 		}
@@ -665,10 +655,6 @@ public class EXP_CostoColoranti
 			
 			new OpenDocument(f);
 		}
-		catch (FileNotFoundException ex)
-		{
-			ex.printStackTrace();
-		}
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
@@ -728,45 +714,6 @@ public class EXP_CostoColoranti
 		
 		font.setFontName("Verdana");
 		font.setFontHeight(10);
-		font.setBold(true);
-		cs.setBorderLeft(BorderStyle.THIN);
-		cs.setBorderRight(BorderStyle.THIN);
-		cs.setBorderTop(BorderStyle.THIN);
-		cs.setBorderBottom(BorderStyle.THIN);
-		cs.setAlignment(HorizontalAlignment.CENTER);
-		cs.setVerticalAlignment(VerticalAlignment.CENTER);
-		cs.setFont(font);
-		cs.setWrapText(true);
-		
-		return cs;
-	}
-	
-	private XSSFCellStyle createCellStyleDatiLire(XSSFWorkbook wb)
-	{
-		XSSFCellStyle cs = wb.createCellStyle();
-		XSSFFont font = wb.createFont();
-		
-		font.setFontName("Verdana");
-		font.setFontHeight(18);
-		cs.setBorderLeft(BorderStyle.THIN);
-		cs.setBorderRight(BorderStyle.THIN);
-		cs.setBorderTop(BorderStyle.THIN);
-		cs.setBorderBottom(BorderStyle.THIN);
-		cs.setAlignment(HorizontalAlignment.CENTER);
-		cs.setVerticalAlignment(VerticalAlignment.CENTER);
-		cs.setFont(font);
-		cs.setWrapText(true);
-		
-		return cs;
-	}
-	
-	private XSSFCellStyle createCellStyleTotaliLire(XSSFWorkbook wb)
-	{
-		XSSFCellStyle cs = wb.createCellStyle();
-		XSSFFont font = wb.createFont();
-		
-		font.setFontName("Verdana");
-		font.setFontHeight(19);
 		font.setBold(true);
 		cs.setBorderLeft(BorderStyle.THIN);
 		cs.setBorderRight(BorderStyle.THIN);

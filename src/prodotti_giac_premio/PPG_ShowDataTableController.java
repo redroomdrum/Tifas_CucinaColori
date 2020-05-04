@@ -201,16 +201,16 @@ public class PPG_ShowDataTableController implements Initializable
 			String sql_select = "SELECT MIN(data_giacenza) "
 					+ "FROM prodotti_giacenza";
 			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
 			
 			if (!v_res.isEmpty())
 			{
-				Hashtable ht = (Hashtable) v_res.get(0);
+				Hashtable<String, String > ht = v_res.get(0);
 				
 				if (ht.get("MIN(data_giacenza)") != null)
-					min_anno = getAnnoByData((String) ht.get("MIN(data_giacenza)"));
+					min_anno = getAnnoByData(ht.get("MIN(data_giacenza)"));
 			}
 			
 			if (min_anno == getCurrentYear())
@@ -258,16 +258,12 @@ public class PPG_ShowDataTableController implements Initializable
 	
 	private int getMeseByData(String data)
 	{
-		String[] spl = data.split("-");
-		
-		return Integer.parseInt(spl[1]);
+		return Integer.parseInt(data.split("-")[1]);
 	}
 	
 	private int getAnnoByData(String data)
 	{
-		String[] spl = data.split("-");
-		
-		return Integer.parseInt(spl[0]);
+		return Integer.parseInt(data.split("-")[0]);
 	}
 	
 	private int getCurrentYear()
@@ -325,14 +321,11 @@ public class PPG_ShowDataTableController implements Initializable
 			
 			for (TreeMap<String, String> tm : al_res)
 			{
-				String nome = tm.get("ap.nome");
-				String codice = tm.get("ap.codice");
-				String fornitore = tm.get("f.nome");
 				PPG_ProdottoDati ppg_pd = new PPG_ProdottoDati();
 				
-				ppg_pd.setCodice(codice);
-				ppg_pd.setNome(nome);
-				ppg_pd.setFornitore(fornitore);
+				ppg_pd.setCodice(tm.get("ap.codice"));
+				ppg_pd.setNome(tm.get("ap.nome"));
+				ppg_pd.setFornitore(tm.get("f.nome"));
 				
 				al_dati_prod.add(ppg_pd);
 			}
@@ -364,14 +357,11 @@ public class PPG_ShowDataTableController implements Initializable
 			
 			for (TreeMap<String, String> tm : al_res)
 			{
-				String nome = tm.get("ap.nome");
-				String codice = tm.get("ap.codice");
-				String fornitore = tm.get("f.nome");
 				PPG_ProdottoDati ppg_pd = new PPG_ProdottoDati();
 				
-				ppg_pd.setCodice(codice);
-				ppg_pd.setNome(nome);
-				ppg_pd.setFornitore(fornitore);
+				ppg_pd.setCodice(tm.get("ap.codice"));
+				ppg_pd.setNome(tm.get("ap.nome"));
+				ppg_pd.setFornitore(tm.get("f.nome"));
 				
 				al_dati_prod.add(ppg_pd);
 			}
@@ -402,14 +392,11 @@ public class PPG_ShowDataTableController implements Initializable
 			
 			for (TreeMap<String, String> tm : al_res)
 			{
-				String nome = tm.get("ap.nome");
-				String codice = tm.get("ap.codice");
-				String fornitore = tm.get("f.nome");
 				PPG_ProdottoDati ppg_pd = new PPG_ProdottoDati();
 				
-				ppg_pd.setCodice(codice);
-				ppg_pd.setNome(nome);
-				ppg_pd.setFornitore(fornitore);
+				ppg_pd.setCodice(tm.get("ap.codice"));
+				ppg_pd.setNome(tm.get("ap.nome"));
+				ppg_pd.setFornitore(tm.get("f.nome"));
 				
 				al_dati_prod.add(ppg_pd);
 			}
@@ -601,10 +588,7 @@ public class PPG_ShowDataTableController implements Initializable
 	private boolean checkValoriQta()
 	{
 		for (PPG_TableTRow row : jt_view_data.getItems())
-		{
-			ArrayList<String> al_valori_mesi = row.getListaValoriMesi();
-			
-			for (String s : al_valori_mesi)
+			for (String s : row.getListaValoriMesi())
 				if (!s.isEmpty())
 				{
 					try
@@ -616,7 +600,7 @@ public class PPG_ShowDataTableController implements Initializable
 						return false;
 					}
 				}
-		}
+		
 		
 		return true;
 	}

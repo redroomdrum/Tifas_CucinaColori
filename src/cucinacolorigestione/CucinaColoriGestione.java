@@ -28,9 +28,10 @@ import java.util.Vector;
  */
 public class CucinaColoriGestione extends Application
 {
-	public static void main(String[] args)
+	public static void main(String[] args) throws Exception
 	{
-		SwitchDB.getIstance().setDbTifas("test-tifas");
+		SwitchDB.getIstance().setDbTifas("tifas");
+		SwitchDB.getIstance().setDbLab("laboratorio");
 		
 		if (args.length > 0) //path del db: solo path della cartella in cui c'è il db, non il file del db
 		{

@@ -14,7 +14,6 @@ import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.xssf.usermodel.*;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URL;
@@ -49,9 +48,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 	private Label jl_tipo;
 	
 	@Override
-	public void initialize(URL url, ResourceBundle rb)
-	{
-	}
+	public void initialize(URL url, ResourceBundle rb) { }
 	
 	public void initView(String s_tipo)
 	{
@@ -61,15 +58,11 @@ public class EXP_SceltaExportMensileController implements Initializable
 		
 		String s_export_qta = "Export quantità prodotti utilizzata";
 		
-		switch (tipo)
+		if (tipo.equals("Consumo"))
 		{
-			case "Consumo":
-				jl_titolo.setText(s_export_qta);
-				jl_tipo.setVisible(true);
-				jcb_tipo.setVisible(true);
-				break;
-			default:
-				break;
+			jl_titolo.setText(s_export_qta);
+			jl_tipo.setVisible(true);
+			jcb_tipo.setVisible(true);
 		}
 	}
 	
@@ -95,8 +88,8 @@ public class EXP_SceltaExportMensileController implements Initializable
 		
 		jcb_anno.getItems().add("");
 		
-		for (Integer i = 2016; i <= anno_fine; i++)
-			jcb_anno.getItems().add(i.toString());
+		for (int i = 2016; i <= anno_fine; i++)
+			jcb_anno.getItems().add(Integer.toString(i));
 	}
 	
 	@FXML
@@ -116,31 +109,27 @@ public class EXP_SceltaExportMensileController implements Initializable
 	{
 		String s_tipo = jcb_tipo.getSelectionModel().getSelectedItem();
 		boolean all_year = jchek_all_year.isSelected();
-		Integer anno = Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem());
+		int anno = Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem());
 		Calendar c = Calendar.getInstance();
 		
-		switch (tipo)
+		if (tipo.equals("Consumo"))
 		{
-			case "Consumo":
-				if (!all_year)
-				{
-					Integer mese = Integer.parseInt(jcb_mese.getSelectionModel().getSelectedItem());
-					
-					if (anno == c.get(Calendar.YEAR) && mese == (c.get(Calendar.MONTH) + 1))
-					{
-						dialogCreator.showAlertDialog("Attenzione",
-								"Non è possibile generare l'export dei consumi per il mese corrente",
-								"", Alert.AlertType.WARNING);
-						
-						break;
-					}
-				}
+			if (!all_year)
+			{
+				int mese = Integer.parseInt(jcb_mese.getSelectionModel().getSelectedItem());
 				
-				getDati(s_tipo);
-				createExcel();
-				break;
-			default:
-				break;
+				if (anno == c.get(Calendar.YEAR) && mese == (c.get(Calendar.MONTH) + 1))
+				{
+					dialogCreator.showAlertDialog("Attenzione",
+							"Non è possibile generare l'export dei consumi per il mese corrente",
+							"", Alert.AlertType.WARNING);
+					
+					return;
+				}
+			}
+			
+			getDati(s_tipo);
+			createExcel();
 		}
 	}
 	
@@ -184,22 +173,15 @@ public class EXP_SceltaExportMensileController implements Initializable
 				sql_select_all += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
 			
 			sql_select_all += "ORDER BY f.nome, ap.nome";
-			System.out.println(sql_select_all);
 			
-			Vector v_res_prodotti = con.getResult(sql_select_all);
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select_all);
 			
 			String s_id_prodotti = "(";
 			
-			for (int i = 0; i < v_res_prodotti.size() - 1; i++)
-			{
-				Hashtable ht = (Hashtable) v_res_prodotti.get(i);
-				String codice = (String) ht.get("ap.codice");
-				
-				s_id_prodotti += "'" + codice + "',";
-			}
+			for (int i = 0; i < al_res.size() - 1; i++)
+				s_id_prodotti += "'" + al_res.get(i).get("ap.codice") + "',";
 			
-			Hashtable ht_temp = (Hashtable) v_res_prodotti.get(v_res_prodotti.size() - 1);
-			String s_codice = (String) ht_temp.get("ap.codice");
+			String s_codice = al_res.get(al_res.size() - 1).get("ap.codice");
 			
 			s_id_prodotti += "'" + s_codice + "')";
 			
@@ -212,14 +194,14 @@ public class EXP_SceltaExportMensileController implements Initializable
 					+ "GROUP BY pcc.id_prodotto, f.nome "
 					+ "ORDER BY pcc.id_prodotto";
 			System.out.println(sql_select_qta);
-			Vector v_par = new Vector();
+			Vector<String> v_par = new Vector<>();
 			
 			hm_dati = new TreeMap<>();
 			v_par.add("id_prodotto");
 			v_par.add("fornitore");
 			v_par.add("qta");
 			
-			Vector v_res_qta = con.getResult(sql_select_qta, v_par);
+			Vector<Hashtable<String, String>> v_res_qta = con.getResult(sql_select_qta, v_par);
 			
 			String sql_select_arrivi = "SELECT pi.codice_prodotto, f.nome, SUM(numero_lotti * peso_lotto) "
 					+ "FROM prodotti_in pi, fornitore f "
@@ -230,42 +212,38 @@ public class EXP_SceltaExportMensileController implements Initializable
 					+ "GROUP BY pi.codice_prodotto, f.nome "
 					+ "ORDER BY pi.codice_prodotto";
 			System.out.println(sql_select_arrivi);
-			Vector v_par_arrivi = new Vector();
+			Vector<String> v_par_arrivi = new Vector();
 			
 			v_par_arrivi.add("id_prodotto");
 			v_par_arrivi.add("fornitore");
 			v_par_arrivi.add("qta");
 			
-			Vector v_res_arrivi = con.getResult(sql_select_arrivi, v_par_arrivi);
+			Vector<Hashtable<String, String>> v_res_arrivi = con.getResult(sql_select_arrivi, v_par_arrivi);
 			
 			con.close();
 			
-			for (Object o : v_res_prodotti)
+			for (TreeMap<String, String> tm_res : al_res)
 			{
-				Hashtable ht = (Hashtable) o;
-				String codice = (String) ht.get("ap.codice");
-				String nome = (String) ht.get("ap.nome");
-				String fornitore = (String) ht.get("f.nome");
-				String tipo = (String) ht.get("ap.tipo");
-				String classe = (String) ht.get("ap.classe");
+				String codice = tm_res.get("ap.codice");
+				String nome = tm_res.get("ap.nome");
+				String fornitore = tm_res.get("f.nome");
 				EXP_ProdottoInfo pi = new EXP_ProdottoInfo();
 				
 				pi.setCodice(codice);
 				pi.setNome(nome);
 				pi.setFornitore(fornitore);
-				pi.setTipo(tipo);
-				pi.setClasse(classe);
-				pi.setStatoFisico((String) ht.get("ap.stato_fisico"));
+				pi.setTipo(tm_res.get("ap.tipo"));
+				pi.setClasse(tm_res.get("ap.classe"));
+				pi.setStatoFisico(tm_res.get("ap.stato_fisico"));
 				
 				hm_dati.put(fornitore + ";" + nome + ";" + codice, pi);
 			}
 			
-			for (Object o : v_res_qta)
+			for (Hashtable<String, String> ht : v_res_qta)
 			{
-				Hashtable ht = (Hashtable) o;
-				String id_prodotto = (String) ht.get("id_prodotto");
-				String fornitore = (String) ht.get("fornitore");
-				Double d_qta = Double.parseDouble((String) ht.get("qta"));
+				String id_prodotto = ht.get("id_prodotto");
+				String fornitore = ht.get("fornitore");
+				Double d_qta = Double.parseDouble(ht.get("qta"));
 				EXP_ProdottoInfo pi = hm_dati.get(getMapKeyByCode(id_prodotto, fornitore));
 				
 				if (pi != null)
@@ -278,12 +256,11 @@ public class EXP_SceltaExportMensileController implements Initializable
 				}
 			}
 			
-			for (Object o : v_res_arrivi)
+			for (Hashtable<String, String> ht : v_res_arrivi)
 			{
-				Hashtable ht = (Hashtable) o;
-				String id_prodotto = (String) ht.get("id_prodotto");
-				String fornitore = (String) ht.get("fornitore");
-				Double d_qta = Double.parseDouble((String) ht.get("qta"));
+				String id_prodotto = ht.get("id_prodotto");
+				String fornitore = ht.get("fornitore");
+				Double d_qta = Double.parseDouble(ht.get("qta"));
 				EXP_ProdottoInfo pi = hm_dati.get(getMapKeyByCode(id_prodotto, fornitore));
 				
 				if (pi != null)
@@ -297,9 +274,9 @@ public class EXP_SceltaExportMensileController implements Initializable
 			
 			if (!all_year)
 			{
-				Integer mese = Integer.parseInt(jcb_mese.getSelectionModel().getSelectedItem());
+				int mese = Integer.parseInt(jcb_mese.getSelectionModel().getSelectedItem());
 				
-				setGiacPremio(anno.toString(), mese.toString());
+				setGiacPremio(anno.toString(), Integer.toString(mese));
 			}
 			else
 				setGiacPremioAnno(anno.toString());
@@ -327,20 +304,18 @@ public class EXP_SceltaExportMensileController implements Initializable
 					+ "WHERE pg.codice_fornitore = f.codice "
 					+ "AND pg.data_giacenza IN ('" + s_data + "', '" + prec_mese + "') "
 					+ "ORDER BY pg.data_giacenza";
-			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
 			
-			for (Object o : v_res)
+			for (TreeMap<String, String> tm_res : al_res)
 			{
-				Hashtable ht = (Hashtable) o;
-				String codice_prodotto = (String) ht.get("pg.codice_prodotto");
-				String fornitore = (String) ht.get("f.nome");
-				Date data_giacenza = getDateFromString((String) ht.get("pg.data_giacenza"));
-				double qta = Double.parseDouble((String) ht.get("pg.qta"));
+				String codice_prodotto = tm_res.get("pg.codice_prodotto");
+				String fornitore = tm_res.get("f.nome");
+				Date data_giacenza = getDateFromString(tm_res.get("pg.data_giacenza"));
+				double qta = Double.parseDouble(tm_res.get("pg.qta"));
 				TreeMap<Date, Double> tm = hm_giac.getOrDefault(
-						codice_prodotto + ";" + fornitore, new TreeMap<Date, Double>());
+						codice_prodotto + ";" + fornitore, new TreeMap<>());
 				
 				tm.put(data_giacenza, qta);
 				hm_giac.put(codice_prodotto + ";" + fornitore, tm);
@@ -410,20 +385,18 @@ public class EXP_SceltaExportMensileController implements Initializable
 					+ "WHERE pg.codice_fornitore = f.codice "
 					+ "AND pg.data_giacenza IN ('" + s_data + "', '" + prec_mese + "') "
 					+ "ORDER BY pg.data_giacenza";
-			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
 			
-			for (Object o : v_res)
+			for (TreeMap<String, String> tm_res : al_res)
 			{
-				Hashtable ht = (Hashtable) o;
-				String codice_prodotto = (String) ht.get("pg.codice_prodotto");
-				String fornitore = (String) ht.get("f.nome");
-				Date data_giacenza = getDateFromString((String) ht.get("pg.data_giacenza"));
-				double qta = Double.parseDouble((String) ht.get("pg.qta"));
+				String codice_prodotto = tm_res.get("pg.codice_prodotto");
+				String fornitore = tm_res.get("f.nome");
+				Date data_giacenza = getDateFromString(tm_res.get("pg.data_giacenza"));
+				double qta = Double.parseDouble(tm_res.get("pg.qta"));
 				TreeMap<Date, Double> tm = hm_giac.getOrDefault(
-						codice_prodotto + ";" + fornitore, new TreeMap<Date, Double>());
+						codice_prodotto + ";" + fornitore, new TreeMap<>());
 				
 				tm.put(data_giacenza, qta);
 				hm_giac.put(codice_prodotto + ";" + fornitore, tm);
@@ -485,19 +458,18 @@ public class EXP_SceltaExportMensileController implements Initializable
 					+ "AND pcc.data_inserimento < '" + data_fine + "' "
 					+ "GROUP BY pcc.id_prodotto, f.nome";
 			System.out.println(sql_select);
-			Vector v_res = con.getResult(sql_select);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
 			
-			for (Object o : v_res)
+			for (Hashtable<String, String> ht : v_res)
 			{
-				Hashtable ht = (Hashtable) o;
-				String codice_prodotto = (String) ht.get("pcc.id_prodotto");
-				String fornitore = (String) ht.get("f.nome");
+				String codice_prodotto = ht.get("pcc.id_prodotto");
+				String fornitore = ht.get("f.nome");
 				double d_qta = 0;
 				
 				if (ht.get("SUM(pcc.peso_lotto)") != null)
-					d_qta = Double.parseDouble((String) ht.get("SUM(pcc.peso_lotto)"));
+					d_qta = Double.parseDouble(ht.get("SUM(pcc.peso_lotto)"));
 				
 				out.put(codice_prodotto + ";" + fornitore, d_qta);
 			}
@@ -605,7 +577,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 		}
 		else
 		{
-			Integer mese = Integer.parseInt(jcb_mese.getSelectionModel().getSelectedItem());
+			int mese = Integer.parseInt(jcb_mese.getSelectionModel().getSelectedItem());
 			
 			s_inizio = anno + "-" + mese + "-" + "1";
 			
@@ -743,10 +715,6 @@ public class EXP_SceltaExportMensileController implements Initializable
 			fos.close();
 			
 			new OpenDocument(new File(s_file_dest));
-		}
-		catch (FileNotFoundException ex)
-		{
-			ex.printStackTrace();
 		}
 		catch (IOException ex)
 		{

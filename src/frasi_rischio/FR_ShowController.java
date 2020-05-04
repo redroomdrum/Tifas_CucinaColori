@@ -46,9 +46,7 @@ public class FR_ShowController implements Initializable
 	private TableColumn<FrasiRischioTRow, String> colNota;
 	
 	@Override
-	public void initialize(URL url, ResourceBundle rb)
-	{
-	}
+	public void initialize(URL url, ResourceBundle rb) { }
 	
 	public void initView(String codice_prodotto, String fornitore)
 	{

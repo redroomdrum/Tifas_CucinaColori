@@ -24,10 +24,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.ResourceBundle;
-import java.util.TreeMap;
+import java.util.*;
 
 public class ResoProdottoController implements Initializable
 {
@@ -162,7 +159,7 @@ public class ResoProdottoController implements Initializable
 					al_data.add(row);
 				}
 			
-			al_data.sort((StoricoResiTRow o1, StoricoResiTRow o2) -> o1.getId().compareTo(o2.getId()));
+			al_data.sort(Comparator.comparing(StoricoResiTRow::getId));
 		}
 		catch (SQLException ex)
 		{
@@ -191,9 +188,6 @@ public class ResoProdottoController implements Initializable
 				String[] s_split = prodotto.split(" ");
 				boolean to_insert = false;
 				boolean[] inserire = new boolean[prodotto.split(" ").length];
-				
-				for (int i = 0; i < inserire.length; i++)
-					inserire[i] = false;
 				
 				for (int i = 0; i < inserire.length; i++)
 					inserire[i] = row.getNome().contains(s_split[i]) || row.getCodice().contains(s_split[i]);

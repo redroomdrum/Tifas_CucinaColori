@@ -27,10 +27,7 @@ import sing.ListaProdottiSing;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Hashtable;
-import java.util.ResourceBundle;
-import java.util.Vector;
+import java.util.*;
 
 public class ScaricoProdottoController implements Initializable
 {
@@ -263,23 +260,22 @@ public class ScaricoProdottoController implements Initializable
 	
 	private String getTipoCollocazioneProdotto(String s)
 	{
-		String codice = s;
 		String sql = "SELECT tipo, data_eliminazione_lotto_manuale "
 				+ " FROM archivio_prodotti "
-				+ " WHERE codice = '" + codice + "'";
-		Vector v_par = new Vector();
+				+ " WHERE codice = '" + s + "'";
+		Vector<String> v_par = new Vector<>();
 		v_par.add("tipo");
 		v_par.add("data eliminazione");
 		
 		try
 		{
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
-			Vector v_res = conPG.getResult(sql, v_par);
-			Hashtable ht = (Hashtable) v_res.get(0);
+			Vector<Hashtable<String, String>> v_res = conPG.getResult(sql, v_par);
+			Hashtable<String, String> ht = v_res.get(0);
 			
-			String tipo = (String) ht.get("tipo");
-			String data_eliminazione = (String) ht.get("data eliminazione");
-			System.out.println("data:" + data_eliminazione);
+			String tipo = ht.get("tipo");
+			String data_eliminazione = ht.get("data eliminazione");
+			
 			if (tipo.equals("colorante"))
 			{
 				if (data_eliminazione == null || data_eliminazione.equals(""))
@@ -348,10 +344,9 @@ public class ScaricoProdottoController implements Initializable
 		
 		ArrayList<Prodotto> v_res = lp.getProdottiRicerca(s, true);
 		
-		if (v_res.size() >= 0)
-			for (int i = 0; i < v_res.size(); i++)
+		if (!v_res.isEmpty())
+			for (Prodotto p : v_res)
 			{
-				Prodotto p = (Prodotto) v_res.get(i);
 				OrdineCreaRicercaTRow row = new OrdineCreaRicercaTRow();
 				
 				row.setCodice(p.getCodice());
@@ -375,14 +370,6 @@ public class ScaricoProdottoController implements Initializable
 		
 		try
 		{
-			Vector v_par = new Vector();
-			v_par.add("nome");
-			v_par.add("fornitore");
-			v_par.add("codice");
-			v_par.add("lotto");
-			v_par.add("numero_lotti");
-			v_par.add("peso_lotto");
-			
 			String s_col = sel_row.getCodice();
 			String codice_fornitore = FornitoreSing.getInstance().getFornitoreByNome(sel_row.getFornitore()).getCodice();
 			
@@ -396,24 +383,23 @@ public class ScaricoProdottoController implements Initializable
 					+ " AND ap2f.codice_fornitore = pm.codice_fornitore "
 					+ " AND ap.codice = '" + s_col + "'"
 					+ " AND ap2f.codice_fornitore = '" + codice_fornitore + "'";
-			System.out.println(s_sql);
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
-			Vector v_res = conPG.getResult(s_sql, v_par);
+			ArrayList<TreeMap<String, String>> al_res = conPG.getResultAlTm(s_sql);
 			
 			conPG.close();
 			
-			if (v_res.isEmpty())
+			if (al_res.isEmpty())
 				return;
 			
-			for (int i = 0; i < v_res.size(); i++)
+			for (int i = 0; i < al_res.size(); i++)
 			{
-				Hashtable ht = (Hashtable) v_res.get(i);
+				TreeMap<String, String> tm_res = al_res.get(i);
 				Button jb_temp = al_btn_lotti.get(i);
+				
 				jb_temp.setVisible(true);
 				
-				String s_info = (String) ht.get("lotto") + "  ->    "
-						+ (String) ht.get("peso_lotto") + " Kg   x "
-						+ (String) ht.get("numero_lotti") + " pz";
+				String s_info = tm_res.get("lotto") + "  ->    " + tm_res.get("peso_lotto") + " Kg   x "
+						+ tm_res.get("numero_lotti") + " pz";
 				
 				jb_temp.setText(s_info);
 			}
@@ -433,10 +419,6 @@ public class ScaricoProdottoController implements Initializable
 		
 		try
 		{
-			Vector v_par = new Vector();
-			v_par.add("lotto");
-			v_par.add("data ins");
-			
 			String codice_prodotto = sel_row.getCodice();
 			String codice_fornitore = FornitoreSing.getInstance().getFornitoreByNome(sel_row.getFornitore()).getCodice();
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
@@ -454,16 +436,14 @@ public class ScaricoProdottoController implements Initializable
 						+ " AND codice_fornitore = '" + codice_fornitore + "' "
 						+ " AND data_fine IS NULL"
 						+ " ORDER BY data_inserimento DESC";
-				System.out.println(s_sql_man);
-				
-				Vector v_res_man = conPG.getResult(s_sql_man, v_par);
+				ArrayList<TreeMap<String, String>> v_res_man = conPG.getResultAlTm(s_sql_man);
 				
 				if (!v_res_man.isEmpty())
 				{
-					Hashtable ht = (Hashtable) v_res_man.get(0);
+					TreeMap<String, String> ht = v_res_man.get(0);
 					
-					s_man = "Lotto attuale manuale: " + (String) ht.get("lotto")
-							+ " - " + (String) ht.get("data ins");
+					s_man = "Lotto attuale manuale: " + ht.get("lotto")
+							+ " - " + ht.get("data ins");
 					paneManuale.setVisible(true);
 				}
 				else
@@ -482,15 +462,14 @@ public class ScaricoProdottoController implements Initializable
 					+ " AND codice_fornitore = '" + codice_fornitore + "' "
 					+ " AND data_fine IS NULL"
 					+ " ORDER BY data_inserimento DESC";
-			System.out.println(s_sql_silos);
-			Vector v_res_silos = conPG.getResult(s_sql_silos, v_par);
+			ArrayList<TreeMap<String, String>> v_res_silos = conPG.getResultAlTm(s_sql_silos);
 			
 			if (!v_res_silos.isEmpty())
 			{
-				Hashtable ht_mac = (Hashtable) v_res_silos.get(0);
+				TreeMap<String, String> ht_mac = v_res_silos.get(0);
 				
-				s_silos = "Lotto attuale Silos: " + (String) ht_mac.get("lotto")
-						+ " - " + (String) ht_mac.get("data ins");
+				s_silos = "Lotto attuale Silos: " + ht_mac.get("lotto")
+						+ " - " + ht_mac.get("data ins");
 				paneSilos.setVisible(true);
 			}
 			else
@@ -506,15 +485,14 @@ public class ScaricoProdottoController implements Initializable
 					+ " AND codice_fornitore = '" + codice_fornitore + "' "
 					+ " AND data_fine IS NULL"
 					+ " ORDER BY data_inserimento DESC";
-			System.out.println(s_sql_cis);
-			Vector v_res_cis = conPG.getResult(s_sql_cis, v_par);
+			ArrayList<TreeMap<String, String>> v_res_cis = conPG.getResultAlTm(s_sql_cis);
 			
 			if (!v_res_cis.isEmpty())
 			{
-				Hashtable ht_cis = (Hashtable) v_res_cis.get(0);
+				TreeMap<String, String> ht_cis = v_res_cis.get(0);
 				
-				s_cis = "Lotto attuale cisterna: " + (String) ht_cis.get("lotto")
-						+ " - " + (String) ht_cis.get("data ins");
+				s_cis = "Lotto attuale cisterna: " + ht_cis.get("lotto")
+						+ " - " + ht_cis.get("data ins");
 				
 				paneCisterna.setVisible(true);
 			}

@@ -35,9 +35,7 @@ public class ControlloDDTEditController implements Initializable
 	private Button jb_annulla;
 	
 	@Override
-	public void initialize(URL url, ResourceBundle rb)
-	{
-	}
+	public void initialize(URL url, ResourceBundle rb) { }
 	
 	public void initView(ControlloDDTListTRow data)
 	{

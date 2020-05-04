@@ -9,14 +9,10 @@ import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.xssf.usermodel.*;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Hashtable;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.Vector;
+import java.util.*;
 
 /**
  * @author t.bernasconi
@@ -57,22 +53,14 @@ public class EXP_ProdottiQtaLotto
 				sql_select_all += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
 			
 			sql_select_all += "ORDER BY f.nome, ap.nome";
-			System.out.println(sql_select_all);
 			
-			Vector v_res_prodotti = con.getResult(sql_select_all);
-			
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select_all);
 			String s_id_prodotti = "(";
 			
-			for (int i = 0; i < v_res_prodotti.size() - 1; i++)
-			{
-				Hashtable ht = (Hashtable) v_res_prodotti.get(i);
-				String codice = (String) ht.get("ap.codice");
-				
-				s_id_prodotti += "'" + codice + "',";
-			}
+			for (int i = 0; i < al_res.size() - 1; i++)
+				s_id_prodotti += "'" + al_res.get(i).get("ap.codice") + "',";
 			
-			Hashtable ht_temp = (Hashtable) v_res_prodotti.get(v_res_prodotti.size() - 1);
-			String s_codice = (String) ht_temp.get("ap.codice");
+			String s_codice = al_res.get(al_res.size() - 1).get("ap.codice");
 			
 			s_id_prodotti += "'" + s_codice + "')";
 			
@@ -85,47 +73,43 @@ public class EXP_ProdottiQtaLotto
 					+ "GROUP BY pcc.id_prodotto, f.nome, pcc.lotto "
 					+ "ORDER BY pcc.id_prodotto, pcc.lotto";
 			System.out.println(sql_select_qta);
-			Vector v_par = new Vector();
+			Vector<String> v_par = new Vector<>();
 			
 			v_par.add("id_prodotto");
 			v_par.add("fornitore");
 			v_par.add("lotto");
 			v_par.add("qta");
 			
-			Vector v_res_qta = con.getResult(sql_select_qta, v_par);
+			Vector<Hashtable<String, String>> v_res_qta = con.getResult(sql_select_qta, v_par);
 			
 			con.close();
 			
-			for (Object o : v_res_prodotti)
+			for (TreeMap<String, String> tm_res : al_res)
 			{
-				Hashtable ht = (Hashtable) o;
-				String codice = (String) ht.get("ap.codice");
-				String nome = (String) ht.get("ap.nome");
-				String fornitore = (String) ht.get("f.nome");
-				String tipo = (String) ht.get("ap.tipo");
-				String classe = (String) ht.get("ap.classe");
+				String codice = tm_res.get("ap.codice");
+				String nome = tm_res.get("ap.nome");
+				String fornitore = tm_res.get("f.nome");
 				EXP_ProdottoInfoLotto pi = new EXP_ProdottoInfoLotto();
 				
-				pi.setCodice(codice);
-				pi.setNome(nome);
-				pi.setFornitore(fornitore);
-				pi.setTipo(tipo);
-				pi.setClasse(classe);
+				pi.setCodice(tm_res.get("ap.codice"));
+				pi.setNome(tm_res.get("ap.nome"));
+				pi.setFornitore(tm_res.get("f.nome"));
+				pi.setTipo(tm_res.get("ap.tipo"));
+				pi.setClasse(tm_res.get("ap.classe"));
 				
 				hm_dati.put(fornitore + ";" + nome + ";" + codice, pi);
 			}
 			
-			for (Object o : v_res_qta)
+			for (Hashtable<String, String> ht : v_res_qta)
 			{
-				Hashtable ht = (Hashtable) o;
-				String id_prodotto = (String) ht.get("id_prodotto");
-				String fornitore = (String) ht.get("fornitore");
-				String lotto = (String) ht.get("lotto");
-				Double d_qta = Double.parseDouble((String) ht.get("qta"));
+				String id_prodotto = ht.get("id_prodotto");
+				String fornitore = ht.get("fornitore");
+				String lotto = ht.get("lotto");
 				EXP_ProdottoInfoLotto pi = hm_dati.get(getMapKeyByCode(id_prodotto, fornitore));
 				
-				if (d_qta != null && pi != null)
+				if (ht.get("qta") != null && pi != null)
 				{
+					Double d_qta = Double.parseDouble(ht.get("qta"));
 					pi.addLottoQta(lotto, d_qta);
 					
 					if (hm_dati.containsKey(getMapKeyByCode(id_prodotto, fornitore)))
@@ -279,10 +263,6 @@ public class EXP_ProdottiQtaLotto
 			fos.close();
 			
 			new OpenDocument(new File(s_file_dest));
-		}
-		catch (FileNotFoundException ex)
-		{
-			System.err.println(ex.getMessage());
 		}
 		catch (IOException ex)
 		{

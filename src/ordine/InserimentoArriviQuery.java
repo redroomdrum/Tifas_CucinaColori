@@ -47,7 +47,6 @@ public class InserimentoArriviQuery
 			con.close();
 			
 			if (v_res != null && !v_res.isEmpty())
-			{
 				for (Hashtable<String, String> ht_res : v_res)
 				{
 					int id_ordine = Integer.parseInt(ht_res.get("po.id"));
@@ -64,15 +63,12 @@ public class InserimentoArriviQuery
 					ordiniProdotto.setQtaOrdinata(Integer.parseInt(ht_res.get("po.qta_ordine")));
 					
 					if (ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)") != null)
-					{
 						ordiniProdotto.setQtaArrivata(Integer.parseInt(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)")));
-					}
-					
+						
 					ordiniData.addProdotto(ordiniProdotto);
 					
 					tm_ordini.put(id_ordine, ordiniData);
 				}
-			}
 		}
 		catch (SQLException e)
 		{
@@ -144,9 +140,7 @@ public class InserimentoArriviQuery
 			con.close();
 			
 			if (al_res != null && !al_res.isEmpty())
-			{
 				return al_res.get(0).get("prezzo");
-			}
 			
 			return null;
 		}
