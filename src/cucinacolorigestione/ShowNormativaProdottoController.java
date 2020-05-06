@@ -1,5 +1,6 @@
 package cucinacolorigestione;
 
+import cucinacolorigestione.beans.ProdottiReqDati;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.SelectionMode;

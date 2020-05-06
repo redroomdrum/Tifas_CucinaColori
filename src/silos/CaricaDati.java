@@ -1,6 +1,6 @@
 package silos;
 
-import fornitore.Fornitore;
+import fornitore.beans.Fornitore;
 import my.metodi.ConnessionePG;
 import my.metodi.Logging;
 import my.metodi.Metodi;
@@ -175,7 +175,7 @@ public class CaricaDati
 				
 				if (codice_prodotto != null)
 				{
-					ArrayList<Fornitore> al_fornitore = FornitoreSing.getInstance().getFornitoreByCodiceProdotto(codice_prodotto);
+					ArrayList<Fornitore> al_fornitore = FornitoreSing.getInstance(false).getFornitoreByCodiceProdotto(codice_prodotto);
 					
 					if (al_fornitore != null && !al_fornitore.isEmpty())
 					{

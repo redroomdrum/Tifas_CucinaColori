@@ -1,6 +1,6 @@
 package jfx_table_row;
 
-import fornitore.Fornitore;
+import fornitore.beans.Fornitore;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 

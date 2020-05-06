@@ -1,7 +1,7 @@
 package sing;
 
-import fornitore.Fornitore;
-import fornitore.FornitoreProdotto;
+import fornitore.beans.Fornitore;
+import fornitore.beans.FornitoreProdotto;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 
@@ -26,9 +26,9 @@ public class FornitoreSing
 		loadDatiProd2Fornitore();
 	}
 	
-	public static FornitoreSing getInstance()
+	public static FornitoreSing getInstance(boolean reload)
 	{
-		if (instance == null)
+		if (instance == null || reload)
 			instance = new FornitoreSing();
 		
 		return instance;
@@ -44,8 +44,8 @@ public class FornitoreSing
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * "
-					+ "FROM fornitore";
+			String sql_select = "SELECT * " +
+					"FROM fornitore ";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -58,13 +58,14 @@ public class FornitoreSing
 				f.setEmail(tm.getOrDefault("email", ""));
 				f.setEmailMSDS(tm.getOrDefault("email_msds", ""));
 				f.setCodice(tm.get("codice"));
+				f.setAttivo(tm.get("attivo").equals("t"));
 				
 				al_fornitori.add(f);
 			}
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -93,7 +94,7 @@ public class FornitoreSing
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -140,5 +141,95 @@ public class FornitoreSing
 				return true;
 		
 		return false;
+	}
+	
+	public boolean isFornitorePresente(String codice_fornitore)
+	{
+		for (Fornitore f : al_fornitori)
+			if (f.getCodice().equals(codice_fornitore))
+				return true;
+		
+		return false;
+	}
+	
+	public boolean deleteFornitore(String codice)
+	{
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_update = "UPDATE fornitore " +
+					"SET attivo = 'f' " +
+					"WHERE codice = '" + codice + "'";
+			
+			con.update(sql_update);
+			con.close();
+			
+			return true;
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+			
+			return false;
+		}
+	}
+	
+	public boolean updateFornitore(Fornitore fornitore)
+	{
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_update = "UPDATE fornitore " +
+					"SET nome = '" + fornitore.getNome() + "', " +
+					"email = '" + fornitore.getEmail() + "'";
+			
+			if (fornitore.getEmailMSDS() != null && !fornitore.getEmailMSDS().isEmpty())
+				sql_update += ", email_msds = '" + fornitore.getEmailMSDS() + "' ";
+			else
+				sql_update += ", email_msds = null ";
+			
+			sql_update += "WHERE codice = '" + fornitore.getCodice() + "'";
+			
+			con.update(sql_update);
+			con.close();
+			
+			return true;
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			
+			return false;
+		}
+	}
+	
+	public boolean insertFornitore(Fornitore fornitore)
+	{
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			ArrayList<TreeMap<String, String>> al_insert = new ArrayList<>();
+			TreeMap<String, String> tm_insert = new TreeMap<>();
+			
+			tm_insert.put("codice", fornitore.getCodice());
+			tm_insert.put("nome", fornitore.getNome());
+			tm_insert.put("email", fornitore.getEmail());
+			
+			if (fornitore.getEmailMSDS() != null && !fornitore.getEmailMSDS().isEmpty())
+				tm_insert.put("email_msds", fornitore.getEmailMSDS());
+			
+			al_insert.add(tm_insert);
+			
+			con.insertAl(al_insert, "fornitore");
+			con.close();
+			
+			return true;
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			
+			return false;
+		}
 	}
 }

@@ -1,5 +1,8 @@
 package adr;
 
+import adr.beans.ADR_Classi;
+import adr.beans.ADR_Imballaggio;
+import adr.beans.ADR_Trasporto;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -57,7 +60,11 @@ public class ADR_SetDatiController implements Initializable
 		codice_prodotto = codice;
 		nome_prodotto = nome;
 		fornitore_prodotto = fornitore;
-		codice_fornitore = FornitoreSing.getInstance().getFornitoreByNome(fornitore).getCodice();
+		codice_fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(fornitore).getCodice();
+		
+		jl_classe_descr.setText("");
+		jl_imballaggio_descr.setText("");
+		jl_trasporto_descr.setText("");
 		
 		setTitle();
 		loadADRData();
@@ -131,46 +138,34 @@ public class ADR_SetDatiController implements Initializable
 				String numero_onu = tm_res.get("numero_onu");
 				
 				if (id_adr_classe != null)
-				{
-					int adr_classe = Integer.parseInt(id_adr_classe);
-					
 					for (ADR_Classi adr_c : adr_sing.getClassi())
-						if (adr_c.getId() == adr_classe)
+						if (adr_c.getId() == Integer.parseInt(id_adr_classe))
 						{
 							jcb_classe.getSelectionModel().select(adr_c.getNumeroClasse());
 							jl_classe_descr.setText(adr_c.getDescrizione());
 							
 							break;
 						}
-				}
 				
 				if (id_adr_trasporto != null)
-				{
-					int adr_trasporto = Integer.parseInt(id_adr_trasporto);
-					
 					for (ADR_Trasporto adr_t : adr_sing.getTrasporti())
-						if (adr_t.getId() == adr_trasporto)
+						if (adr_t.getId() == Integer.parseInt(id_adr_trasporto))
 						{
 							jcb_trasporto.getSelectionModel().select(Integer.toString(adr_t.getNumeroCategoria()));
 							jl_trasporto_descr.setText(adr_t.getDescrizione());
 							
 							break;
 						}
-				}
 				
 				if (id_adr_imballaggio != null)
-				{
-					int adr_imballaggio = Integer.parseInt(id_adr_imballaggio);
-					
 					for (ADR_Imballaggio adr_i : adr_sing.getImballaggi())
-						if (adr_i.getId() == adr_imballaggio)
+						if (adr_i.getId() == Integer.parseInt(id_adr_imballaggio))
 						{
 							jcb_imballaggio.getSelectionModel().select(Integer.toString(adr_i.getId()));
 							jl_imballaggio_descr.setText(adr_i.getDescrizione());
 							
 							break;
 						}
-				}
 				
 				if (numero_onu != null)
 					jtf_numero_onu.setText(numero_onu);
@@ -201,7 +196,7 @@ public class ADR_SetDatiController implements Initializable
 				if (i_onu < 1000 || i_onu > 9999)
 				{
 					dialogCreator.showAlertDialog("Attenzione",
-							"Il campo numero ONU deve essere un numero intero di 4 cifre",
+							"Il campo \"numero ONU\" deve essere un numero intero di 4 cifre",
 							"", Alert.AlertType.WARNING);
 					
 					return;
@@ -210,7 +205,7 @@ public class ADR_SetDatiController implements Initializable
 			catch (NumberFormatException ex)
 			{
 				dialogCreator.showAlertDialog("Attenzione",
-						"Il campo numero ONU deve essere un numero intero di 4 cifre",
+						"Il campo \"numero ONU\"deve essere un numero intero di 4 cifre",
 						"", Alert.AlertType.WARNING);
 				
 				return;

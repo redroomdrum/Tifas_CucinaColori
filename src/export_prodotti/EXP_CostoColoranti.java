@@ -1,5 +1,7 @@
 package export_prodotti;
 
+import export_prodotti.beans.EXP_Prodotto;
+import export_prodotti.beans.EXP_Prodotto2RepartoPerc;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.OpenDocument;
@@ -200,8 +202,6 @@ public class EXP_CostoColoranti
 		}
 		catch (ParseException ex)
 		{
-			System.err.println(ex.getMessage());
-			
 			return null;
 		}
 	}
@@ -393,7 +393,7 @@ public class EXP_CostoColoranti
 						}
 						catch (SQLException ex)
 						{
-							System.err.println(ex.getMessage());
+							ex.printStackTrace();
 						}
 					}
 					else

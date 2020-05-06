@@ -1,10 +1,10 @@
 package sing;
 
+import arrivi.beans.ControlloDDTDati;
+import arrivi.beans.ControlloDDTOrdine;
 import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
-import ordine.ControlloDDTDati;
-import ordine.ControlloDDTOrdine;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -20,7 +20,7 @@ public class ControlloDDTSing
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private DateFunction dateFunction = DateFunction.getInstance();
 	private ArrayList<ControlloDDTDati> al_ddt = new ArrayList<>();
-	private FornitoreSing fornitoreSing = FornitoreSing.getInstance();
+	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	
 	private ControlloDDTSing()
 	{
@@ -145,30 +145,6 @@ public class ControlloDDTSing
 			con.close();
 			
 			return true;
-		}
-		catch (SQLException e)
-		{
-			e.printStackTrace();
-			
-			return false;
-		}
-	}
-	
-	public boolean canChangeDatiLotto(String codice, String fornitore, String lotto)
-	{
-		try
-		{
-			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * "
-					+ "FROM prodotti_uso_cc "
-					+ "WHERE id_prodotto = '" + codice + "' "
-					+ "AND codice_fornitore = '" + fornitore + "' "
-					+ "AND lotto = '" + lotto + "'";
-			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
-			
-			con.close();
-			
-			return al_res.isEmpty();
 		}
 		catch (SQLException e)
 		{

@@ -1,12 +1,12 @@
 package cucinacolorigestione;
 
-import adr.ADR_Classi;
-import adr.ADR_Imballaggio;
 import adr.ADR_SetDatiController;
-import adr.ADR_Trasporto;
+import adr.beans.ADR_Classi;
+import adr.beans.ADR_Imballaggio;
+import adr.beans.ADR_Trasporto;
+import cucinacolorigestione.beans.Prodotto;
 import frasi_rischio.FR_ShowController;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -123,9 +123,7 @@ public class InfoProdottiController implements Initializable
 	private Button jb_copia_prodotto;
 	
 	@Override
-	public void initialize(URL url, ResourceBundle rb)
-	{
-	}
+	public void initialize(URL url, ResourceBundle rb) { }
 	
 	public void initView(String codice, String fornitore, Integer copyType)
 	{
@@ -169,7 +167,7 @@ public class InfoProdottiController implements Initializable
 	
 	private void setPermessi()
 	{
-		if (utente == null || utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
 		{
 			jb_load_msds.setVisible(false);
 			jb_load_st.setVisible(false);
@@ -247,7 +245,7 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void msdsClick(MouseEvent event)
 	{
-		if (utente == null || utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
 			return;
 		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
@@ -262,7 +260,7 @@ public class InfoProdottiController implements Initializable
 			MSDS_SetiDatiController controller = loader.getController();
 			
 			controller.initView(sel_row.getCodice(),
-					FornitoreSing.getInstance().getFornitoreByNome(sel_row.getFornitore()).getCodice());
+					FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice());
 			
 			Scene scene = new Scene(root);
 			Stage stage_new = new Stage();
@@ -283,7 +281,7 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void prezzoClick(MouseEvent event)
 	{
-		if (utente == null || utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
 			return;
 		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
@@ -318,7 +316,7 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void qtaOrdineClick(MouseEvent event)
 	{
-		if (utente == null || utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
 			return;
 		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
@@ -357,9 +355,8 @@ public class InfoProdottiController implements Initializable
 			catch (NumberFormatException ex)
 			{
 				dialogCreator.showAlertDialog("Attenzione",
-						"Valore della quantità non valido",
 						"Il valore usato per impostare la quantità dell'ordine non è valido.",
-						Alert.AlertType.WARNING);
+						"", Alert.AlertType.WARNING);
 			}
 		}
 	}
@@ -367,7 +364,7 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void setADRClick(MouseEvent event)
 	{
-		if (utente == null || utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
 			return;
 		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
@@ -402,7 +399,7 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void statoUtilizzoClick(MouseEvent event)
 	{
-		if (utente == null || utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
 			return;
 		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
@@ -439,6 +436,9 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void loadMSDSClick(MouseEvent event)
 	{
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+			return;
+		
 		JFileChooser jfc = setFileChooser();
 		int result = jfc.showOpenDialog(null);
 		
@@ -492,6 +492,9 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void loadSTClick(MouseEvent event)
 	{
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+			return;
+		
 		JFileChooser jfc = setFileChooser();
 		int result = jfc.showOpenDialog(null);
 		
@@ -556,7 +559,7 @@ public class InfoProdottiController implements Initializable
 			ShowNormativaProdottoController controller = loader.getController();
 			
 			controller.initView(sel_row.getCodice(),
-					FornitoreSing.getInstance().getFornitoreByNome(sel_row.getFornitore()).getCodice());
+					FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice());
 			
 			if (!controller.hasToStayOpen())
 			{
@@ -596,7 +599,7 @@ public class InfoProdottiController implements Initializable
 			FR_ShowController controller = loader.getController();
 			
 			controller.initView(sel_row.getCodice(),
-					FornitoreSing.getInstance().getFornitoreByNome(sel_row.getFornitore()).getCodice());
+					FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice());
 			
 			Scene scene = new Scene(root);
 			Stage stage_new = new Stage();
@@ -615,6 +618,9 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void creaEtichettaCampBtnClick(MouseEvent event)
 	{
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+			return;
+		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -634,7 +640,7 @@ public class InfoProdottiController implements Initializable
 			String s_classe = "";
 			
 			if (!jl_tipologia.getText().isEmpty())
-				s_classe = jl_tipologia.getText().split("(")[1].replace("(", "").replace(")", "").trim();
+				s_classe = jl_tipologia.getText().split("\\(")[1].replace("(", "").replace(")", "").trim();
 			
 			tm_colorante.put("classe", s_classe);
 			tm_colorante.put("lotto", lotto);
@@ -642,7 +648,7 @@ public class InfoProdottiController implements Initializable
 			
 			CreatePDFEtichettaS cp = new CreatePDFEtichettaS(tm_colorante);
 			PrintEtichetta pe = new PrintEtichetta();
-			System.out.println(cp.getPathEtichetta());
+			
 			pe.setPrinter(MachineConfig.getInstanceData().
 					getValoreByParametro("nome stampante etichette"));
 			pe.setPath(cp.getPathEtichetta());
@@ -653,6 +659,9 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void creaEtichettaBtnClick(MouseEvent event)
 	{
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+			return;
+		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -671,13 +680,14 @@ public class InfoProdottiController implements Initializable
 			String s_classe = "";
 			
 			if (!jl_tipologia.getText().isEmpty())
-				s_classe = jl_tipologia.getText().split("(")[1].replace("(", "").replace(")", "").trim();
+				s_classe = jl_tipologia.getText().split("\\(")[1].replace("(", "").replace(")", "").trim();
 			
 			tm_colorante.put("classe", s_classe);
 			tm_colorante.put("lotto", lotto);
 			
 			CreatePDFEtichettaS cp = new CreatePDFEtichettaS(tm_colorante);
 			PrintEtichetta pe = new PrintEtichetta();
+			
 			pe.setPrinter(MachineConfig.getInstanceData().
 					getValoreByParametro("nome stampante etichette"));
 			pe.setPath(cp.getPathEtichetta());
@@ -688,36 +698,41 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void stampaFoglioCisBtnClick(MouseEvent event)
 	{
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+			return;
+		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
 			return;
 		
 		print_etichetta p = new print_etichetta(sel_row.getCodice(),
-				FornitoreSing.getInstance().getFornitoreByNome(sel_row.getFornitore()).getCodice(),
+				FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice(),
 				"Cisterna");
 	}
 	
 	@FXML
 	private void stampaEtichettaManBtnClick(MouseEvent event)
 	{
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+			return;
+		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
 			return;
 		
 		print_etichetta p = new print_etichetta(sel_row.getCodice(),
-				FornitoreSing.getInstance().getFornitoreByNome(sel_row.getFornitore()).getCodice(),
+				FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice(),
 				"Manuale");
 	}
 	
 	private void inserisciLog(String azione)
 	{
-		String utente = met.getNomePC();
 		ArrayList<TreeMap<String, String>> al_row = new ArrayList<>();
 		TreeMap<String, String> tm_row = new TreeMap<>();
 		
-		tm_row.put("utente", utente);
+		tm_row.put("utente", utente.getUsername());
 		tm_row.put("azione", azione);
 		
 		al_row.add(tm_row);
@@ -731,7 +746,7 @@ public class InfoProdottiController implements Initializable
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -763,7 +778,8 @@ public class InfoProdottiController implements Initializable
 		}
 		catch (IOException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
+			
 			return false;
 		}
 		
@@ -804,7 +820,7 @@ public class InfoProdottiController implements Initializable
 		}
 		catch (IOException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -888,242 +904,200 @@ public class InfoProdottiController implements Initializable
 					+ " WHERE ap.codice = '" + sel_row.getCodice() + "' "
 					+ " AND f.nome = '" + sel_row.getFornitore() + "' "
 					+ " ORDER BY pz.data DESC LIMIT 1";
-			
 			String s_sql_compl = "SELECT c.metallo, c.qta, c.note"
 					+ " FROM archivio_prodotti a, prodotti_comp c"
 					+ " WHERE c.id_prodotto = a.codice and c.id_prodotto = '"
 					+ sel_row.getCodice() + "'";
-			Vector v_par_compl = new Vector();
-			v_par_compl.add("metallo");
-			v_par_compl.add("qta");
-			v_par_compl.add("note");
-			
-			Vector v_par = new Vector();
-			v_par.add("nome");
-			v_par.add("fornitore");
-			v_par.add("tipo");
-			v_par.add("classe");
-			v_par.add("prezzo_data");
-			v_par.add("prezzo");
-			v_par.add("ci");
-			v_par.add("ctw_note");
-			v_par.add("ctw_note_l");
-			v_par.add("qta_ordine_std");
-			v_par.add("msds_versione");
-			v_par.add("msds_data");
-			v_par.add("adr_classe");
-			v_par.add("adr_trasporto");
-			v_par.add("adr_imballaggio");
-			v_par.add("numero_onu");
-			v_par.add("in_produzione");
-			
-			Vector v_res = conPG.getResult(s_sql, v_par);
-			Vector v_res_comp = conPG.getResult(s_sql_compl, v_par_compl);
+			ArrayList<TreeMap<String, String>> al_res = conPG.getResultAlTm(s_sql);
+			ArrayList<TreeMap<String, String>> al_res_comp = conPG.getResultAlTm(s_sql_compl);
 			
 			conPG.close();
 			
-			System.out.println(v_res.size() + " " + s_sql);
-			System.out.println(v_res_comp.size() + " " + s_sql_compl);
+			if (al_res == null || al_res.isEmpty())
+			{
+				dialogCreator.showAlertDialog("Attenzione",
+						"Le informazioni per il prodotto selezionato non sono disponibili",
+						"", Alert.AlertType.WARNING);
+				
+				return;
+			}
+			
+			TreeMap<String, String> tm = al_res.get(0);
+			
+			if (tm == null)
+			{
+				dialogCreator.showAlertDialog("Attenzione",
+						"Le informazioni per il prodotto selezionato non sono disponibili",
+						"", Alert.AlertType.WARNING);
+				
+				return;
+			}
+			
+			String s_prezzo = tm.get("pz.prezzo");
+			double d_prezzo = 0.0;
 			
 			try
 			{
-				Hashtable ht = (Hashtable) v_res.get(0);
-				
-				if (ht == null)
-				{
-					dialogCreator.showAlertDialog("Attenzione",
-							"Informazioni non disponibili",
-							"Le informazioni per il prodotto selezionato non sono disponibili",
-							Alert.AlertType.WARNING);
-					
-					return;
-				}
-				
-				String s_prezzo = (String) ht.get("prezzo");
-				
-				Double d_prezzo = 0.0;
-				try
-				{
-					d_prezzo = Double.parseDouble(s_prezzo);
-				}
-				catch (NullPointerException | NumberFormatException ignored) { }
-				
-				if (d_prezzo > 0)
-					jl_prezzo.setText("Prezzo: " + d_prezzo + " €"
-							+ " (" + met.dataENGtoITA((String) ht.get("prezzo_data")) + ")");
-				else
-					jl_prezzo.setText("Prezzo: n.d.");
-				
-				int i_scorta_minima = 0;
-				
-				if (ht.get("qta_ordine_std") != null)
-					i_scorta_minima = Integer.parseInt((String) ht.get("qta_ordine_std"));
-				
-				jl_nome.setText("Nome: " + sel_row.getNome());
-				jl_codice.setText("Codice: " + sel_row.getCodice());
-				jl_fornitore.setText("Fornitore: " + ((String) ht.get("fornitore")));
-				jl_qta_ordine.setText("Quantità ordine (Kg): " + i_scorta_minima);
-				
-				jl_tipologia.setText("Tipo: " + ((String) ht.get("tipo"))
-						+ " (" + ((String) ht.get("classe")) + ")");
-				
-				String msds_testo = "";
-				
-				if (ht.get("msds_data") != null)
-				{
-					msds_testo = (String) ht.get("msds_data");
-					msds_testo = met.dataENGtoITA(msds_testo);
-					
-					if (ht.get("msds_versione") != null)
-						msds_testo += " - Ver. " + ht.get("msds_versione");
-					
-					jl_msds.setText("Scheda di sicurezza: " + msds_testo);
-				}
-				else
-					jl_msds.setText("Scheda di sicurezza: n.d.");
-				
-				// ctw
-				String s_metallo = "";
-				
-				try
-				{
-					Hashtable ht_comp = (Hashtable) v_res_comp.get(0);
-					
-					if (((String) ht_comp.get("metallo")) != null)
-					{
-						double d_perc = 0.0;
-						
-						try
-						{
-							d_perc = Double.parseDouble((String) ht_comp.get("qta"));
-							d_perc = met.approssimaDouble(d_perc, 2);
-							System.out.println("pres metallo");
-						}
-						catch (NumberFormatException e)
-						{
-						}
-						
-						System.out.println("---" + ht_comp.get("metallo"));
-						
-						if (ht_comp.get("metallo") != null)
-							s_metallo = ((String) ht_comp.get("metallo") + " "
-									+ d_perc + "%");
-						
-						if (ht_comp.get("note") != null && !((String) ht_comp.get("note")).equals(""))
-							s_metallo = s_metallo + " (" + (String) ht_comp.get("note") + ")";
-					}
-				}
-				catch (ArrayIndexOutOfBoundsException e)
-				{
-				}
-				
-				String s_ctw = "";
-				
-				if (((String) ht.get("ctw_note")) != null)
-					s_ctw = ((String) ht.get("ctw_note"));
-				
-				if (((String) ht.get("ctw_note_l")) != null)
-				{
-					if (s_ctw.length() == 0)
-						s_ctw = ((String) ht.get("ctw_note_l"));
-					else
-						s_ctw = s_ctw + "\n"
-								+ ((String) ht.get("ctw_note_l"));
-				}
-				
-				String s_tot = "";
-				
-				if (!s_metallo.equals(""))
-					s_tot = s_metallo + "\n";
-				
-				if (((String) ht.get("ctw_note_l")) != null)
-					s_tot = s_tot + ((String) ht.get("ctw_note_l")) + "\n";
-				
-				if (((String) ht.get("ctw_note")) != null)
-					s_tot = s_tot + ((String) ht.get("ctw_note")) + "\n";
-				
-				jta_ctw.setText(s_tot);
-				
-				paneMSDS.setVisible(true);
-				
-				if (!((String) ht.get("tipo")).equals("colorante"))
-					paneST.setVisible(true);
-				
-				//ADR classe
-				if (((String) ht.get("adr_classe")) != null)
-				{
-					int id_adr_classe = Integer.parseInt((String) ht.get("adr_classe"));
-					
-					for (ADR_Classi adr_c : adr_sing.getClassi())
-						if (adr_c.getId() == id_adr_classe)
-						{
-							jl_adr_classe.setText("ADR classe: " + adr_c.getNumeroClasse() + " - " + adr_c.getDescrizione());
-							
-							break;
-						}
-				}
-				else
-					jl_adr_classe.setText("ADR classe: n.d.");
-				
-				//ADR traposrto
-				if (((String) ht.get("adr_trasporto")) != null)
-				{
-					int id_adr_trasporto = Integer.parseInt((String) ht.get("adr_trasporto"));
-					
-					for (ADR_Trasporto adr_t : adr_sing.getTrasporti())
-						if (adr_t.getId() == id_adr_trasporto)
-						{
-							jl_adr_trasporto.setText("ADR trasporto: " + adr_t.getNumeroCategoria() + " - " + adr_t.getDescrizione());
-							
-							break;
-						}
-				}
-				else
-					jl_adr_trasporto.setText("ADR trasporto: n.d.");
-				
-				//ADR imballaggio
-				if (((String) ht.get("adr_imballaggio")) != null)
-				{
-					int id_adr_imballaggio = Integer.parseInt((String) ht.get("adr_imballaggio"));
-					
-					for (ADR_Imballaggio adr_i : adr_sing.getImballaggi())
-						if (adr_i.getId() == id_adr_imballaggio)
-						{
-							jl_adr_imballaggio.setText("ADR gruppo di imballaggio: " + adr_i.getId() + " - " + adr_i.getDescrizione());
-							
-							break;
-						}
-				}
-				else
-					jl_adr_imballaggio.setText("ADR gruppo di imballaggio: n.d.");
-				
-				//NUMERO ONU
-				if (((String) ht.get("numero_onu")) != null)
-					jl_adr_onu.setText("Numero ONU: " + (String) ht.get("numero_onu"));
-				else
-					jl_adr_onu.setText("Numero ONU: n.d.");
-				
-				//IN PRODUZIONE
-				String s = "Stato utilizzo: ";
-				if (((String) ht.get("in_produzione")) != null)
-				{
-					String in_prod = (String) ht.get("in_produzione");
-					
-					if (in_prod.equals("t"))
-						jl_stato_utilizzo.setText(s + "Produzione");
-					else
-						jl_stato_utilizzo.setText(s + "Prova");
-				}
-				else
-					jl_stato_utilizzo.setText(s + "n.d.");
+				d_prezzo = Double.parseDouble(s_prezzo);
 			}
-			catch (java.lang.ArrayIndexOutOfBoundsException e)
+			catch (NullPointerException | NumberFormatException ignored) { }
+			
+			if (d_prezzo > 0)
+				jl_prezzo.setText("Prezzo: " + d_prezzo + " €"
+						+ " (" + met.dataENGtoITA(tm.get("pz.data")) + ")");
+			else
+				jl_prezzo.setText("Prezzo: n.d.");
+			
+			int i_scorta_minima = 0;
+			
+			if (tm.get("ap.qta_ordine_std") != null)
+				i_scorta_minima = Integer.parseInt(tm.get("ap.qta_ordine_std"));
+			
+			jl_nome.setText("Nome: " + sel_row.getNome());
+			jl_codice.setText("Codice: " + sel_row.getCodice());
+			jl_fornitore.setText("Fornitore: " + tm.get("f.nome"));
+			jl_qta_ordine.setText("Quantità ordine (Kg): " + i_scorta_minima);
+			jl_tipologia.setText("Tipo: " + tm.get("ap.tipo") + " (" + tm.get("ap.classe") + ")");
+			
+			String msds_testo = "";
+			
+			if (tm.get("ap2f.msds_data") != null)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
-						"Informazioni non disponibili",
-						"Le informazioni per il prodotto selezionato non sono disponibili",
-						Alert.AlertType.WARNING);
+				msds_testo = tm.get("ap2f.msds_data");
+				msds_testo = met.dataENGtoITA(msds_testo);
+				
+				if (tm.get("ap2f.msds_versione") != null)
+					msds_testo += " - Ver. " + tm.get("ap2f.msds_versione");
+				
+				jl_msds.setText("Scheda di sicurezza: " + msds_testo);
 			}
+			else
+				jl_msds.setText("Scheda di sicurezza: n.d.");
+			
+			// ctw
+			String s_metallo = "";
+			
+			if (al_res_comp != null && !al_res_comp.isEmpty())
+			{
+				TreeMap<String, String> tm_comp = al_res_comp.get(0);
+				
+				if (tm_comp.get("c.metallo") != null)
+				{
+					double d_perc = 0.0;
+					
+					try
+					{
+						d_perc = Double.parseDouble(tm_comp.get("c.qta"));
+						d_perc = met.approssimaDouble(d_perc, 2);
+					}
+					catch (NumberFormatException ignored) { }
+					
+					s_metallo = tm_comp.get("c.metallo") + " " + d_perc + "%";
+					
+					if (tm_comp.get("c.note") != null && !tm_comp.get("c.note").isEmpty())
+						s_metallo += " (" + tm_comp.get("c.note") + ")";
+				}
+			}
+			
+			String s_ctw = "";
+			
+			if (tm.get("ap.note") != null)
+				s_ctw = tm.get("ap.note");
+			
+			if (tm.get("ap.note_1") != null)
+			{
+				if (s_ctw.length() == 0)
+					s_ctw = tm.get("ap.note_1");
+				else
+					s_ctw = s_ctw + "\n" + tm.get("ap.note_1");
+			}
+			
+			String s_tot = "";
+			
+			if (!s_metallo.equals(""))
+				s_tot = s_metallo + "\n";
+			
+			if (tm.get("ap.note_1") != null)
+				s_tot += tm.get("ap.note_1") + "\n";
+			
+			if (tm.get("ap.note") != null)
+				s_tot += tm.get("ap.note") + "\n";
+			
+			jta_ctw.setText(s_tot);
+			
+			paneMSDS.setVisible(true);
+			
+			if (!tm.get("ap.tipo").equals("colorante"))
+				paneST.setVisible(true);
+			
+			//ADR classe
+			if (tm.get("ap2f.id_adr_classe") != null)
+			{
+				int id_adr_classe = Integer.parseInt(tm.get("ap2f.id_adr_classe"));
+				
+				for (ADR_Classi adr_c : adr_sing.getClassi())
+					if (adr_c.getId() == id_adr_classe)
+					{
+						jl_adr_classe.setText("ADR classe: " + adr_c.getNumeroClasse() + " - " + adr_c.getDescrizione());
+						
+						break;
+					}
+			}
+			else
+				jl_adr_classe.setText("ADR classe: n.d.");
+			
+			//ADR traposrto
+			if (tm.get("ap2f.id_adr_trasporto") != null)
+			{
+				int id_adr_trasporto = Integer.parseInt(tm.get("ap2f.id_adr_trasporto"));
+				
+				for (ADR_Trasporto adr_t : adr_sing.getTrasporti())
+					if (adr_t.getId() == id_adr_trasporto)
+					{
+						jl_adr_trasporto.setText("ADR trasporto: " + adr_t.getNumeroCategoria() + " - " + adr_t.getDescrizione());
+						
+						break;
+					}
+			}
+			else
+				jl_adr_trasporto.setText("ADR trasporto: n.d.");
+			
+			//ADR imballaggio
+			if (tm.get("ap2f.id_adr_imballaggio") != null)
+			{
+				int id_adr_imballaggio = Integer.parseInt(tm.get("ap2f.id_adr_imballaggio"));
+				
+				for (ADR_Imballaggio adr_i : adr_sing.getImballaggi())
+					if (adr_i.getId() == id_adr_imballaggio)
+					{
+						jl_adr_imballaggio.setText("ADR gruppo di imballaggio: " + adr_i.getId() + " - " + adr_i.getDescrizione());
+						
+						break;
+					}
+			}
+			else
+				jl_adr_imballaggio.setText("ADR gruppo di imballaggio: n.d.");
+			
+			//NUMERO ONU
+			if (tm.get("ap2f.numero_onu") != null)
+				jl_adr_onu.setText("Numero ONU: " + tm.get("ap2f.numero_onu"));
+			else
+				jl_adr_onu.setText("Numero ONU: n.d.");
+			
+			//IN PRODUZIONE
+			String s = "Stato utilizzo: ";
+			if (tm.get("ap.in_produzione") != null)
+			{
+				String in_prod = tm.get("ap.in_produzione");
+				
+				if (in_prod.equals("t"))
+					jl_stato_utilizzo.setText(s + "Produzione");
+				else
+					jl_stato_utilizzo.setText(s + "Prova");
+			}
+			else
+				jl_stato_utilizzo.setText(s + "n.d.");
+			
 		}
 		catch (SQLException ex)
 		{
@@ -1138,11 +1112,9 @@ public class InfoProdottiController implements Initializable
 			ArrayList<OrdineCreaRicercaTRow> al_data = new ArrayList<>();
 			ArrayList<Prodotto> v_res = lp.getProdottiRicerca(s, jchek_uso.isSelected());
 			
-			if (v_res.size() >= 0)
-			{
-				for (int i = 0; i < v_res.size(); i++)
+			if (!v_res.isEmpty())
+				for (Prodotto p : v_res)
 				{
-					Prodotto p = (Prodotto) v_res.get(i);
 					OrdineCreaRicercaTRow row = new OrdineCreaRicercaTRow();
 					
 					row.setCodice(p.getCodice());
@@ -1151,41 +1123,33 @@ public class InfoProdottiController implements Initializable
 					
 					al_data.add(row);
 				}
-			}
 			
-			ObservableList<OrdineCreaRicercaTRow> data = FXCollections.observableArrayList(al_data);
-			
-			jt_ricerca.setItems(data);
+			jt_ricerca.setItems(FXCollections.observableArrayList(al_data));
 		}
 	}
 	
 	private String sceltaLotto(String codice, String fornitore)
 	{
 		ArrayList<String> al_lotti = new ArrayList<>();
+		
 		al_lotti.add("");
 		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			
-			Vector v_par = new Vector();
-			v_par.add("lotto");
-			
 			String sql_magazzino = "SELECT DISTINCT lotto "
 					+ " FROM prodotti_magazzino"
 					+ " WHERE codice_prodotto = '" + codice + "' ";
-			Vector v_res_1 = con.getResult(sql_magazzino, v_par);
-			
 			String sql_uso = " SELECT lotto "
 					+ " FROM prodotti_uso_cc "
 					+ " WHERE id_prodotto = '" + codice + "' "
 					+ " ORDER BY data_inserimento DESC";
-			
-			Vector v_res_2 = con.getResult(sql_uso, v_par);
+			ArrayList<TreeMap<String, String>> al_res_1 = con.getResultAlTm(sql_magazzino);
+			ArrayList<TreeMap<String, String>> al_res_2 = con.getResultAlTm(sql_uso);
 			
 			con.close();
 			
-			if (v_res_1.size() == 0 && v_res_2.size() == 0)
+			if (al_res_1.isEmpty() && al_res_2.isEmpty())
 			{
 				dialogCreator.showAlertDialog("Attenzione",
 						"Non sono presenti lotti di questo prodotto in magazzino.",
@@ -1195,21 +1159,14 @@ public class InfoProdottiController implements Initializable
 			}
 			else
 			{
-				for (int i = 0; i < v_res_1.size(); i++)
-				{
-					Hashtable ht = (Hashtable) v_res_1.get(i);
-					al_lotti.add((String) ht.get("lotto"));
-				}
+				for (TreeMap<String, String> tm_res : al_res_1)
+					al_lotti.add(tm_res.get("lotto"));
 				
-				if (v_res_2.size() > 0)
-				{
-					Hashtable ht = (Hashtable) v_res_2.get(0);
-					
-					if (al_lotti.contains((String) ht.get("lotto")) == false)
-						al_lotti.add((String) ht.get("lotto"));
-				}
+				TreeMap<String, String> tm_2 = al_res_2.get(0);
+				
+				if (!al_lotti.contains(tm_2.get("lotto")))
+					al_lotti.add(tm_2.get("lotto"));
 			}
-			
 		}
 		catch (SQLException e)
 		{
@@ -1225,7 +1182,7 @@ public class InfoProdottiController implements Initializable
 					"Selezionare il numero del lotto",
 					al_lotti);
 			
-			if ((s != null) && (s.length() > 0))
+			if (s != null && !s.isEmpty())
 				return s;
 			
 			return null;
@@ -1250,20 +1207,20 @@ public class InfoProdottiController implements Initializable
 					+ " (id_prodotto, lotto, codice_fornitore) "
 					+ " VALUES ('" + codice + "',"
 					+ "'" + lotto + "', "
-					+ "'" + FornitoreSing.getInstance().getFornitoreByNome(fornitore).getCodice() + "')";
+					+ "'" + FornitoreSing.getInstance(false).getFornitoreByNome(fornitore).getCodice() + "')";
 			
 			con.update(insert);
 			
 			String select_oid = "SELECT currval('prodotti_prelievi_oid_seq')";
-			Vector v_par = new Vector();
-			v_par.add("id");
-			Vector v_res_id = con.getResult(select_oid, v_par);
+			Vector<String> v_par = new Vector<>();
 			
-			Hashtable ht_id = (Hashtable) v_res_id.get(0);
-			String id = (String) ht_id.get("id");
+			v_par.add("id");
+			
+			Vector<Hashtable<String, String>> v_res_id = con.getResult(select_oid, v_par);
+			
 			con.close();
 			
-			return id;
+			return v_res_id.get(0).get("id");
 		}
 		catch (SQLException ex)
 		{
@@ -1287,7 +1244,7 @@ public class InfoProdottiController implements Initializable
 			return;
 		}
 		
-		tm_prod_copia = lp.copiaProdotto(sel_row.getCodice(), FornitoreSing.getInstance().getFornitoreByNome(sel_row.getFornitore()).getCodice(), copyType);
+		tm_prod_copia = lp.copiaProdotto(sel_row.getCodice(), FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice(), copyType);
 		
 		Stage stage = (Stage) jb_copia_prodotto.getScene().getWindow();
 		

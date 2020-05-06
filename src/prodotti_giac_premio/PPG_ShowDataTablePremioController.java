@@ -13,6 +13,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import jfx_table_row.PPG_TableTRow;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import prodotti_giac_premio.beans.PPG_ProdottoDatiPremio;
 
 import java.net.URL;
 import java.sql.SQLException;
@@ -163,13 +164,13 @@ public class PPG_ShowDataTablePremioController implements Initializable
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String s_in_prod = "";
 			
-			for (int i = 0; i < al_dati_prod.size(); i++)
-				if (al_dati_prod.get(i).getStatoFisico().equals("polvere"))
+			for (PPG_ProdottoDatiPremio prodotto : al_dati_prod)
+				if (prodotto.getStatoFisico().equals("polvere"))
 				{
 					if (s_in_prod.isEmpty())
-						s_in_prod = "'" + al_dati_prod.get(i).getCodice() + "'";
+						s_in_prod = "'" + prodotto.getCodice() + "'";
 					else
-						s_in_prod += ",'" + al_dati_prod.get(i).getCodice() + "'";
+						s_in_prod += ",'" + prodotto.getCodice() + "'";
 				}
 			
 			String sql_select = "SELECT id_prodotto, SUM(peso_lotto), "
@@ -228,13 +229,13 @@ public class PPG_ShowDataTablePremioController implements Initializable
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String s_in_prod = "";
 			
-			for (int i = 0; i < al_dati_prod.size(); i++)
-				if (al_dati_prod.get(i).getStatoFisico().equals("liquido"))
+			for (PPG_ProdottoDatiPremio prodotto : al_dati_prod)
+				if (prodotto.getStatoFisico().equals("liquido"))
 				{
 					if (s_in_prod.isEmpty())
-						s_in_prod = "'" + al_dati_prod.get(i).getCodice() + "'";
+						s_in_prod = "'" + prodotto.getCodice() + "'";
 					else
-						s_in_prod += ",'" + al_dati_prod.get(i).getCodice() + "'";
+						s_in_prod += ",'" + prodotto.getCodice() + "'";
 				}
 			
 			String sql_select = "SELECT codice_prodotto, data_giacenza, qta "
@@ -293,10 +294,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		{
 			c.setTime(sdf.parse(s));
 		}
-		catch (ParseException ex)
-		{
-			System.out.println(ex.getMessage());
-		}
+		catch (ParseException ignored) { }
 		
 		c.set(Calendar.MONTH, c.get(Calendar.MONTH) - 1);
 		

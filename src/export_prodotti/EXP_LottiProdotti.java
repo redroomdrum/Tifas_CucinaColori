@@ -1,5 +1,6 @@
 package export_prodotti;
 
+import export_prodotti.beans.EXP_Prodotto2Lotto;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
@@ -85,7 +86,7 @@ public class EXP_LottiProdotti
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -135,7 +136,7 @@ public class EXP_LottiProdotti
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -247,7 +248,7 @@ public class EXP_LottiProdotti
 		}
 		catch (IOException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	

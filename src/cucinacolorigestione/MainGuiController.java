@@ -68,6 +68,8 @@ public class MainGuiController implements Initializable
 	@FXML
 	private Button jb_reso_prod;
 	@FXML
+	private Button jb_fornitori;
+	@FXML
 	private TableView<ToDoOrdiniTRow> jt_todo_ordini;
 	@FXML
 	private TableColumn<ToDoOrdiniTRow, String> colCodice;
@@ -81,7 +83,6 @@ public class MainGuiController implements Initializable
 	@Override
 	public void initialize(URL location, ResourceBundle resources)
 	{
-		jb_new_prod.setVisible(false);
 		setPermessiAccesso();
 		setTableToDoOrdini();
 		fillTableToDoOrdini();
@@ -89,7 +90,7 @@ public class MainGuiController implements Initializable
 	
 	private void setPermessiAccesso()
 	{
-		if (userSing.getUtenteLoggato() == null || userSing.getUtenteLoggato().getIdGruppo() == 0 ||
+		if (userSing.getUtenteLoggato().getIdGruppo() == 0 ||
 				userSing.getUtenteLoggato().getIdGruppo() == 2)
 		{
 			jb_gestione_ordini.setDisable(true);
@@ -104,6 +105,7 @@ public class MainGuiController implements Initializable
 			jb_ins_giac.setDisable(true);
 			jb_premio.setDisable(true);
 			jb_new_prod.setDisable(true);
+			jb_fornitori.setDisable(true);
 			jb_reso_prod.setDisable(true);
 		}
 		else if (userSing.getUtenteLoggato().getIdGruppo() == 1 ||
@@ -120,6 +122,7 @@ public class MainGuiController implements Initializable
 			jb_ins_giac.setDisable(true);
 			jb_premio.setDisable(true);
 			jb_new_prod.setDisable(true);
+			jb_fornitori.setDisable(true);
 			jb_reso_prod.setDisable(true);
 		}
 	}
@@ -325,10 +328,9 @@ public class MainGuiController implements Initializable
 		al_opz.add("Consumo per lotto");
 		al_opz.add("Costo totale");*/
 		
-		if (userSing.getUtenteLoggato() != null &&
-				(userSing.getUtenteLoggato().getIdGruppo() == 3 ||
+		if (userSing.getUtenteLoggato().getIdGruppo() == 3 ||
 						userSing.getUtenteLoggato().getIdGruppo() == 4 ||
-						userSing.getUtenteLoggato().getIdGruppo() == 7))
+						userSing.getUtenteLoggato().getIdGruppo() == 7)
 			al_opz.add("Fatture arrivi");
 		
 		String sel_opz = dialogCreator.showChoiceDialog("",
@@ -510,6 +512,28 @@ public class MainGuiController implements Initializable
 		}
 	}
 	
+	@FXML
+	private void fornitoriBtnClick(MouseEvent me)
+	{
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("AnagraficaFornitori.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
+	}
+	
 	private void setTableToDoOrdini()
 	{
 		jt_todo_ordini.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
@@ -528,7 +552,7 @@ public class MainGuiController implements Initializable
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String s_sql_giacenza
 					= "SELECT codice_prodotto, SUM(numero_lotti) AS giac "
-					+ "FROM prodotti_magazzino p "
+					+ "FROM prodotti_magazzino "
 					+ "GROUP BY codice_prodotto "
 					+ "ORDER BY codice_prodotto";
 			
@@ -542,11 +566,11 @@ public class MainGuiController implements Initializable
 					+ "AND (scorta_min_calcolata + qta_ordine_std) > 0 "
 					+ "ORDER BY min_scorta DESC";
 			
-			Vector v_par_giac = new Vector();
+			Vector<String> v_par_giac = new Vector<>();
 			v_par_giac.add("codice");
 			v_par_giac.add("scatole");
 			
-			Vector v_par_scorta_min = new Vector();
+			Vector<String> v_par_scorta_min = new Vector<>();
 			v_par_scorta_min.add("codice");
 			v_par_scorta_min.add("nome");
 			v_par_scorta_min.add("scatole");
@@ -554,8 +578,8 @@ public class MainGuiController implements Initializable
 			System.out.println(s_sql_scorta_min);
 			System.out.println(s_sql_giacenza);
 			
-			Vector v_giac = con.getResult(s_sql_giacenza, v_par_giac);
-			Vector v_scorta_min = con.getResult(s_sql_scorta_min, v_par_scorta_min);
+			Vector<Hashtable<String, String>> v_giac = con.getResult(s_sql_giacenza, v_par_giac);
+			Vector<Hashtable<String, String>> v_scorta_min = con.getResult(s_sql_scorta_min, v_par_scorta_min);
 			
 			con.close();
 			
@@ -563,7 +587,7 @@ public class MainGuiController implements Initializable
 			
 			for (int j = 0; j < v_scorta_min.size(); j++)
 			{
-				Hashtable ht_scorta_min = (Hashtable) v_scorta_min.get(j);
+				Hashtable<String, String> ht_scorta_min = v_scorta_min.get(j);
 				boolean b_check = false;
 				
 				int i_giac = 0;
@@ -571,7 +595,7 @@ public class MainGuiController implements Initializable
 				
 				for (int i = 0; i < v_giac.size(); i++)
 				{
-					Hashtable ht_giac = (Hashtable) v_giac.get(i);
+					Hashtable<String, String> ht_giac = v_giac.get(i);
 					
 					if (ht_giac.get("codice").equals(ht_scorta_min.get("codice")))
 					{
@@ -581,28 +605,24 @@ public class MainGuiController implements Initializable
 						
 						try
 						{
-							String s_scorta_min = (String) ht_scorta_min.get("scatole");
+							String s_scorta_min = ht_scorta_min.get("scatole");
 							double d_temp = Double.parseDouble(s_scorta_min);
 							
 							i_scorta_min = met.approssimaIntero(d_temp / 25d, 1);
 						}
-						catch (java.lang.ClassCastException e)
-						{
-						}
+						catch (java.lang.ClassCastException ignored) { }
 						
 						try
 						{
-							String s_giac = (String) ht_giac.get("scatole");
+							String s_giac = ht_giac.get("scatole");
 							i_giac = Integer.parseInt(s_giac);
 						}
-						catch (java.lang.ClassCastException e)
-						{
-						}
+						catch (java.lang.ClassCastException ignored) { }
 						
 						if (i_giac < i_scorta_min)
 						{
-							toDoOrdiniTRow.setCodice((String) ht_scorta_min.get("codice"));
-							toDoOrdiniTRow.setNome((String) ht_scorta_min.get("nome"));
+							toDoOrdiniTRow.setCodice(ht_scorta_min.get("codice"));
+							toDoOrdiniTRow.setNome(ht_scorta_min.get("nome"));
 							toDoOrdiniTRow.setGiac(Integer.toString(i_giac));
 							toDoOrdiniTRow.setScortaMin(Integer.toString(i_scorta_min));
 							
@@ -613,25 +633,23 @@ public class MainGuiController implements Initializable
 					}
 				}
 				
-				if (b_check == false)
+				if (!b_check)
 				{
 					try
 					{
-						String s_scorta_min = (String) ht_scorta_min.get("scatole");
+						String s_scorta_min = ht_scorta_min.get("scatole");
 						double d_temp = Double.parseDouble(s_scorta_min);
 						
 						i_scorta_min = met.approssimaIntero(d_temp / 25d, 1);
 					}
-					catch (java.lang.ClassCastException e)
-					{
-					}
+					catch (java.lang.ClassCastException ignored) { }
 					
 					if (i_scorta_min > 0)
 					{
 						ToDoOrdiniTRow toDoOrdiniTRow = new ToDoOrdiniTRow();
 						
-						toDoOrdiniTRow.setCodice((String) ht_scorta_min.get("codice"));
-						toDoOrdiniTRow.setNome((String) ht_scorta_min.get("nome"));
+						toDoOrdiniTRow.setCodice(ht_scorta_min.get("codice"));
+						toDoOrdiniTRow.setNome(ht_scorta_min.get("nome"));
 						toDoOrdiniTRow.setGiac(Integer.toString(i_giac));
 						toDoOrdiniTRow.setScortaMin(Integer.toString(i_scorta_min));
 						

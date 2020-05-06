@@ -1,6 +1,7 @@
 package cucinacolorigestione;
 
-import fornitore.Fornitore;
+import arrivi.AutoCompleteComboBoxListener;
+import fornitore.beans.Fornitore;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -11,7 +12,6 @@ import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import metodiFX.utils.DialogCreator;
 import my.metodi.SwitchDB;
-import ordine.AutoCompleteComboBoxListener;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
 import sing.NuovoProdottoSing;
@@ -27,7 +27,7 @@ public class NuovoProdottoController implements Initializable
 {
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private FornitoreSing fornitoreSing = FornitoreSing.getInstance();
+	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private NuovoProdottoSing sing = NuovoProdottoSing.getInstance();
 	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	
@@ -89,7 +89,8 @@ public class NuovoProdottoController implements Initializable
 		ArrayList<String> al_value_fornitori = new ArrayList<>();
 		
 		for (Fornitore f : fornitoreSing.getListaFornitori())
-			al_value_fornitori.add(f.getNome());
+			if (f.isAttivo())
+				al_value_fornitori.add(f.getNome());
 		
 		initCBox(jcb_fornitore, al_value_fornitori);
 		initCBox(jcb_funzione_icea, sing.getListaFunzioniICEA());

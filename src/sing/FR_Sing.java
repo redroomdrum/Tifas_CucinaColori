@@ -1,6 +1,6 @@
 package sing;
 
-import frasi_rischio.FR_Frasi;
+import frasi_rischio.beans.FR_Frasi;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 
@@ -67,7 +67,6 @@ public class FR_Sing
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
 			ex.printStackTrace();
 		}
 	}
@@ -94,7 +93,7 @@ public class FR_Sing
 				frase.setNota(tm.get("nota"));
 				frase.setAttivo(tm.get("attivo").equals("t"));
 				
-				ArrayList<FR_Frasi> al_frasi = tm_lista_frasi.getOrDefault(tm.get("tipo"), new ArrayList<FR_Frasi>());
+				ArrayList<FR_Frasi> al_frasi = tm_lista_frasi.getOrDefault(tm.get("tipo"), new ArrayList<>());
 				
 				al_frasi.add(frase);
 				tm_lista_frasi.put(tm.get("tipo"), al_frasi);
@@ -102,19 +101,18 @@ public class FR_Sing
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
 			ex.printStackTrace();
 		}
 	}
 	
 	public ArrayList<FR_Frasi> getListaFrasiByCodici(String codice, String fornitore)
 	{
-		return tm_dati.getOrDefault(codice + "." + fornitore, new ArrayList<FR_Frasi>());
+		return tm_dati.getOrDefault(codice + "." + fornitore, new ArrayList<>());
 	}
 	
 	public ArrayList<FR_Frasi> getListaFrasiByTipo(String tipo)
 	{
-		return tm_lista_frasi.getOrDefault(tipo, new ArrayList<FR_Frasi>());
+		return tm_lista_frasi.getOrDefault(tipo, new ArrayList<>());
 	}
 	
 	public TreeMap<String, ArrayList<FR_Frasi>> getListaFrasi()

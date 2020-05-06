@@ -1,8 +1,8 @@
 package sing;
 
-import adr.ADR_Classi;
-import adr.ADR_Imballaggio;
-import adr.ADR_Trasporto;
+import adr.beans.ADR_Classi;
+import adr.beans.ADR_Imballaggio;
+import adr.beans.ADR_Trasporto;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 
@@ -63,7 +63,7 @@ public class SingADR
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -93,7 +93,7 @@ public class SingADR
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -122,7 +122,7 @@ public class SingADR
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	

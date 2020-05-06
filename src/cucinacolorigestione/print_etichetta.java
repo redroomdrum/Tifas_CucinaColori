@@ -17,8 +17,6 @@ import java.awt.print.*;
 import java.sql.SQLException;
 import java.util.Hashtable;
 import java.util.Vector;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  * @author Paolo
@@ -62,7 +60,7 @@ public class print_etichetta implements Printable
 			}
 			catch (PrinterException e)
 			{
-				System.out.println("ERRORI DI STAMPA: " + e.getMessage());
+				e.printStackTrace();
 			}
 	}
 	
@@ -99,7 +97,7 @@ public class print_etichetta implements Printable
 		}
 		catch (SQLException ex)
 		{
-			Logger.getLogger(print_etichetta.class.getName()).log(Level.SEVERE, null, ex);
+			ex.printStackTrace();
 		}
 		
 		
@@ -113,7 +111,7 @@ public class print_etichetta implements Printable
 			
 			font = new Font("Helvetica", Font.PLAIN, 30);
 			graphics.setFont(font);
-			graphics.drawString("fornitore: " + FornitoreSing.getInstance().getFornitoreByCodice(s_codice_fornitore).getNome(), 100, 300);
+			graphics.drawString("fornitore: " + FornitoreSing.getInstance(false).getFornitoreByCodice(s_codice_fornitore).getNome(), 100, 300);
 			graphics.drawString("codice: " + s_codice_prodotto, 100, 350);
 			graphics.drawString("lotto: " + (String) (ht.get("lotto")), 100, 400);
 			graphics.drawString("data: " + met.getDataITACorrente(dbTifas), 100, 450);

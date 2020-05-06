@@ -17,6 +17,8 @@ import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import prodotti_giac.beans.GIAC_DatiControllo;
+import prodotti_giac.beans.GIAC_DatiProdotto;
 import sing.FornitoreSing;
 
 import java.net.URL;
@@ -38,7 +40,7 @@ public class GIAC_ShowDataController implements Initializable
 	private ArrayList<String> al_locked_cell = new ArrayList<>();
 	private String start_date = "";
 	private String end_date = "";
-	private FornitoreSing fornitoreSing = FornitoreSing.getInstance();
+	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	
 	@FXML
@@ -67,8 +69,7 @@ public class GIAC_ShowDataController implements Initializable
 	{
 		UserData user = UserSing.getInstance(false, "").getUtenteLoggato();
 		
-		if (user == null || (user.getIdGruppo() != 8 &&
-				user.getIdGruppo() != 3 && user.getIdGruppo() != 4))
+		if (user.getIdGruppo() != 8 && user.getIdGruppo() != 3 && user.getIdGruppo() != 4)
 			jb_inserisci.setVisible(false);
 		
 		initTable();
@@ -311,17 +312,13 @@ public class GIAC_ShowDataController implements Initializable
 		GIAC_DatiProdotto dp = new GIAC_DatiProdotto();
 		
 		for (Hashtable<String, String> ht : v)
-		{
-			String codice = ht.get("pcc.id_prodotto") + ";" + ht.get("f.nome");
-			
-			if (codice.equals(cod))
+			if ((ht.get("pcc.id_prodotto") + ";" + ht.get("f.nome")).equals(cod))
 			{
 				dp.setCodice(ht.get("pcc.id_prodotto"));
 				dp.setFornitore(ht.get("f.nome"));
 				dp.setNome(ht.get("ap.nome"));
 				dp.setQtaUsata(Integer.parseInt(ht.get("SUM(pcc.peso_lotto)")));
 			}
-		}
 		
 		return dp;
 	}
@@ -374,11 +371,11 @@ public class GIAC_ShowDataController implements Initializable
 					tm.put("codice_prodotto", item.getCodice());
 					tm.put("anno", year_number.toString());
 					tm.put("mese", month_number.toString());
-					tm.put("ordine", count.toString());
+					tm.put("arrivi", count.toString());
 					
 					try
 					{
-						tm.put("codice_fornitore", FornitoreSing.getInstance().getFornitoreByNome(item.getFornitore()).getCodice());
+						tm.put("codice_fornitore", FornitoreSing.getInstance(false).getFornitoreByNome(item.getFornitore()).getCodice());
 					}
 					catch (NullPointerException ex)
 					{
@@ -442,9 +439,7 @@ public class GIAC_ShowDataController implements Initializable
 	
 	private int getCurrentYear()
 	{
-		Calendar c = Calendar.getInstance();
-		
-		return c.get(Calendar.YEAR);
+		return Calendar.getInstance().get(Calendar.YEAR);
 	}
 	
 	private int getMonthNumberByName(String month_name)
@@ -458,10 +453,7 @@ public class GIAC_ShowDataController implements Initializable
 			
 			return c.get(Calendar.MONTH);
 		}
-		catch (ParseException ex)
-		{
-			System.err.println(ex.getMessage());
-		}
+		catch (ParseException ignored) { }
 		
 		return -1;
 	}
@@ -533,7 +525,7 @@ public class GIAC_ShowDataController implements Initializable
 			row.setFornitore(dp.getFornitore());
 			
 			ArrayList<GIAC_DatiControllo> al = tm_dati_controllo.getOrDefault(dp.getCodice() + ";" +
-					FornitoreSing.getInstance().getFornitoreByNome(dp.getFornitore()).getCodice(), new ArrayList<>());
+					FornitoreSing.getInstance(false).getFornitoreByNome(dp.getFornitore()).getCodice(), new ArrayList<>());
 			
 			if (!al.isEmpty())
 			{
@@ -661,13 +653,13 @@ public class GIAC_ShowDataController implements Initializable
 				if (row.getGiacEffettiva() != null && !row.getGiacEffettiva().isEmpty() && !al_row_compiled.contains(i))
 				{
 					int giac_attuale = getGiacenzaAttuale(row.getCodice(),
-							FornitoreSing.getInstance().getFornitoreByNome(row.getFornitore()).getCodice());
+							FornitoreSing.getInstance(false).getFornitoreByNome(row.getFornitore()).getCodice());
 					
 					String sql_update = "UPDATE prodotti_controllo_giac "
 							+ "SET giac_controllo = " + row.getGiacEffettiva() + ", "
 							+ "giac_db = " + giac_attuale + " "
 							+ "WHERE codice_prodotto = '" + row.getCodice() + "' "
-							+ "AND codice_fornitore = '" + FornitoreSing.getInstance().getFornitoreByNome(row.getFornitore()).getCodice() + "' "
+							+ "AND codice_fornitore = '" + FornitoreSing.getInstance(false).getFornitoreByNome(row.getFornitore()).getCodice() + "' "
 							+ "AND mese = " + month_number + " "
 							+ "AND anno = " + year_number;
 					

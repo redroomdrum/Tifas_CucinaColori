@@ -6,8 +6,6 @@ import javax.print.PrintService;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.io.IOException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class PrintEtichetta
 {
@@ -42,7 +40,7 @@ public class PrintEtichetta
 			}
 			catch (IOException ex)
 			{
-				System.err.println(ex.getMessage());
+				ex.printStackTrace();
 			}
 			
 			PrinterJob printJob = PrinterJob.getPrinterJob();
@@ -63,8 +61,7 @@ public class PrintEtichetta
 						}
 						catch (PrinterException ex)
 						{
-							Logger.getLogger(PrintEtichetta.class.getName()).log(Level.SEVERE, null, ex);
-							System.out.println(ex.getMessage());
+							ex.printStackTrace();
 						}
 					}
 				}
@@ -78,6 +75,7 @@ public class PrintEtichetta
 				}
 				catch (java.awt.print.PrinterException ex)
 				{
+					ex.printStackTrace();
 				}
 			}
 			else
@@ -88,7 +86,7 @@ public class PrintEtichetta
 				}
 				catch (java.awt.print.PrinterException ex)
 				{
-					Logger.getLogger(PrintEtichetta.class.getName()).log(Level.SEVERE, null, ex);
+					ex.printStackTrace();
 				}
 			}
 		}
@@ -102,7 +100,7 @@ public class PrintEtichetta
 				}
 				catch (IOException ex)
 				{
-					Logger.getLogger(PrintEtichetta.class.getName()).log(Level.SEVERE, null, ex);
+					ex.printStackTrace();
 				}
 			}
 		}

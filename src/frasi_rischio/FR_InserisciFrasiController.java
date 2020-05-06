@@ -1,6 +1,7 @@
 package frasi_rischio;
 
-import fornitore.FornitoreProdotto;
+import fornitore.beans.FornitoreProdotto;
+import frasi_rischio.beans.FR_Frasi;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -62,7 +63,7 @@ public class FR_InserisciFrasiController implements Initializable
 		this.codice_prodotto = codice_prodotto;
 		this.codice_fornitore = codice_fornitore;
 		
-		FornitoreProdotto p = FornitoreSing.getInstance().getProdottoByCodici(codice_prodotto, codice_fornitore);
+		FornitoreProdotto p = FornitoreSing.getInstance(false).getProdottoByCodici(codice_prodotto, codice_fornitore);
 		
 		jl_prodotto.setText("Prodotto: " + p.getCodiceProdotto() + " - " + p.getNomeProdotto());
 		

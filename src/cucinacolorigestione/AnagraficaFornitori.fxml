@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<AnchorPane prefHeight="650.0" prefWidth="881.0" xmlns="http://javafx.com/javafx/10.0.2-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="fornitore.AnagraficaFornitoriController">
+   <children>
+      <Label layoutX="89.0" layoutY="34.0" text="Anagrafica fornitori" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+         <font>
+            <Font name="Verdana Bold" size="16.0" />
+         </font>
+      </Label>
+      <TableView fx:id="jt_ricerca" layoutX="14.0" layoutY="66.0" onMouseClicked="#fornitoreRicercaMouseClick" prefHeight="536.0" prefWidth="365.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="100.0">
+        <columns>
+          <TableColumn fx:id="colCodice" editable="false" maxWidth="90.0" minWidth="90.0" prefWidth="90.0" resizable="false" style="-fx-alignment: CENTER;" text="Codice" />
+          <TableColumn fx:id="colNome" editable="false" maxWidth="250.0" minWidth="250.0" prefWidth="250.0" resizable="false" text="Nome" />
+        </columns>
+      </TableView>
+      <TextField fx:id="jtf_ricerca" layoutX="14.0" layoutY="50.0" onKeyReleased="#jtfRicercaKeyReleased" prefWidth="365.0" promptText="Ricerca fornitore" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="50.0" />
+      <AnchorPane fx:id="paneAnagrafica" layoutX="419.0" layoutY="50.0" prefHeight="200.0" prefWidth="200.0" style="-fx-border-color: black;" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="415.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="50.0">
+         <children>
+            <Button fx:id="jb_salva" disable="true" layoutX="14.0" layoutY="547.0" minHeight="30.0" mnemonicParsing="false" onMouseClicked="#salvaBtnClick" prefWidth="120.0" text="SALVA" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+            </Button>
+            <Button fx:id="jb_elimina" disable="true" layoutX="166.0" layoutY="541.0" minHeight="30.0" mnemonicParsing="false" onMouseClicked="#eliminaBtnClick" prefWidth="120.0" text="ELIMINA" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="166.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+            </Button>
+            <Button fx:id="jb_nuovo" layoutX="329.0" layoutY="333.0" minHeight="30.0" mnemonicParsing="false" onMouseClicked="#nuovoBtnClick" prefWidth="120.0" text="CREA NUOVO" AnchorPane.bottomAnchor="14.0" AnchorPane.rightAnchor="14.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+            </Button>
+            <Label alignment="CENTER_RIGHT" layoutX="16.0" layoutY="16.0" prefHeight="18.0" prefWidth="92.0" text="Codice:" AnchorPane.leftAnchor="15.0" AnchorPane.topAnchor="15.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </Label>
+            <TextField fx:id="jtf_codice" disable="true" layoutX="80.0" layoutY="12.0" promptText="es. 20001234" AnchorPane.leftAnchor="110.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="11.0" />
+            <Label alignment="CENTER_RIGHT" layoutX="16.0" layoutY="62.0" prefHeight="18.0" prefWidth="92.0" text="Nome:" AnchorPane.leftAnchor="15.0" AnchorPane.topAnchor="61.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </Label>
+            <TextField fx:id="jtf_nome" disable="true" layoutX="71.0" layoutY="58.0" AnchorPane.leftAnchor="110.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="57.0" />
+            <Label alignment="CENTER_RIGHT" layoutX="16.0" layoutY="108.0" prefHeight="18.0" prefWidth="92.0" text="Email:" AnchorPane.leftAnchor="15.0" AnchorPane.topAnchor="107.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </Label>
+            <TextArea fx:id="jta_mail" disable="true" layoutX="67.0" layoutY="107.0" prefHeight="100.0" prefWidth="200.0" wrapText="true" AnchorPane.leftAnchor="110.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="106.0" />
+            <Label layoutX="14.0" layoutY="121.0" text="Email MSDS:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="226.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </Label>
+            <TextArea fx:id="jta_msds_mail" disable="true" layoutX="109.0" layoutY="228.0" prefHeight="100.0" prefWidth="329.0" wrapText="true" AnchorPane.leftAnchor="110.0" AnchorPane.rightAnchor="15.0" AnchorPane.topAnchor="227.0" />
+         </children></AnchorPane>
+   </children>
+</AnchorPane>

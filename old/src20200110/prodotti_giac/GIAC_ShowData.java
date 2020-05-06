@@ -401,7 +401,7 @@ public class GIAC_ShowData extends javax.swing.JFrame
 		    tm.put("codice_prodotto", item.getCodice());
 		    tm.put("anno", year_number.toString());
 		    tm.put("mese", month_number.toString());
-		    tm.put("ordine", count.toString());
+		    tm.put("arrivi", count.toString());
 		    try
 		    {
 			tm.put("codice_fornitore", FornitoreSing.getInstance().getFornitoreByNome(item.getFornitore()).getCodice());

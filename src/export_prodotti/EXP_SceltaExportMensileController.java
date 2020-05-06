@@ -1,5 +1,6 @@
 package export_prodotti;
 
+import export_prodotti.beans.EXP_ProdottoInfo;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;

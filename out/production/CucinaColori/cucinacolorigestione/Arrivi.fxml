@@ -12,7 +12,7 @@
 <?import javafx.scene.text.Font?>
 
 
-<AnchorPane id="AnchorPane" prefHeight="680.0" prefWidth="1015.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/8.0.171" fx:controller="cucinacolorigestione.ArriviController">
+<AnchorPane id="AnchorPane" prefHeight="680.0" prefWidth="1015.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/8.0.171" fx:controller="arrivi.ArriviController">
    <children>
       <Button fx:id="jb_cerca" layoutX="14.0" layoutY="641.0" mnemonicParsing="false" onMouseClicked="#cercaBtnClick" prefHeight="30.0" text="CERCA" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="670.0">
          <font>

@@ -16,6 +16,7 @@ import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import prodotti_giac_premio.beans.PPG_ProdottoDati;
 import sing.FornitoreSing;
 
 import java.net.URL;
@@ -31,7 +32,7 @@ public class PPG_ShowDataTableController implements Initializable
 	private ArrayList<Integer> al_locked_col = new ArrayList<>();
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private FornitoreSing fornitoreSing = FornitoreSing.getInstance();
+	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private Metodi met = new Metodi();
 	
 	@FXML
@@ -78,8 +79,7 @@ public class PPG_ShowDataTableController implements Initializable
 	{
 		UserData user = UserSing.getInstance(false, "").getUtenteLoggato();
 		
-		if (user == null || (user.getIdGruppo() != 8 &&
-				user.getIdGruppo() != 3 && user.getIdGruppo() != 4))
+		if (user.getIdGruppo() != 8 && user.getIdGruppo() != 3 && user.getIdGruppo() != 4)
 			jb_inserisci.setVisible(false);
 		
 		setJCBAnno();
@@ -600,7 +600,6 @@ public class PPG_ShowDataTableController implements Initializable
 						return false;
 					}
 				}
-		
 		
 		return true;
 	}

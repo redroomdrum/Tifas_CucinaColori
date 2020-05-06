@@ -43,7 +43,7 @@ public class PrezzoProdottiController implements Initializable
 	public void initView(String codice_prodotto, String fornitore)
 	{
 		this.codice_prodotto = codice_prodotto;
-		this.fornitore = FornitoreSing.getInstance().getFornitoreByNome(fornitore).getCodice();
+		this.fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(fornitore).getCodice();
 	}
 	
 	private void inserisciPrezzo(String data, double prezzo)

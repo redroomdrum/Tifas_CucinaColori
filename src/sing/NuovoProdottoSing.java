@@ -111,7 +111,7 @@ public class NuovoProdottoSing
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -214,7 +214,8 @@ public class NuovoProdottoSing
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
+			
 			return false;
 		}
 	}

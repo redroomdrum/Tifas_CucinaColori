@@ -73,13 +73,9 @@ public class CreatePDFEtichettaS
 			bf_norm = BaseFont.createFont(
 					BaseFont.HELVETICA, "Cp1252", false);
 		}
-		catch (DocumentException ex)
+		catch (DocumentException | IOException ex)
 		{
-		
-		}
-		catch (IOException ex)
-		{
-		
+			ex.printStackTrace();
 		}
 		
 		try
@@ -203,13 +199,9 @@ public class CreatePDFEtichettaS
 			d.close();
 			
 		}
-		catch (FileNotFoundException e)
+		catch (FileNotFoundException | DocumentException e)
 		{
-			System.err.println("-" + e.getMessage());
-		}
-		catch (com.itextpdf.text.DocumentException e)
-		{
-			System.err.println("-" + e.getMessage());
+			e.printStackTrace();
 		}
 		
 		return s_pathFileEtichetta;

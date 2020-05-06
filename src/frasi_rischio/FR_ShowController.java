@@ -1,6 +1,7 @@
 package frasi_rischio;
 
 import cucinacolorigestione.CucinaColoriGestione;
+import frasi_rischio.beans.FR_Frasi;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -55,7 +56,7 @@ public class FR_ShowController implements Initializable
 		
 		UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
 		
-		if (utente == null || utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2 || utente.getIdGruppo() == 9)
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2 || utente.getIdGruppo() == 9)
 			jb_modifica.setVisible(false);
 		
 		initTable();

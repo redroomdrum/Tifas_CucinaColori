@@ -2,7 +2,7 @@ package sing;
 
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
-import schede.ProdottoScheda;
+import schede.beans.ProdottoScheda;
 
 import java.io.File;
 import java.sql.SQLException;
@@ -63,7 +63,7 @@ public class MSDS_Sing
 				ps.setFornitore(ht.get("f.nome"));
 				ps.setTipo(ht.get("ap.tipo"));
 				
-				String msds_versione = ht.get("ap2.fmsds_versione");
+				String msds_versione = ht.get("ap2f.msds_versione");
 				String msds_data = ht.get("ap2f.msds_data");
 				
 				if (msds_versione != null)
@@ -82,7 +82,7 @@ public class MSDS_Sing
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	

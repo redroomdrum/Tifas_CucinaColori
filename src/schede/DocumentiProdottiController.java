@@ -1,8 +1,9 @@
 package schede;
 
+import arrivi.AutoCompleteComboBoxListener;
 import cucinacolorigestione.CucinaColoriGestione;
 import cucinacolorigestione.InfoProdottiController;
-import fornitore.Fornitore;
+import fornitore.beans.Fornitore;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -20,7 +21,7 @@ import javafx.stage.Stage;
 import jfx_table_row.DocumentiProdottiTRow;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
-import ordine.AutoCompleteComboBoxListener;
+import schede.beans.ProdottoScheda;
 import sing.FornitoreSing;
 import sing.MSDS_Sing;
 
@@ -89,7 +90,7 @@ public class DocumentiProdottiController implements Initializable
 		
 		ArrayList<String> al_fornitori = new ArrayList<>();
 		
-		for (Fornitore fornitore : FornitoreSing.getInstance().getListaFornitori())
+		for (Fornitore fornitore : FornitoreSing.getInstance(false).getListaFornitori())
 			if (!al_fornitori.contains(fornitore.getNome()))
 				al_fornitori.add(fornitore.getNome());
 		

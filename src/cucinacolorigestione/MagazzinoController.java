@@ -1,6 +1,7 @@
 package cucinacolorigestione;
 
-import fornitore.Fornitore;
+import arrivi.AutoCompleteComboBoxListener;
+import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -12,7 +13,6 @@ import jfx_table_row.MagazzinoTRow;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
-import ordine.AutoCompleteComboBoxListener;
 import sing.FornitoreSing;
 
 import java.net.URL;
@@ -61,7 +61,7 @@ public class MagazzinoController implements Initializable
 		
 		ArrayList<String> al_fornitori = new ArrayList<>();
 		
-		for (Fornitore fornitore : FornitoreSing.getInstance().getListaFornitori())
+		for (Fornitore fornitore : FornitoreSing.getInstance(false).getListaFornitori())
 			if (!al_fornitori.contains(fornitore.getNome()))
 				al_fornitori.add(fornitore.getNome());
 		
@@ -93,7 +93,7 @@ public class MagazzinoController implements Initializable
 	
 	private void getGiacenzaMagazzino()
 	{
-		Vector v_par_g = new Vector();
+		Vector<String> v_par_g = new Vector<>();
 		v_par_g.add("id");
 		v_par_g.add("giacenza");
 		
@@ -101,25 +101,25 @@ public class MagazzinoController implements Initializable
 				+ " sum(numero_lotti*peso_lotto) from prodotti_magazzino"
 				+ " group by codice_prodotto ";
 		
-		Hashtable ht_giacenza = new Hashtable();
+		Hashtable<String, String> ht_giacenza = new Hashtable<>();
 		
 		try
 		{
 			ConnessionePG con_g = new ConnessionePG(dbTifas);
-			Vector v_res_g = con_g.getResult(s_sql_giacenza, v_par_g);
+			
+			System.out.println(s_sql_giacenza);
+			
+			Vector<Hashtable<String, String>> v_res_g = con_g.getResult(s_sql_giacenza, v_par_g);
 			
 			con_g.close();
 			
-			for (int i = 0; i < v_res_g.size(); i++)
+			for (Hashtable<String, String> ht_temp : v_res_g)
 			{
-				Hashtable ht_temp = (Hashtable) v_res_g.get(i);
-				String s_codice = (String) ht_temp.get("id");
-				String s_g = (String) ht_temp.get("giacenza");
+				String s_codice = ht_temp.get("id");
+				String s_g = ht_temp.get("giacenza");
 				
 				ht_giacenza.put(s_codice, s_g);
 			}
-			
-			System.out.println(s_sql_giacenza);
 		}
 		catch (SQLException ex)
 		{
@@ -157,7 +157,7 @@ public class MagazzinoController implements Initializable
 		try
 		{
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
-			Vector v_par = new Vector();
+			Vector<String> v_par = new Vector<>();
 			v_par.add("id");
 			v_par.add("nome");
 			v_par.add("fornitore");
@@ -199,19 +199,18 @@ public class MagazzinoController implements Initializable
 			s_sql = s_sql + " GROUP BY ap.codice,ap.nome,f.nome, ap.scorta_min"
 					+ " ORDER BY f.nome, ap.nome";
 			
-			Vector v_res = conPG.getResult(s_sql, v_par);
+			Vector<Hashtable<String, String>> v_res = conPG.getResult(s_sql, v_par);
 			
-			System.out.println(v_res.size() + " " + s_sql);
+			System.out.println(s_sql);
 			conPG.close();
 			
 			ArrayList<MagazzinoTRow> al_data = new ArrayList<>();
 			
-			if (v_res.size() >= 0)
-				for (int i = 0; i < v_res.size(); i++)
+			if (!v_res.isEmpty())
+				for (Hashtable<String, String> ht_temp : v_res)
 				{
-					Hashtable ht_temp = (Hashtable) v_res.get(i);
-					String s_g = (String) ht_giacenza.get((String) ht_temp.get("id"));
-					int i_cons_periodo = Integer.parseInt((String) ht_temp.get("consumo"));
+					String s_g = ht_giacenza.get(ht_temp.get("id"));
+					int i_cons_periodo = Integer.parseInt(ht_temp.get("consumo"));
 					double d_consumo_medio = i_cons_periodo / d_mesi;
 					int i_consumo_medio = 0;
 					int i_scorta_min = 0;
@@ -223,16 +222,14 @@ public class MagazzinoController implements Initializable
 					
 					try
 					{
-						i_scorta_min = Integer.parseInt((String) ht_temp.get("scorta minima"));
+						i_scorta_min = Integer.parseInt(ht_temp.get("scorta minima"));
 						i_scorta_min = i_scorta_min * 25;
 					}
-					catch (NumberFormatException ex)
-					{
-					}
+					catch (NumberFormatException ignored) { }
 					
 					try
 					{
-						if (s_g.equals("null") == true)
+						if (s_g.equals("null"))
 							s_g = "0";
 					}
 					catch (NullPointerException e)
@@ -240,12 +237,11 @@ public class MagazzinoController implements Initializable
 						s_g = "0";
 					}
 					
-					
 					MagazzinoTRow mtr = new MagazzinoTRow();
 					
-					mtr.setCodice((String) ht_temp.get("id"));
-					mtr.setNome((String) ht_temp.get("nome"));
-					mtr.setFornitore((String) ht_temp.get("fornitore"));
+					mtr.setCodice(ht_temp.get("id"));
+					mtr.setNome(ht_temp.get("nome"));
+					mtr.setFornitore(ht_temp.get("fornitore"));
 					mtr.setGiacAttuale(s_g);
 					mtr.setScortaMin(Integer.toString(i_scorta_min));
 					mtr.setConsMedioMensile(Integer.toString(i_consumo_medio));

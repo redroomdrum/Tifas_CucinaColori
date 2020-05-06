@@ -51,7 +51,7 @@ public class print implements Printable
 			}
 			catch (PrinterException e)
 			{
-				System.out.println("ERRORI DI STAMPA: " + e.getMessage());
+				e.printStackTrace();
 			}
 	}
 	

@@ -1,5 +1,6 @@
 package export_prodotti;
 
+import export_prodotti.beans.EXP_ProdottoInfoLotto;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.OpenDocument;
@@ -121,7 +122,7 @@ public class EXP_ProdottiQtaLotto
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -266,7 +267,7 @@ public class EXP_ProdottiQtaLotto
 		}
 		catch (IOException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	

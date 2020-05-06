@@ -1,13 +1,11 @@
 package sing;
 
-import cucinacolorigestione.Prodotto;
-import fornitore.FornitoreProdotto;
+import cucinacolorigestione.beans.Prodotto;
+import fornitore.beans.FornitoreProdotto;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 
 import java.sql.SQLException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.TreeMap;
 
@@ -66,7 +64,7 @@ public class ListaProdottiSing
 		}
 		catch (SQLException ex)
 		{
-			System.err.println(ex.getMessage());
+			ex.printStackTrace();
 		}
 	}
 	
@@ -98,52 +96,12 @@ public class ListaProdottiSing
 		return al_out;
 	}
 	
-	public Prodotto getProdottoByCodice(String codice)
-	{
-		for (Prodotto p : prodotti_totale)
-			if (p.getCodice().equals(codice))
-				return p;
-		
-		return null;
-	}
-	
-	public Prodotto getProdottoByName(String nome)
-	{
-		for (Prodotto p : prodotti_totale)
-			if (p.getNome().equals(nome))
-				return p;
-		
-		return null;
-	}
-	
 	public boolean isEliminatoLottoManuale(String s_codice)
 	{
 		for (Prodotto p : prodotti_totale)
 			if (p.getCodice().equals(s_codice))
 				if (p.getDataFineUsoManuale() != null)
 					return true;
-		
-		return false;
-	}
-	
-	public boolean isEliminatoLottoManuale(String s_codice, String s_data)
-	{
-		for (Prodotto p : prodotti_totale)
-			if (p.getCodice().equals(s_codice))
-				if (p.getDataFineUsoManuale() != null)
-				{
-					try
-					{
-						SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-						String s_data_p = p.getDataFineUsoManuale();
-						
-						return sdf.parse(s_data).getTime() > sdf.parse(s_data_p).getTime();
-					}
-					catch (ParseException ex)
-					{
-						System.err.println(ex.getMessage());
-					}
-				}
 		
 		return false;
 	}
@@ -191,7 +149,7 @@ public class ListaProdottiSing
 	private TreeMap<String, String> getProdottoReso(String codice, String fornitore)
 	{
 		TreeMap<String, String> tm_out = new TreeMap<>();
-		FornitoreProdotto prod = FornitoreSing.getInstance().getProdottoByCodici(codice, fornitore);
+		FornitoreProdotto prod = FornitoreSing.getInstance(false).getProdottoByCodici(codice, fornitore);
 		
 		if (prod == null)
 			return null;
