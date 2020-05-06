@@ -2,6 +2,7 @@ package cucinacolorigestione;
 
 import arrivi.AutoCompleteComboBoxListener;
 import fornitore.beans.Fornitore;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -97,6 +98,18 @@ public class NuovoProdottoController implements Initializable
 		initCBox(jcb_processo_utilizzo, sing.getListaProcessiUtilizzo());
 		initCBox(jcb_stato_fisico, sing.getListaStatiFisici());
 		initCBox(jcb_tipo, sing.getListaTipi());
+		
+		jcb_classe.setDisable(true);
+		jcb_classe_spec.setDisable(true);
+		
+		jtf_nome.focusedProperty().addListener((observable, oldValue, newValue) ->
+		{
+			if (!newValue)
+			{
+				jtf_nome_comune.setText(jtf_nome.getText());
+				jtf_nome_dpa90.setText(jtf_nome.getText());
+			}
+		});
 	}
 	
 	private void resetView()
@@ -124,6 +137,36 @@ public class NuovoProdottoController implements Initializable
 			jcb.getItems().add(s);
 		
 		new AutoCompleteComboBoxListener<>(jcb);
+	}
+	
+	@FXML
+	private void itemSelChanged(ActionEvent ae)
+	{
+		String sel_item = jcb_tipo.getSelectionModel().getSelectedItem();
+		
+		if (sel_item == null || sel_item.isEmpty())
+		{
+			jcb_classe.getSelectionModel().select("");
+			jcb_classe_spec.getSelectionModel().select("");
+			jcb_classe.setDisable(true);
+			jcb_classe_spec.setDisable(true);
+			
+			return;
+		}
+		
+		if (sel_item.equals("generale") || sel_item.equals("manutenzione"))
+		{
+			jcb_classe.getSelectionModel().select(sel_item);
+			jcb_classe.setDisable(true);
+			jcb_classe_spec.setDisable(true);
+		}
+		else
+		{
+			jcb_classe.getSelectionModel().select("");
+			jcb_classe_spec.getSelectionModel().select("");
+			jcb_classe.setDisable(false);
+			jcb_classe_spec.setDisable(false);
+		}
 	}
 	
 	@FXML

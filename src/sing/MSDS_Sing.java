@@ -72,7 +72,7 @@ public class MSDS_Sing
 					ps.setData(msds_data, "yyyy-MM-dd");
 				}
 				
-				if (!ps.getTipo().equals("colorante") && !ps.getTipo().equals("manutenzione"))
+				if (!ps.getTipo().equals("colorante") && !ps.getTipo().equals("manutenzione") && !ps.getTipo().equals("generale"))
 					ps.setTecnica(isSchedaPresente(ps.getFornitore(), ps.getNome(), s_path_sched_tec));
 				
 				ps.setSicurezza(isSchedaPresente(ps.getFornitore(), ps.getNome(), s_path_sched_sic));

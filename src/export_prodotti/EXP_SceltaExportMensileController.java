@@ -166,7 +166,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 					+ "WHERE ap.codice = ap2f.codice_prodotto "
 					+ "AND ap2f.codice_fornitore = f.codice "
 					+ "AND ap.codice != 'temp' "
-					+ "AND ap.tipo != 'manutenzione' ";
+					+ "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
 			
 			if (s_tipo.trim().equals("Prodotti"))
 				sql_select_all += "AND ap.tipo = 'prodotto' ";

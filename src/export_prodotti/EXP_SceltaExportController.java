@@ -176,7 +176,7 @@ public class EXP_SceltaExportController implements Initializable
 					+ "AND ap2f.codice_fornitore = f.codice "
 					+ "AND ap.uso = 't' "
 					+ "AND ap.codice != 'temp' "
-					+ "AND ap.tipo != 'manutenzione' ";
+					+ "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
 			
 			if (s_tipo.equals("Prodotti"))
 				sql_select_all += "AND ap.tipo = 'prodotto' ";

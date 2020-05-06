@@ -908,8 +908,8 @@ public class InfoProdottiController implements Initializable
 					+ " FROM archivio_prodotti a, prodotti_comp c"
 					+ " WHERE c.id_prodotto = a.codice and c.id_prodotto = '"
 					+ sel_row.getCodice() + "'";
-			ArrayList<TreeMap<String, String>> al_res = conPG.getResultAlTm(s_sql);
-			ArrayList<TreeMap<String, String>> al_res_comp = conPG.getResultAlTm(s_sql_compl);
+			Vector<Hashtable<String, String>> al_res = conPG.getResult(s_sql);
+			Vector<Hashtable<String, String>>  al_res_comp = conPG.getResult(s_sql_compl);
 			
 			conPG.close();
 			
@@ -922,7 +922,7 @@ public class InfoProdottiController implements Initializable
 				return;
 			}
 			
-			TreeMap<String, String> tm = al_res.get(0);
+			Hashtable<String, String> tm = al_res.get(0);
 			
 			if (tm == null)
 			{
@@ -957,7 +957,11 @@ public class InfoProdottiController implements Initializable
 			jl_codice.setText("Codice: " + sel_row.getCodice());
 			jl_fornitore.setText("Fornitore: " + tm.get("f.nome"));
 			jl_qta_ordine.setText("Quantità ordine (Kg): " + i_scorta_minima);
-			jl_tipologia.setText("Tipo: " + tm.get("ap.tipo") + " (" + tm.get("ap.classe") + ")");
+			
+			if (tm.get("ap.classe") != null)
+				jl_tipologia.setText("Tipo: " + tm.get("ap.tipo") + " (" + tm.get("ap.classe") + ")");
+			else
+				jl_tipologia.setText("Tipo: " + tm.get("ap.tipo"));
 			
 			String msds_testo = "";
 			
@@ -979,7 +983,7 @@ public class InfoProdottiController implements Initializable
 			
 			if (al_res_comp != null && !al_res_comp.isEmpty())
 			{
-				TreeMap<String, String> tm_comp = al_res_comp.get(0);
+				Hashtable<String, String> tm_comp = al_res_comp.get(0);
 				
 				if (tm_comp.get("c.metallo") != null)
 				{

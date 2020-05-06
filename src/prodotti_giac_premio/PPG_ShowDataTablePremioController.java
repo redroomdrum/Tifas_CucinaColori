@@ -132,7 +132,6 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					+ "FROM archivio_prodotti "
 					+ "WHERE uso = 't' "
 					+ "AND tipo = 'prodotto' "
-					+ "AND tipo NOT LIKE '%manutenzione%' "
 					+ "AND premio IS NOT NULL "
 					+ "ORDER BY nome";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);

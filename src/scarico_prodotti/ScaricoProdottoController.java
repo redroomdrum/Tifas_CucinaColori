@@ -401,8 +401,8 @@ public class ScaricoProdottoController implements Initializable
 				
 				jb_temp.setVisible(true);
 				
-				String s_info = tm_res.get("lotto") + "  ->    " + tm_res.get("peso_lotto") + " Kg   x "
-						+ tm_res.get("numero_lotti") + " pz";
+				String s_info = tm_res.get("pm.lotto") + "  ->    " + tm_res.get("pm.peso_lotto") + " Kg   x "
+						+ tm_res.get("pm.numero_lotti") + " pz";
 				
 				jb_temp.setText(s_info);
 			}
@@ -445,7 +445,7 @@ public class ScaricoProdottoController implements Initializable
 					TreeMap<String, String> ht = v_res_man.get(0);
 					
 					s_man = "Lotto attuale manuale: " + ht.get("lotto")
-							+ " - " + ht.get("data ins");
+							+ " - " + ht.get("data_inserimento");
 					paneManuale.setVisible(true);
 				}
 				else
@@ -458,8 +458,8 @@ public class ScaricoProdottoController implements Initializable
 				s_man = "Lotto attuale manuale: n.d.";
 			
 			String s_sql_silos = "SELECT lotto, data_inserimento "
-					+ " from prodotti_uso_cc   "
-					+ " where collocazione = 'Silos' and id_prodotto = '"
+					+ " FROM prodotti_uso_cc   "
+					+ " WHERE collocazione = 'Silos' and id_prodotto = '"
 					+ codice_prodotto + "' "
 					+ " AND codice_fornitore = '" + codice_fornitore + "' "
 					+ " AND data_fine IS NULL"
@@ -471,7 +471,7 @@ public class ScaricoProdottoController implements Initializable
 				TreeMap<String, String> ht_mac = v_res_silos.get(0);
 				
 				s_silos = "Lotto attuale Silos: " + ht_mac.get("lotto")
-						+ " - " + ht_mac.get("data ins");
+						+ " - " + ht_mac.get("data_inserimento");
 				paneSilos.setVisible(true);
 			}
 			else
@@ -481,8 +481,8 @@ public class ScaricoProdottoController implements Initializable
 			}
 			
 			String s_sql_cis = "SELECT lotto, data_inserimento "
-					+ " from prodotti_uso_cc   "
-					+ " where collocazione = 'Cisterna' and id_prodotto = '"
+					+ " FROM prodotti_uso_cc   "
+					+ " WHERE collocazione = 'Cisterna' and id_prodotto = '"
 					+ codice_prodotto + "' "
 					+ " AND codice_fornitore = '" + codice_fornitore + "' "
 					+ " AND data_fine IS NULL"
@@ -494,7 +494,7 @@ public class ScaricoProdottoController implements Initializable
 				TreeMap<String, String> ht_cis = v_res_cis.get(0);
 				
 				s_cis = "Lotto attuale cisterna: " + ht_cis.get("lotto")
-						+ " - " + ht_cis.get("data ins");
+						+ " - " + ht_cis.get("data_inserimento");
 				
 				paneCisterna.setVisible(true);
 			}
