@@ -126,6 +126,11 @@ public class MainGuiController implements Initializable
 			jb_fornitori.setDisable(true);
 			jb_reso_prod.setDisable(true);
 		}
+		else if (userSing.getUtenteLoggato().getIdGruppo() == 8)
+		{
+			jb_fornitori.setDisable(true);
+			jb_new_prod.setDisable(true);
+		}
 	}
 	
 	@FXML

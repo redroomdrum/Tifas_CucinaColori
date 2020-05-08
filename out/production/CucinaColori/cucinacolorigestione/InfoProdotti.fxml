@@ -5,7 +5,7 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<AnchorPane id="AnchorPane" prefHeight="740.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cucinacolorigestione.InfoProdottiController">
+<AnchorPane id="AnchorPane" prefHeight="740.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/10.0.2-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="info_prod.InfoProdottiController">
    <children>
       <Label layoutX="14.0" layoutY="14.0" prefHeight="32.0" prefWidth="85.0" text="Prodotto:" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="10.0">
          <font>
@@ -220,6 +220,14 @@
          </cursor>
       </Button>
       <Button fx:id="jb_copia_prodotto" layoutX="938.0" layoutY="499.0" mnemonicParsing="false" onMouseClicked="#copiaProdottoBtnClick" prefWidth="267.0" text="Copia prodotto selezionato" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="420.0">
+         <font>
+            <Font name="Verdana" size="15.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="jb_storico_aperture" layoutX="938.0" layoutY="499.0" mnemonicParsing="false" onMouseClicked="#storicoApertureBtnClick" prefWidth="267.0" text="Storico aperture" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="465.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
