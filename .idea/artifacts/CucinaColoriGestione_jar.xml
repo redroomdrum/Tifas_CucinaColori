@@ -1,8 +1,8 @@
 <component name="ArtifactManager">
-  <artifact name="CucinaColori:jar">
-    <output-path>$PROJECT_DIR$/out/artifacts/CucinaColori_jar</output-path>
+  <artifact name="CucinaColoriGestione:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/CucinaColoriGestione_jar</output-path>
     <root id="root">
-      <element id="archive" name="CucinaColori.jar">
+      <element id="archive" name="CucinaColoriGestione.jar">
         <element id="module-output" name="CucinaColori" />
       </element>
       <element id="library" level="project" name="lib" />

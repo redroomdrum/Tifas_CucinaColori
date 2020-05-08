@@ -6,6 +6,7 @@ import adr.beans.ADR_Imballaggio;
 import adr.beans.ADR_Trasporto;
 import cucinacolorigestione.*;
 import cucinacolorigestione.beans.Prodotto;
+import device.utils.ScreenUtils;
 import frasi_rischio.FR_ShowController;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
@@ -276,6 +277,19 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.showAndWait();
 		}
 		catch (IOException ex)
@@ -311,6 +325,19 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.showAndWait();
 		}
 		catch (IOException ex)
@@ -394,6 +421,19 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.showAndWait();
 		}
 		catch (IOException ex)
@@ -584,6 +624,19 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -615,6 +668,19 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.showAndWait();
 		}
 		catch (IOException ex)
@@ -1305,6 +1371,19 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.showAndWait();
 		}
 		catch (IOException ex)

@@ -1,6 +1,7 @@
 package reso_prodotti;
 
 import cucinacolorigestione.CucinaColoriGestione;
+import device.utils.ScreenUtils;
 import info_prod.InfoProdottiController;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -155,6 +156,19 @@ public class ResoProdottoInserisciController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.showAndWait();
 			
 			tm_prod = controller.getProdottoCopia();

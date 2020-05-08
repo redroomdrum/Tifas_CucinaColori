@@ -2,6 +2,7 @@ package reso_prodotti;
 
 import arrivi.AutoCompleteComboBoxListener;
 import cucinacolorigestione.CucinaColoriGestione;
+import device.utils.ScreenUtils;
 import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -16,6 +17,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import jfx_table_row.StoricoResiTRow;
 import metodiFX.utils.DateFunction;
+import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
@@ -32,6 +34,7 @@ public class ResoProdottoController implements Initializable
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private DateFunction dateFunction = DateFunction.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
+	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private Metodi met = new Metodi();
 	private ArrayList<StoricoResiTRow> al_data = new ArrayList<>();
 	
@@ -244,6 +247,19 @@ public class ResoProdottoController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.showAndWait();
 			
 			resetView();

@@ -1,5 +1,6 @@
 package cucinacolorigestione;
 
+import device.utils.ScreenUtils;
 import export_prodotti.EXP_LottiProdotti;
 import export_prodotti.EXP_SceltaExportController;
 import export_prodotti.EXP_SceltaExportMensileController;
@@ -20,8 +21,8 @@ import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import jfx_table_row.ToDoOrdiniTRow;
 import metodiFX.login.singleton.UserSing;
+import metodiFX.utils.DialogCreator;
 import my.metodi.*;
-import my.utils.DialogCreator;
 
 import java.io.File;
 import java.io.IOException;
@@ -147,6 +148,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -163,16 +177,28 @@ public class MainGuiController implements Initializable
 			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ControlloDDT.fxml"));
 			
 			if (userSing.getUtenteLoggato().getIdGruppo() == 8)
-				loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Ordini.fxml"));
+				loader = new FXMLLoader(CucinaColoriGestione.class.getResource("InserimentoArrivi.fxml"));
 			
 			Parent root = loader.load();
-			
 			Scene scene = new Scene(root);
 			Stage stage_new = new Stage();
 			
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire è di dimensioni\n" +
+								"maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -195,6 +221,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -217,6 +256,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -245,6 +297,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -267,6 +332,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -289,6 +367,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -314,6 +405,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -373,6 +477,19 @@ public class MainGuiController implements Initializable
 						stage_new.setScene(scene);
 						stage_new.setResizable(false);
 						stage_new.centerOnScreen();
+						
+						if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+						{
+							boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+									"La finestra che si sta per aprire risulta\n" +
+											"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+											"Vuoi procedere lo stesso?",
+									"", "Si", "No");
+							
+							if (!b_res)
+								return;
+						}
+						
 						stage_new.show();
 					}
 					catch (IOException ex)
@@ -396,6 +513,19 @@ public class MainGuiController implements Initializable
 						stage_new.setScene(scene);
 						stage_new.setResizable(false);
 						stage_new.centerOnScreen();
+						
+						if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+						{
+							boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+									"La finestra che si sta per aprire risulta\n" +
+											"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+											"Vuoi procedere lo stesso?",
+									"", "Si", "No");
+							
+							if (!b_res)
+								return;
+						}
+						
 						stage_new.show();
 					}
 					catch (IOException ex)
@@ -414,6 +544,19 @@ public class MainGuiController implements Initializable
 						stage_new.setScene(scene);
 						stage_new.setResizable(false);
 						stage_new.centerOnScreen();
+						
+						if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+						{
+							boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+									"La finestra che si sta per aprire risulta\n" +
+											"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+											"Vuoi procedere lo stesso?",
+									"", "Si", "No");
+							
+							if (!b_res)
+								return;
+						}
+						
 						stage_new.show();
 					}
 					catch (IOException ex)
@@ -444,6 +587,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -466,6 +622,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -488,6 +657,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -510,6 +692,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)
@@ -532,6 +727,19 @@ public class MainGuiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
 			stage_new.show();
 		}
 		catch (IOException ex)

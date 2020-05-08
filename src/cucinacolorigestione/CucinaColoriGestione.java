@@ -73,7 +73,7 @@ public class CucinaColoriGestione extends Application
 		ControllerTemplate controllerTemplate = new ControllerTemplate();
 		
 		controllerTemplate.setFxmlLocation(new FXMLLoader(CucinaColoriGestione.class.getResource("MainGui.fxml")));
-		controllerTemplate.setFormTitle("Cucina Colori v 2.0.1");
+		controllerTemplate.setFormTitle("Cucina Colori v 2.0.2");
 		
 		Login login = new Login();
 		
