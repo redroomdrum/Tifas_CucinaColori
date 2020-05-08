@@ -16,7 +16,7 @@
             <Font name="Verdana" size="14.0" />
          </font>
       </Label>
-      <TextField fx:id="jtf_codice" layoutX="67.0" layoutY="47.0" prefWidth="105.0" AnchorPane.leftAnchor="70.0" AnchorPane.topAnchor="77.0">
+      <TextField fx:id="jtf_codice" editable="false" layoutX="67.0" layoutY="47.0" prefWidth="105.0" AnchorPane.leftAnchor="70.0" AnchorPane.topAnchor="77.0">
          <font>
             <Font name="Verdana" size="14.0" />
          </font>
@@ -42,19 +42,19 @@
             <Font name="Verdana" size="14.0" />
          </font>
       </Label>
-      <ComboBox fx:id="jcb_tipo" editable="true" layoutX="70.0" layoutY="97.0" onAction="#itemSelChanged" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="70.0" AnchorPane.topAnchor="125.0" />
+      <ComboBox fx:id="jcb_tipo" editable="true" layoutX="70.0" layoutY="97.0" onAction="#tipoItemSelChanged" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="70.0" AnchorPane.topAnchor="125.0" />
       <Label layoutX="34.0" layoutY="60.0" text="Classe:" AnchorPane.leftAnchor="300.0" AnchorPane.topAnchor="130.0">
          <font>
             <Font name="Verdana" size="14.0" />
          </font>
       </Label>
-      <ComboBox fx:id="jcb_classe" editable="true" layoutX="80.0" layoutY="107.0" prefWidth="250.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="355.0" AnchorPane.rightAnchor="420.0" AnchorPane.topAnchor="125.0" />
+      <ComboBox fx:id="jcb_classe" editable="true" layoutX="80.0" layoutY="107.0" onAction="#classeItemSelChanged" prefWidth="250.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="355.0" AnchorPane.rightAnchor="420.0" AnchorPane.topAnchor="125.0" />
       <Label layoutX="341.0" layoutY="232.0" text="Classe specifica:" AnchorPane.leftAnchor="630.0" AnchorPane.topAnchor="130.0">
          <font>
             <Font name="Verdana" size="14.0" />
          </font>
       </Label>
-      <ComboBox fx:id="jcb_classe_spec" editable="true" layoutX="387.0" layoutY="279.0" prefHeight="30.0" prefWidth="255.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="750.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="125.0" />
+      <ComboBox fx:id="jcb_classe_spec" editable="true" layoutX="387.0" layoutY="279.0" onAction="#classeSpecItemSelChanged" prefHeight="30.0" prefWidth="255.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="750.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="125.0" />
       <Label layoutX="34.0" layoutY="60.0" text="Nome comune:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="180.0">
          <font>
             <Font name="Verdana" size="14.0" />
@@ -162,14 +162,6 @@
          </cursor>
       </Button>
       <Button fx:id="jb_inserisci" layoutX="352.0" layoutY="520.0" mnemonicParsing="false" onMouseClicked="#inserisciBtnClick" prefWidth="300.0" text="Inserisci" AnchorPane.bottomAnchor="14.0" AnchorPane.rightAnchor="14.0">
-         <font>
-            <Font name="Verdana" size="16.0" />
-         </font>
-         <cursor>
-            <Cursor fx:constant="HAND" />
-         </cursor>
-      </Button>
-      <Button fx:id="jb_copia" layoutX="314.0" layoutY="12.0" mnemonicParsing="false" onMouseClicked="#copiaProdottoBtnClick" prefHeight="30.0" text="Copia prodotto" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
          <font>
             <Font name="Verdana" size="16.0" />
          </font>

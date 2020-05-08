@@ -1,0 +1,51 @@
+package info_prod.beans;
+
+import java.time.LocalDateTime;
+
+public class StoricoApertureDati
+{
+	private String lotto = "";
+	private int kgAperti = 0;
+	private LocalDateTime dataApertura = null;
+	private LocalDateTime dataFine = null;
+	
+	public String getLotto()
+	{
+		return lotto;
+	}
+	
+	public void setLotto(String lotto)
+	{
+		this.lotto = lotto;
+	}
+	
+	public int getKgAperti()
+	{
+		return kgAperti;
+	}
+	
+	public void setKgAperti(int kgAperti)
+	{
+		this.kgAperti = kgAperti;
+	}
+	
+	public LocalDateTime getDataApertura()
+	{
+		return dataApertura;
+	}
+	
+	public void setDataApertura(LocalDateTime dataApertura)
+	{
+		this.dataApertura = dataApertura;
+	}
+	
+	public LocalDateTime getDataFine()
+	{
+		return dataFine;
+	}
+	
+	public void setDataFine(LocalDateTime dataFine)
+	{
+		this.dataFine = dataFine;
+	}
+}

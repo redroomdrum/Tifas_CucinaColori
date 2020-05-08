@@ -24,8 +24,8 @@ public class CucinaColoriGestione extends Application
 {
 	public static void main(String[] args) throws Exception
 	{
-		SwitchDB.getIstance().setDbTifas("test-tifas");
-		SwitchDB.getIstance().setDbLab("test-lab");
+		SwitchDB.getIstance().setDbTifas("tifas");
+		SwitchDB.getIstance().setDbLab("laboratorio");
 		
 		if (args.length > 0) //path del db: solo path della cartella in cui c'è il db, non il file del db
 		{
@@ -51,7 +51,7 @@ public class CucinaColoriGestione extends Application
 	@Override
 	public void start(Stage primaryStage)
 	{
-		UserSing userSing = UserSing.getInstance(true, "TrackerView");
+		UserSing.getInstance(true, "TrackerView");
 		
 		if (SwitchDB.getIstance().getDbTifas().startsWith("test"))
 		{
@@ -66,9 +66,9 @@ public class CucinaColoriGestione extends Application
 		
 		FornitoreSing.getInstance(true);
 		MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
-		FR_Sing sing = FR_Sing.getInstance();
+		FR_Sing.getInstance();
 		SingADR.getInstance(true);
-		ListaProdottiSing lp = ListaProdottiSing.getInstance();
+		ListaProdottiSing.getInstance();
 		
 		ControllerTemplate controllerTemplate = new ControllerTemplate();
 		

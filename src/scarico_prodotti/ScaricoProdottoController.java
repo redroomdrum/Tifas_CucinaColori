@@ -215,11 +215,6 @@ public class ScaricoProdottoController implements Initializable
 	@FXML
 	private void apriLotto(MouseEvent event)
 	{
-		initView();
-		getGiacenza();
-		getLottiAttuali();
-		setPermessi();
-		
 		if (((Button) event.getSource()).isVisible())
 			putLotto(((Button) event.getSource()).getText());
 	}

@@ -3,6 +3,7 @@ package cucinacolorigestione;
 import export_prodotti.EXP_LottiProdotti;
 import export_prodotti.EXP_SceltaExportController;
 import export_prodotti.EXP_SceltaExportMensileController;
+import info_prod.InfoProdottiController;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;

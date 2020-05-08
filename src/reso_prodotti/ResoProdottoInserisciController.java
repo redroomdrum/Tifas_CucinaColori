@@ -1,7 +1,7 @@
 package reso_prodotti;
 
 import cucinacolorigestione.CucinaColoriGestione;
-import cucinacolorigestione.InfoProdottiController;
+import info_prod.InfoProdottiController;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;

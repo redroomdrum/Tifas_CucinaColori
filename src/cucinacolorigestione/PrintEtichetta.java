@@ -9,7 +9,7 @@ import java.io.IOException;
 
 public class PrintEtichetta
 {
-	PrintEtichetta() { }
+	public PrintEtichetta() { }
 	
 	public void setPrinter(String s)
 	{

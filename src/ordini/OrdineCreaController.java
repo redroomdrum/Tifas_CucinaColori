@@ -751,15 +751,12 @@ public class OrdineCreaController implements Initializable
 		for (String s : f.getEmail().split(","))
 	        al_out.add(s.trim());
 		
-		al_out.add("t.bernasconi@tifas.it");
-		
 		return al_out;
 	}
 	
 	private ArrayList<String> getListaCC()
 	{
 		ArrayList<String> al_out = new ArrayList<>();
-		
 		
 		al_out.add("paolo@tifas.it");
 		al_out.add("g.madeo@tifas.it");

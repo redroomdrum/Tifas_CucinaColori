@@ -2,6 +2,7 @@ package cucinacolorigestione;
 
 import arrivi.AutoCompleteComboBoxListener;
 import fornitore.beans.Fornitore;
+import info_prod.InfoProdottiController;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -83,9 +84,7 @@ public class NuovoProdottoController implements Initializable
 	
 	private void initView()
 	{
-		initCBox(jcb_classe, sing.getListaClassi());
 		initCBox(jcb_classe_chimica, sing.getListaClassiChimiche());
-		initCBox(jcb_classe_spec, sing.getListaClassiSpec());
 		
 		ArrayList<String> al_value_fornitori = new ArrayList<>();
 		
@@ -97,7 +96,7 @@ public class NuovoProdottoController implements Initializable
 		initCBox(jcb_funzione_icea, sing.getListaFunzioniICEA());
 		initCBox(jcb_processo_utilizzo, sing.getListaProcessiUtilizzo());
 		initCBox(jcb_stato_fisico, sing.getListaStatiFisici());
-		initCBox(jcb_tipo, sing.getListaTipi());
+		initCBox(jcb_tipo, sing.getListaTipiProd());
 		
 		jcb_classe.setDisable(true);
 		jcb_classe_spec.setDisable(true);
@@ -128,6 +127,8 @@ public class NuovoProdottoController implements Initializable
 	
 	private void initCBox(ComboBox<String> jcb, ArrayList<String> al_valori)
 	{
+		Collections.sort(al_valori);
+		
 		jcb.getItems().clear();
 		jcb.getItems().add("");
 		
@@ -139,34 +140,113 @@ public class NuovoProdottoController implements Initializable
 		new AutoCompleteComboBoxListener<>(jcb);
 	}
 	
+	private void resetCBox(ComboBox<String> cbox)
+	{
+		cbox.getItems().clear();
+		cbox.getItems().add("");
+		cbox.getSelectionModel().select("");
+	}
+	
+	private void setCBoxClassi(String sel_tipo)
+	{
+		ArrayList<String> al_classi = sing.getClassiProd(sel_tipo);
+		
+		if (al_classi.isEmpty())
+			return;
+		
+		Collections.sort(al_classi);
+		
+		for (String s : al_classi)
+			jcb_classe.getItems().add(s);
+		
+		if (al_classi.size() > 1)
+			jcb_classe.setDisable(false);
+		else
+		{
+			jcb_classe.getSelectionModel().select(al_classi.get(0));
+			classeItemSelChanged(null);
+		}
+	}
+	
+	private void setCBoxClassiSpec(String sel_tipo, String sel_classe)
+	{
+		ArrayList<String> al_classi_spec = sing.getClassiSpecProd(sel_tipo, sel_classe);
+		
+		if (al_classi_spec.isEmpty())
+			return;
+		
+		Collections.sort(al_classi_spec);
+		
+		for (String s : al_classi_spec)
+			jcb_classe_spec.getItems().add(s);
+		
+		if (al_classi_spec.size() > 1)
+			jcb_classe_spec.setDisable(false);
+		else
+		{
+			jcb_classe_spec.getSelectionModel().select(al_classi_spec.get(0));
+			classeSpecItemSelChanged(null);
+		}
+	}
+	
+	private void setCodiceProdotto(String tipo, String classe, String classe_spec)
+	{
+		String codice_prodotto = sing.getNewCodiceProdottoFiltrato(tipo, classe, classe_spec);
+		
+		if (codice_prodotto == null || codice_prodotto.isEmpty())
+			return;
+		
+		jtf_codice.setText(codice_prodotto);
+	}
+	
 	@FXML
-	private void itemSelChanged(ActionEvent ae)
+	private void tipoItemSelChanged(ActionEvent ae)
 	{
 		String sel_item = jcb_tipo.getSelectionModel().getSelectedItem();
 		
-		if (sel_item == null || sel_item.isEmpty())
-		{
-			jcb_classe.getSelectionModel().select("");
-			jcb_classe_spec.getSelectionModel().select("");
-			jcb_classe.setDisable(true);
-			jcb_classe_spec.setDisable(true);
-			
-			return;
-		}
+		jtf_codice.setText("");
+		resetCBox(jcb_classe);
+		resetCBox(jcb_classe_spec);
+		jcb_classe.setDisable(true);
+		jcb_classe_spec.setDisable(true);
 		
-		if (sel_item.equals("generale") || sel_item.equals("manutenzione"))
-		{
-			jcb_classe.getSelectionModel().select(sel_item);
-			jcb_classe.setDisable(true);
-			jcb_classe_spec.setDisable(true);
-		}
-		else
-		{
-			jcb_classe.getSelectionModel().select("");
-			jcb_classe_spec.getSelectionModel().select("");
-			jcb_classe.setDisable(false);
-			jcb_classe_spec.setDisable(false);
-		}
+		if (sel_item == null || sel_item.isEmpty())
+			return;
+		
+		setCBoxClassi(sel_item);
+	}
+	
+	@FXML
+	private void classeItemSelChanged(ActionEvent ae)
+	{
+		String sel_tipo = jcb_tipo.getSelectionModel().getSelectedItem();
+		String sel_classe = jcb_classe.getSelectionModel().getSelectedItem();
+		
+		jtf_codice.setText("");
+		resetCBox(jcb_classe_spec);
+		jcb_classe_spec.setDisable(true);
+		
+		if (sel_classe == null || sel_classe.isEmpty() || sel_tipo == null || sel_tipo.isEmpty())
+			return;
+		
+		setCBoxClassiSpec(sel_tipo, sel_classe);
+	}
+	
+	@FXML
+	private void classeSpecItemSelChanged(ActionEvent ae)
+	{
+		String sel_tipo = jcb_tipo.getSelectionModel().getSelectedItem();
+		String sel_classe = jcb_classe.getSelectionModel().getSelectedItem();
+		String sel_classe_spec = jcb_classe_spec.getSelectionModel().getSelectedItem();
+		
+		jtf_codice.setText("");
+		
+		if (sel_classe == null || sel_classe.isEmpty() ||
+				sel_tipo == null || sel_tipo.isEmpty() ||
+				sel_classe_spec == null || sel_classe_spec.isEmpty())
+			return;
+		
+		setCodiceProdotto(sel_tipo, sel_classe, sel_classe_spec);
 	}
 	
 	@FXML
@@ -332,6 +412,10 @@ public class NuovoProdottoController implements Initializable
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
 			stage_new.show();
+			
+			Stage stage = (Stage)jb_inserisci.getScene().getWindow();
+			
+			stage.close();
 		}
 		catch (IOException ex)
 		{
@@ -371,8 +455,6 @@ public class NuovoProdottoController implements Initializable
 			jtf_codice.setStyle("-fx-opacity: 1.0;");
 			jtf_nome.setStyle("-fx-opacity: 1.0;");
 			jcb_tipo.setStyle("-fx-opacity: 1.0;");
-			jcb_classe.setStyle("-fx-opacity: 1.0;");
-			jcb_classe_spec.setStyle("-fx-opacity: 1.0;");
 			jtf_nome_comune.setStyle("-fx-opacity: 1.0;");
 			jtf_nome_dpa90.setStyle("-fx-opacity: 1.0;");
 			jtf_color_index.setStyle("-fx-opacity: 1.0;");
@@ -385,59 +467,5 @@ public class NuovoProdottoController implements Initializable
 			jcb_funzione_icea.setStyle("-fx-opacity: 1.0;");
 			jta_note.setStyle("-fx-opacity: 1.0;");
 		}
-	}
-	
-	@FXML
-	private void copiaProdottoBtnClick(MouseEvent event)
-	{
-		TreeMap<String, String> tm_prod_copia = null;
-		
-		try
-		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("InfoProdotti.fxml"));
-			Parent root = loader.load();
-			InfoProdottiController controller = loader.getController();
-			
-			controller.initView(null, null, 0);
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			stage_new.showAndWait();
-			
-			tm_prod_copia = controller.getProdottoCopia();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-		}
-		
-		if (tm_prod_copia != null)
-			loadDatiProdCopia(tm_prod_copia);
-	}
-	
-	private void loadDatiProdCopia(TreeMap<String, String> tm_copia)
-	{
-		setComponentDisableState(true);
-		
-		jtf_codice.setText(tm_copia.get("codice"));
-		jtf_nome.setText(tm_copia.get("nome"));
-		jcb_tipo.getSelectionModel().select(tm_copia.getOrDefault("tipo", ""));
-		jcb_classe.getSelectionModel().select(tm_copia.getOrDefault("classe", ""));
-		jcb_classe_spec.getSelectionModel().select(tm_copia.getOrDefault("classe_spec", ""));
-		jtf_nome_comune.setText(tm_copia.get("nome_comune"));
-		jtf_nome_dpa90.setText(tm_copia.getOrDefault("nome_dpa90", ""));
-		jtf_color_index.setText(tm_copia.getOrDefault("color_index", ""));
-		jtf_nome_color_index.setText(tm_copia.getOrDefault("nome_color_index", ""));
-		jcb_classe_chimica.getSelectionModel().select(tm_copia.getOrDefault("class_chimica", ""));
-		jcb_stato_fisico.getSelectionModel().select(tm_copia.getOrDefault("stato_fisico", ""));
-		jtf_utilizzo.setText(tm_copia.getOrDefault("utilizzo", ""));
-		jtf_funzione.setText(tm_copia.getOrDefault("funzione", ""));
-		jcb_processo_utilizzo.getSelectionModel().select(tm_copia.getOrDefault("processo_utilizzo", ""));
-		jcb_funzione_icea.getSelectionModel().select(tm_copia.getOrDefault("funzione_icea", ""));
-		jta_note.setText(tm_copia.getOrDefault("note", ""));
 	}
 }

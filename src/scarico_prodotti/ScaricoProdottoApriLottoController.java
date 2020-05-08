@@ -74,6 +74,9 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			jcb_collocazione.getItems().add("Cisterna");
 		}
 		
+		if (jcb_collocazione.getItems().size() == 1)
+			jcb_collocazione.getSelectionModel().select(0);
+		
 		setNumeroScatole();
 	}
 	
@@ -153,14 +156,9 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			if (i_scatole > scatole_db)
 			{
 				dialogCreator.showAlertDialog("Attenzione",
-						"Il numero di scatole inserito supera il numero di scatole in magazzino",
+						"Il numero di scatole inserito supera il numero di scatole in magazzino.\n" +
+								"Numero scatole in magazzino: " + scatole_db,
 						"", Alert.AlertType.WARNING);
-				
-				jcb_scatole.getItems().clear();
-				
-				if (scatole_db != -1)
-					for (int i = 0; i < scatole_db; i++)
-						jcb_scatole.getItems().add(Integer.toString(i + 1));
 				
 				return;
 			}
@@ -184,11 +182,15 @@ public class ScaricoProdottoApriLottoController implements Initializable
 						+ "'" + UserSing.getInstance(false, "TrackerView").getUtenteLoggato().getUsername() + "'"
 						+ ",'" + FornitoreSing.getInstance(false).getFornitoreByNome(s_nome_fornitore).getCodice() + "')";
 				
-				Logging.getInstance("cuc_col").addLogString(s_sql);
 				conPG.update(s_sql);
+				Logging.getInstance("cuc_col").addLogString(s_sql);
 			}
 			
 			conPG.close();
+			
+			dialogCreator.showAlertDialog("",
+					"Apertura del prodotto effettuata correttamente",
+					"", Alert.AlertType.INFORMATION);
 			
 			Stage stage = (Stage) jl_colorante.getScene().getWindow();
 			
@@ -196,6 +198,8 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		}
 		catch (SQLException ex)
 		{
+			Logging.getInstance("cuc_col").addLogString(
+					"Errore apertura scatole prodotto: " + s_nome.split("-")[0].trim() + " lotto: " + s_info.split("->")[0].trim() + " " + ex.getMessage());
 			ex.printStackTrace();
 		}
 	}

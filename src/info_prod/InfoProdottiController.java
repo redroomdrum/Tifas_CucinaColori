@@ -1,9 +1,10 @@
-package cucinacolorigestione;
+package info_prod;
 
 import adr.ADR_SetDatiController;
 import adr.beans.ADR_Classi;
 import adr.beans.ADR_Imballaggio;
 import adr.beans.ADR_Trasporto;
+import cucinacolorigestione.*;
 import cucinacolorigestione.beans.Prodotto;
 import frasi_rischio.FR_ShowController;
 import javafx.collections.FXCollections;
@@ -121,6 +122,8 @@ public class InfoProdottiController implements Initializable
 	private Button jb_etichetta_man;
 	@FXML
 	private Button jb_copia_prodotto;
+	@FXML
+	private Button jb_storico_aperture;
 	
 	@Override
 	public void initialize(URL url, ResourceBundle rb) { }
@@ -137,10 +140,13 @@ public class InfoProdottiController implements Initializable
 		
 		paneMSDS.setVisible(false);
 		paneST.setVisible(false);
+		jb_storico_aperture.setVisible(false);
 		setPermessi();
 		
 		if (codice != null && fornitore != null)
 			setProdottoSel(codice, fornitore);
+		
+		jb_storico_aperture.setVisible(false);
 	}
 	
 	private void setProdottoSel(String codice, String fornitore)
@@ -175,6 +181,7 @@ public class InfoProdottiController implements Initializable
 			jb_etichetta_campione.setVisible(false);
 			jb_foglio_cis.setVisible(false);
 			jb_etichetta_man.setVisible(false);
+			jb_storico_aperture.setVisible(false);
 		}
 		else if (utente.getIdGruppo() == 9)
 		{
@@ -225,6 +232,7 @@ public class InfoProdottiController implements Initializable
 		jl_stato_utilizzo.setText("Stato utilizzo:");
 		paneMSDS.setVisible(false);
 		paneST.setVisible(false);
+		jb_storico_aperture.setVisible(false);
 		
 		setPermessi();
 	}
@@ -1102,6 +1110,8 @@ public class InfoProdottiController implements Initializable
 			else
 				jl_stato_utilizzo.setText(s + "n.d.");
 			
+			if (utente.getIdGruppo() != 0 && utente.getIdGruppo() != 2)
+				jb_storico_aperture.setVisible(true);
 		}
 		catch (SQLException ex)
 		{
@@ -1258,5 +1268,48 @@ public class InfoProdottiController implements Initializable
 	public TreeMap<String, String> getProdottoCopia()
 	{
 		return tm_prod_copia;
+	}
+	
+	@FXML
+	private void storicoApertureBtnClick(MouseEvent me)
+	{
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+			return;
+		
+		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
+		
+		if (sel_row == null)
+			return;
+		
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("StoricoAperture.fxml"));
+			Parent root = loader.load();
+			StoricoApertureController controller = loader.getController();
+			
+			controller.initView(sel_row.getCodice(),
+					FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice());
+			
+			if (!controller.areAperturePresenti())
+			{
+				dialogCreator.showAlertDialog("Attenzione",
+						"Il prodotto selezionato non è ancora stato aperto",
+						"", Alert.AlertType.WARNING);
+				
+				return;
+			}
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.showAndWait();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+		}
 	}
 }

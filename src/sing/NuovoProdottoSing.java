@@ -1,7 +1,9 @@
 package sing;
 
+import cucinacolorigestione.beans.Prodotto;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import sing.beans.AP_Codifica;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -15,21 +17,18 @@ public class NuovoProdottoSing
 {
 	private static NuovoProdottoSing instance = null;
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private ArrayList<String> al_tipi = new ArrayList<>();
-	private ArrayList<String> al_classi = new ArrayList<>();
-	private ArrayList<String> al_classi_spec = new ArrayList<>();
+	private ListaProdottiSing listaProdottiSing = ListaProdottiSing.getInstance();
 	private ArrayList<String> al_classi_chimiche = new ArrayList<>();
 	private ArrayList<String> al_stati_fisici = new ArrayList<>();
 	private ArrayList<String> al_processi_utilizzo = new ArrayList<>();
 	private ArrayList<String> al_funzioni_icea = new ArrayList<>();
+	private TreeMap<String, ArrayList<AP_Codifica>> tm_ap_codifica = new TreeMap<>();
 	
 	private NuovoProdottoSing()
 	{
 		getDati();
+		getDatiAPCodifica();
 		
-		Collections.sort(al_tipi);
-		Collections.sort(al_classi);
-		Collections.sort(al_classi_spec);
 		Collections.sort(al_classi_chimiche);
 		Collections.sort(al_stati_fisici);
 		Collections.sort(al_processi_utilizzo);
@@ -49,24 +48,6 @@ public class NuovoProdottoSing
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_tipi = "SELECT DISTINCT tipo "
-					+ "FROM archivio_prodotti "
-					+ "WHERE uso = 't' "
-					+ "AND codice != '1' "
-					+ "AND codice != 'temp' "
-					+ "AND tipo IS NOT NULL ";
-			String sql_classi = "SELECT DISTINCT classe "
-					+ "FROM archivio_prodotti "
-					+ "WHERE uso = 't' "
-					+ "AND codice != '1' "
-					+ "AND codice != 'temp' "
-					+ "AND classe IS NOT NULL ";
-			String sql_classi_spec = "SELECT DISTINCT classe_spec "
-					+ "FROM archivio_prodotti "
-					+ "WHERE uso = 't' "
-					+ "AND codice != '1' "
-					+ "AND codice != 'temp' "
-					+ "AND classe_spec IS NOT NULL ";
 			String sql_classi_chimiche = "SELECT DISTINCT class_chimica "
 					+ "FROM archivio_prodotti "
 					+ "WHERE uso = 't' "
@@ -91,9 +72,6 @@ public class NuovoProdottoSing
 					+ "AND codice != '1' "
 					+ "AND codice != 'temp' "
 					+ "AND funzione_icea IS NOT NULL ";
-			ArrayList<TreeMap<String, String>> al_res_tipo = con.getResultAlTm(sql_tipi);
-			ArrayList<TreeMap<String, String>> al_res_classe = con.getResultAlTm(sql_classi);
-			ArrayList<TreeMap<String, String>> al_res_classe_spec = con.getResultAlTm(sql_classi_spec);
 			ArrayList<TreeMap<String, String>> al_res_classe_chim = con.getResultAlTm(sql_classi_chimiche);
 			ArrayList<TreeMap<String, String>> al_res_stato = con.getResultAlTm(sql_stati_fisici);
 			ArrayList<TreeMap<String, String>> al_res_proc_uso = con.getResultAlTm(sql_processi_utilizzo);
@@ -101,9 +79,6 @@ public class NuovoProdottoSing
 			
 			con.close();
 			
-			al_tipi = composeAlFromQuery(al_res_tipo, "tipo");
-			al_classi = composeAlFromQuery(al_res_classe, "classe");
-			al_classi_spec = composeAlFromQuery(al_res_classe_spec, "classe_spec");
 			al_classi_chimiche = composeAlFromQuery(al_res_classe_chim, "class_chimica");
 			al_stati_fisici = composeAlFromQuery(al_res_stato, "stato_fisico");
 			al_processi_utilizzo = composeAlFromQuery(al_res_proc_uso, "processo_utilizzo");
@@ -115,6 +90,180 @@ public class NuovoProdottoSing
 		}
 	}
 	
+	private void getDatiAPCodifica()
+	{
+		try
+		{
+		    ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_select = "SELECT * " +
+					"FROM archivio_prodotti_codifica";
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
+		    
+		    con.close();
+		    
+		    if (al_res != null && !al_res.isEmpty())
+		    	for (TreeMap<String, String> tm_res : al_res)
+			    {
+			    	String tipo = tm_res.get("tipo");
+			        ArrayList<AP_Codifica> al_data = tm_ap_codifica.getOrDefault(tipo, new ArrayList<>());
+			        AP_Codifica ap_codifica = new AP_Codifica();
+			        
+			        ap_codifica.setTipo(tipo);
+			        ap_codifica.setClasse(tm_res.get("classe"));
+			        ap_codifica.setClasseSpec(tm_res.get("classe_spec"));
+			        
+			        if (tm_res.get("codice_limite") != null)
+			        	ap_codifica.setCodiceLimite(tm_res.get("codice_limite"));
+			        
+			        if (tm_res.get("codice_minimo") != null)
+			        	ap_codifica.setCodiceMinimo(tm_res.get("codice_minimo"));
+			        
+			        al_data.add(ap_codifica);
+			        tm_ap_codifica.put(tipo, al_data);
+			    }
+		}
+		catch (SQLException e)
+		{
+		    e.printStackTrace();
+		}
+	}
+	
+	public ArrayList<String> getListaTipiProd()
+	{
+		return new ArrayList<>(tm_ap_codifica.keySet());
+	}
+	
+	public ArrayList<String> getClassiProd(String sel_tipo)
+	{
+		ArrayList<String> al_out = new ArrayList<>();
+		
+		for (AP_Codifica ap_codifica : tm_ap_codifica.getOrDefault(sel_tipo, new ArrayList<>()))
+			if (!al_out.contains(ap_codifica.getClasse()))
+				al_out.add(ap_codifica.getClasse());
+		
+		return al_out;
+	}
+	
+	public ArrayList<String> getClassiSpecProd(String sel_tipo, String sel_classe)
+	{
+		ArrayList<String> al_out = new ArrayList<>();
+		
+		for (AP_Codifica ap_codifica : tm_ap_codifica.getOrDefault(sel_tipo, new ArrayList<>()))
+			if (ap_codifica.getClasse().equals(sel_classe) && !al_out.contains(ap_codifica.getClasseSpec()))
+				al_out.add(ap_codifica.getClasseSpec());
+		
+		return al_out;
+	}
+	
+	private AP_Codifica getAPCodificaByClassiProd(String tipo, String classe, String classe_spec)
+	{
+		for (AP_Codifica ap_codifica : tm_ap_codifica.getOrDefault(tipo, new ArrayList<>()))
+			if (ap_codifica.getClasse().equals(classe) && ap_codifica.getClasseSpec().equals(classe_spec))
+				return ap_codifica;
+		
+		return null;
+	}
+	
+	public String getNewCodiceProdottoFiltrato(String tipo, String classe, String classe_spec)
+	{
+		if (tipo.equals("colorante"))
+			return getCodiceColoranteFiltrato(classe, classe_spec);
+		
+		return getCodiceProdottoFiltrato(tipo, classe, classe_spec);
+	}
+	
+	private String getCodiceColoranteFiltrato(String classe, String classe_spec)
+	{
+		ArrayList<Prodotto> al_prodotti = listaProdottiSing.getListaProdottiFiltro("colorante", classe, classe_spec, null);
+		
+		if (al_prodotti.isEmpty())
+			return null;
+		
+		AP_Codifica ap_codifica = getAPCodificaByClassiProd("colorante", classe, classe_spec);
+		String codice_prod = Integer.toString(getMaxCodiceColorante(ap_codifica) + 1);
+		
+		while (listaProdottiSing.isProdottoPresente(codice_prod) && !isCodiceProdOk(codice_prod, ap_codifica))
+			codice_prod = Integer.toString(Integer.parseInt(codice_prod) + 1);
+		
+		return codice_prod;
+	}
+	
+	private String getCodiceProdottoFiltrato(String tipo, String classe, String classe_spec)
+	{
+		String start_codice = getInizialeCodice(tipo, classe, classe_spec);
+		ArrayList<Prodotto> al_prodotti = listaProdottiSing.getListaProdottiFiltro(tipo, classe, classe_spec, start_codice);
+		
+		if (al_prodotti.isEmpty())
+			return null;
+		
+		String codice_prod = start_codice + (getMaxCodiceProdotto(start_codice, al_prodotti) + 1);
+		
+		while (listaProdottiSing.isProdottoPresente(codice_prod))
+			codice_prod = start_codice + (Integer.parseInt(codice_prod.replace(start_codice, "")) + 1);
+			
+		return getCodiceProdottoCorretto(codice_prod, start_codice);
+	}
+	
+	private String getCodiceProdottoCorretto(String codice_prod, String start_codice)
+	{
+		codice_prod = codice_prod.replace(start_codice, "");
+		
+		if (codice_prod.length() == 4)
+			return start_codice + codice_prod;
+		
+		for (int i = 0; i <= 5 - codice_prod.length(); i++)
+			codice_prod = "0" + codice_prod;
+		
+		return start_codice + codice_prod;
+	}
+	
+	private boolean isCodiceProdOk(String codice_prod, AP_Codifica ap_codifica)
+	{
+		int cod_prod = Integer.parseInt(codice_prod);
+		int limite_min = Integer.MIN_VALUE;
+		int limite_max = Integer.MAX_VALUE;
+		
+		if (ap_codifica != null)
+		{
+			limite_min = Integer.parseInt(ap_codifica.getCodiceMinimo());
+			limite_max = Integer.parseInt(ap_codifica.getCodiceLimite());
+		}
+		
+		return cod_prod > limite_min && cod_prod <= limite_max;
+	}
+	
+	private int getMaxCodiceColorante(AP_Codifica ap_codifica)
+	{
+		if (ap_codifica != null)
+			return Integer.parseInt(ap_codifica.getCodiceMinimo());
+		
+		return -1;
+	}
+	
+	private int getMaxCodiceProdotto(String iniziale, ArrayList<Prodotto> al_prodotti)
+	{
+		int curr_max = 0;
+		
+		for (Prodotto prodotto : al_prodotti)
+		{
+			int codice = Integer.parseInt(prodotto.getCodice().replace(iniziale, ""));
+			
+			if (codice > curr_max)
+				curr_max = codice;
+		}
+		
+		return curr_max;
+	}
+	
+	private String getInizialeCodice(String tipo, String classe, String classe_spec)
+	{
+		for (AP_Codifica ap_codifica : tm_ap_codifica.getOrDefault(tipo, new ArrayList<>()))
+			if (ap_codifica.getClasse().equals(classe) && ap_codifica.getClasseSpec().equals(classe_spec))
+				return ap_codifica.getCodiceLimite();
+		
+		return "";
+	}
+	
 	private ArrayList<String> composeAlFromQuery(ArrayList<TreeMap<String, String>> al_res, String key)
 	{
 		ArrayList<String> al_out = new ArrayList<>();
@@ -124,21 +273,6 @@ public class NuovoProdottoSing
 				al_out.add(tm.get(key).trim());
 		
 		return al_out;
-	}
-	
-	public ArrayList<String> getListaTipi()
-	{
-		return al_tipi;
-	}
-	
-	public ArrayList<String> getListaClassi()
-	{
-		return al_classi;
-	}
-	
-	public ArrayList<String> getListaClassiSpec()
-	{
-		return al_classi_spec;
 	}
 	
 	public ArrayList<String> getListaClassiChimiche()
@@ -210,6 +344,8 @@ public class NuovoProdottoSing
 			
 			con.close();
 			
+			updateProdottiCodifica(tm_ap.get("tipo"), tm_ap.get("classe"), tm_ap.get("classe_spec"), tm_ap.get("codice"));
+			
 			return true;
 		}
 		catch (SQLException ex)
@@ -217,6 +353,29 @@ public class NuovoProdottoSing
 			ex.printStackTrace();
 			
 			return false;
+		}
+	}
+	
+	private void updateProdottiCodifica(String tipo, String classe, String classe_spec, String codice_prod)
+	{
+		if (tipo.equals("colorante"))
+		{
+			try
+			{
+				ConnessionePG con = new ConnessionePG(dbTifas);
+				String sql_update = "UPDATE archivio_prodotti_codifica " +
+						"SET codice_minimo = '" + codice_prod + "' " +
+						"WHERE tipo = '" + tipo + "' " +
+						"AND classe = '" + classe + "' " +
+						"AND classe_spec = '" + classe_spec + "'";
+				
+				con.update(sql_update);
+				con.close();
+			}
+			catch (SQLException e)
+			{
+				e.printStackTrace();
+			}
 		}
 	}
 }

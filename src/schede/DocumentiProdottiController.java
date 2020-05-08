@@ -2,8 +2,8 @@ package schede;
 
 import arrivi.AutoCompleteComboBoxListener;
 import cucinacolorigestione.CucinaColoriGestione;
-import cucinacolorigestione.InfoProdottiController;
 import fornitore.beans.Fornitore;
+import info_prod.InfoProdottiController;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;

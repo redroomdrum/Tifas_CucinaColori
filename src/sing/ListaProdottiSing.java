@@ -14,10 +14,12 @@ public class ListaProdottiSing
 	private static ListaProdottiSing instance = null;
 	private ArrayList<Prodotto> prodotti_in_uso = new ArrayList<>();
 	private ArrayList<Prodotto> prodotti_totale = new ArrayList<>();
+	private ArrayList<Prodotto> prodotti_archivio = new ArrayList<>();
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	
 	private ListaProdottiSing()
 	{
+		setListaProdottiArchivio();
 		setListaProdotti();
 	}
 	
@@ -33,9 +35,9 @@ public class ListaProdottiSing
 	{
 		try
 		{
-			my.metodi.ConnessionePG conn = new my.metodi.ConnessionePG(dbTifas);
+			ConnessionePG conn = new ConnessionePG(dbTifas);
 			String sql_select_prodotti = "SELECT ap.codice, ap.nome, f.nome, ap.uso,"
-					+ " ap.data_eliminazione_lotto_manuale "
+					+ " ap.data_eliminazione_lotto_manuale, ap.tipo, ap.classe, ap.classe_spec "
 					+ " FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f,"
 					+ " fornitore f "
 					+ " WHERE ap.codice = ap2f.codice_prodotto "
@@ -55,6 +57,11 @@ public class ListaProdottiSing
 					p_temp.setFornitore(tm.get("f.nome"));
 					p_temp.setUso(tm.get("ap.uso").equals("t"));
 					p_temp.setDataFineUsoManuale(tm.get("ap.data_eliminazione_lotto_manuale"));
+					p_temp.setTipo(tm.get("ap.tipo"));
+					p_temp.setClasse(tm.get("ap.classe"));
+					
+					if (tm.get("ap.classe_spec") != null)
+						p_temp.setClasseSpec(tm.get("ap.classe_spec"));
 					
 					if (p_temp.getUso())
 						prodotti_in_uso.add(p_temp);
@@ -65,6 +72,40 @@ public class ListaProdottiSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+		}
+	}
+	
+	private void setListaProdottiArchivio()
+	{
+		try
+		{
+		    ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_select = "SELECT * " +
+					"FROM archivio_prodotti " +
+					"WHERE codice NOT LIKE '%TEMP%' " +
+					"AND codice != '1' ";
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
+		    
+		    con.close();
+		    
+		    if (al_res != null && !al_res.isEmpty())
+		    	for (TreeMap<String, String> tm_res : al_res)
+			    {
+			    	Prodotto prodotto = new Prodotto();
+			    	
+			    	prodotto.setCodice(tm_res.get("codice"));
+			    	prodotto.setNome(tm_res.get("nome"));
+			    	prodotto.setUso(tm_res.get("uso").equals("t"));
+			    	prodotto.setClasse(tm_res.get("classe"));
+			    	prodotto.setClasseSpec(tm_res.get("classe_spec"));
+			    	prodotto.setTipo(tm_res.get("tipo"));
+			    	
+			    	prodotti_archivio.add(prodotto);
+			    }
+		}
+		catch (SQLException e)
+		{
+		    e.printStackTrace();
 		}
 	}
 	
@@ -110,7 +151,9 @@ public class ListaProdottiSing
 	{
 		prodotti_in_uso = new ArrayList<>();
 		prodotti_totale = new ArrayList<>();
+		prodotti_archivio = new ArrayList<>();
 		setListaProdotti();
+		setListaProdottiArchivio();
 	}
 	
 	public TreeMap<String, String> copiaProdotto(String codice, String fornitore, Integer copyType)
@@ -158,5 +201,28 @@ public class ListaProdottiSing
 		tm_out.put("fornitore", fornitore);
 		
 		return tm_out;
+	}
+	
+	public boolean isProdottoPresente(String codice)
+	{
+		for (Prodotto prodotto : prodotti_archivio)
+			if (prodotto.getCodice().equals(codice))
+				return true;
+		
+		return false;
+	}
+	
+	public ArrayList<Prodotto> getListaProdottiFiltro(String tipo, String classe, String classe_spec, String start_prod)
+	{
+		ArrayList<Prodotto> al_out = new ArrayList<>();
+		
+		for (Prodotto prodotto : prodotti_archivio)
+			if (prodotto.getTipo() != null && prodotto.getTipo().equals(tipo) &&
+					prodotto.getClasse() != null && prodotto.getClasse().equals(classe) &&
+					prodotto.getClasseSpec() != null && prodotto.getClasseSpec().equals(classe_spec) &&
+					!prodotto.getCodice().contains("TEMP") && (start_prod == null || prodotto.getCodice().startsWith(start_prod)))
+				al_out.add(prodotto);
+		
+		return al_out;
 	}
 }
