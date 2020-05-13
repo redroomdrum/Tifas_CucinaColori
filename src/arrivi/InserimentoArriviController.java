@@ -277,38 +277,45 @@ public class InserimentoArriviController implements Initializable
 		if (!ordiniApertiTRow.getQtaArrivata().isEmpty())
 			qta_max_insert -= Integer.parseInt(ordiniApertiTRow.getQtaArrivata());
 		
-		if (qta_inserita > qta_max_insert)
+		if (qta_inserita > qta_max_insert && !jb_rimuovi_arrivo.isVisible())
 		{
 			boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
 					"Quantità inserita maggiore della quantià dell'ordine\n" +
 							"Vuoi aggiornare la quantità dell'ordine selezionato?",
 					"", "Si", "No");
 			
-			if (!b_res)
-				return;
-			
-			Fornitore fornitore = fornitoreSing.getFornitoreByNome(jcb_fornitore.getSelectionModel().getSelectedItem());
-			InserimentoArriviQuery ordiniQuery = new InserimentoArriviQuery();
-			
-			if (!ordiniQuery.updateQtaOrdine(ordiniApertiTRow.getIdOrdine(),
-					qta_inserita,
-					ordiniApertiTRow.getCodiceProdotto(),
-					fornitore.getCodice()))
+			if (b_res)
 			{
-				dialogCreator.showAlertDialog("Errore",
-						"Si è verificato un errore durante l'aggiornamento della quantità dell'ordine selezionato",
-						"", Alert.AlertType.ERROR);
+				Fornitore fornitore = fornitoreSing.getFornitoreByNome(jcb_fornitore.getSelectionModel().getSelectedItem());
+				InserimentoArriviQuery ordiniQuery = new InserimentoArriviQuery();
 				
-				return;
+				if (!ordiniQuery.updateQtaOrdine(ordiniApertiTRow.getIdOrdine(),
+						qta_inserita,
+						ordiniApertiTRow.getCodiceProdotto(),
+						fornitore.getCodice()))
+				{
+					dialogCreator.showAlertDialog("Errore",
+							"Si è verificato un errore durante l'aggiornamento della quantità dell'ordine selezionato",
+							"", Alert.AlertType.ERROR);
+					
+					return;
+				}
+				
+				ordiniApertiTRow.setQtaOrdinata(Integer.toString(qta_inserita));
+				jt_ordini_aperti.refresh();
 			}
-			
-			ordiniApertiTRow.setQtaOrdinata(Integer.toString(qta_inserita));
-			jt_ordini_aperti.refresh();
 		}
 		
 		if (jb_rimuovi_arrivo.isVisible())
 		{
+			int new_qta_arrivata = Integer.parseInt(ordiniApertiTRow.getQtaArrivata());
 			OrdiniInsProdTRow ordiniInsProdTRow = jt_ordini_inseriti.getSelectionModel().getSelectedItem();
+			
+			new_qta_arrivata -= (Integer.parseInt(ordiniInsProdTRow.getPesoLotto()) * Integer.parseInt(ordiniInsProdTRow.getQtaLotti()));
+			new_qta_arrivata += qta_inserita;
+			
+			ordiniApertiTRow.setQtaArrivata(Integer.toString(new_qta_arrivata));
+			jt_ordini_aperti.refresh();
 			
 			ordiniInsProdTRow.setPesoLotto(peso_lotto);
 			ordiniInsProdTRow.setQtaLotti(num_lotti);
@@ -329,15 +336,47 @@ public class InserimentoArriviController implements Initializable
 			ordiniInsProdTRow.setQtaLotti(num_lotti);
 			
 			jt_ordini_inseriti.getItems().add(ordiniInsProdTRow);
+			
+			int new_qta_arrivata = qta_inserita;
+			
+			if (!ordiniApertiTRow.getQtaArrivata().isEmpty() && !ordiniApertiTRow.getQtaArrivata().equals("-1"))
+				new_qta_arrivata += Integer.parseInt(ordiniApertiTRow.getQtaArrivata());
+			
+			ordiniApertiTRow.setQtaArrivata(Integer.toString(new_qta_arrivata));
+			jt_ordini_aperti.refresh();
 		}
 		
-		int new_qta_arrivata = qta_inserita;
+		int qta_ordine_db = Integer.parseInt(ordiniApertiTRow.getQtaOrdinata());
+		int qta_ordine_ins = Integer.parseInt(ordiniApertiTRow.getQtaArrivata());
 		
-		if (!ordiniApertiTRow.getQtaArrivata().isEmpty() && !ordiniApertiTRow.getQtaArrivata().equals("-1"))
-			new_qta_arrivata += Integer.parseInt(ordiniApertiTRow.getQtaArrivata());
-		
-		ordiniApertiTRow.setQtaArrivata(Integer.toString(new_qta_arrivata));
-		jt_ordini_aperti.refresh();
+		if (qta_ordine_ins > qta_ordine_db)
+		{
+			boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+					"Quantità inserita maggiore della quantià dell'ordine\n" +
+							"Vuoi aggiornare la quantità dell'ordine selezionato?",
+					"", "Si", "No");
+			
+			if (b_res)
+			{
+				Fornitore fornitore = fornitoreSing.getFornitoreByNome(jcb_fornitore.getSelectionModel().getSelectedItem());
+				InserimentoArriviQuery ordiniQuery = new InserimentoArriviQuery();
+				
+				if (!ordiniQuery.updateQtaOrdine(ordiniApertiTRow.getIdOrdine(),
+						qta_ordine_ins,
+						ordiniApertiTRow.getCodiceProdotto(),
+						fornitore.getCodice()))
+				{
+					dialogCreator.showAlertDialog("Errore",
+							"Si è verificato un errore durante l'aggiornamento della quantità dell'ordine selezionato",
+							"", Alert.AlertType.ERROR);
+					
+					return;
+				}
+				
+				ordiniApertiTRow.setQtaOrdinata(Integer.toString(qta_ordine_ins));
+				jt_ordini_aperti.refresh();
+			}
+		}
 		
 		resetPaneInserimento();
 		pane_inserimento.setDisable(true);

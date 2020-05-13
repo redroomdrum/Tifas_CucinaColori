@@ -5,6 +5,7 @@ import fornitore.beans.Fornitore;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 
 /**
  * @author t.bernasconi
@@ -114,5 +115,10 @@ public class ControlloDDTDati
 	public ArrayList<ControlloDDTOrdine> getListaOrdini()
 	{
 		return al_dati_ordini;
+	}
+	
+	public void sortListaDatiOrdini()
+	{
+		al_dati_ordini.sort(Comparator.comparing(ControlloDDTOrdine::getIdProdottiIn));
 	}
 }

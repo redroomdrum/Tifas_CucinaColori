@@ -1,5 +1,6 @@
 package cucinacolorigestione;
 
+import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
 import export_prodotti.EXP_LottiProdotti;
 import export_prodotti.EXP_SceltaExportController;
@@ -166,6 +167,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -204,6 +206,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -239,6 +242,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -274,6 +278,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -315,6 +320,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -350,6 +356,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -385,6 +392,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -423,6 +431,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -495,6 +504,7 @@ public class MainGuiController implements Initializable
 					catch (IOException ex)
 					{
 						ex.printStackTrace();
+						CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 					}
 					break;
 				case "Costo totale":
@@ -531,6 +541,7 @@ public class MainGuiController implements Initializable
 					catch (IOException ex)
 					{
 						ex.printStackTrace();
+						CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 					}
 					break;
 				case "Fatture arrivi":
@@ -562,6 +573,7 @@ public class MainGuiController implements Initializable
 					catch (IOException ex)
 					{
 						ex.printStackTrace();
+						CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 					}
 					break;
 				default:
@@ -605,6 +617,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -640,6 +653,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -675,6 +689,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -710,6 +725,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -745,6 +761,7 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -879,6 +896,7 @@ public class MainGuiController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 	}
 }

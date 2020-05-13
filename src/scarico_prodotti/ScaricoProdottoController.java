@@ -2,6 +2,7 @@ package scarico_prodotti;
 
 import cucinacolorigestione.CucinaColoriGestione;
 import cucinacolorigestione.beans.Prodotto;
+import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -267,6 +268,7 @@ public class ScaricoProdottoController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -301,6 +303,7 @@ public class ScaricoProdottoController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return null;
 		}
@@ -347,6 +350,7 @@ public class ScaricoProdottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -419,6 +423,7 @@ public class ScaricoProdottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -522,6 +527,7 @@ public class ScaricoProdottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 }

@@ -2,6 +2,7 @@ package reso_prodotti;
 
 import arrivi.AutoCompleteComboBoxListener;
 import cucinacolorigestione.CucinaColoriGestione;
+import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
 import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
@@ -168,6 +169,7 @@ public class ResoProdottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -267,6 +269,7 @@ public class ResoProdottoController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 }

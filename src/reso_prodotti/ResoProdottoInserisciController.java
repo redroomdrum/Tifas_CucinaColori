@@ -1,6 +1,7 @@
 package reso_prodotti;
 
 import cucinacolorigestione.CucinaColoriGestione;
+import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
 import info_prod.InfoProdottiController;
 import javafx.event.ActionEvent;
@@ -133,6 +134,7 @@ public class ResoProdottoInserisciController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -176,6 +178,7 @@ public class ResoProdottoInserisciController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 		
 		if (tm_prod != null)
@@ -339,6 +342,7 @@ public class ResoProdottoInserisciController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return false;
 		}
@@ -361,6 +365,7 @@ public class ResoProdottoInserisciController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return false;
 		}

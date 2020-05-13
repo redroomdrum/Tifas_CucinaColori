@@ -3,6 +3,7 @@ package adr;
 import adr.beans.ADR_Classi;
 import adr.beans.ADR_Imballaggio;
 import adr.beans.ADR_Trasporto;
+import device.utils.CustomLogger;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -93,6 +94,7 @@ public class ADR_SetDatiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -174,6 +176,7 @@ public class ADR_SetDatiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -258,6 +261,7 @@ public class ADR_SetDatiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			dialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento dei dati dell'ADR",
 					"", Alert.AlertType.ERROR);

@@ -3,6 +3,7 @@ package sing;
 import adr.beans.ADR_Classi;
 import adr.beans.ADR_Imballaggio;
 import adr.beans.ADR_Trasporto;
+import device.utils.CustomLogger;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 
@@ -64,6 +65,7 @@ public class SingADR
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -94,6 +96,7 @@ public class SingADR
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -123,6 +126,7 @@ public class SingADR
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	

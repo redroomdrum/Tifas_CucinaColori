@@ -5,7 +5,9 @@
       <element id="archive" name="CucinaColoriGestione.jar">
         <element id="module-output" name="CucinaColori" />
       </element>
-      <element id="library" level="project" name="lib" />
+      <element id="directory" name="lib">
+        <element id="library" level="project" name="lib" />
+      </element>
     </root>
   </artifact>
 </component>

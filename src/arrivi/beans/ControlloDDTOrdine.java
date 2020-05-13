@@ -7,6 +7,7 @@ import java.time.LocalDate;
  */
 public class ControlloDDTOrdine
 {
+	private Integer idProdottiIn = null;
 	private int idOrdine = -1;
 	private LocalDate dataOrdine = null;
 	private String codice = "";
@@ -16,6 +17,16 @@ public class ControlloDDTOrdine
 	private int pesoLotto = -1;
 	private int qtaOrdinata = -1;
 	private Double prezzo = null;
+	
+	public Integer getIdProdottiIn()
+	{
+		return idProdottiIn;
+	}
+	
+	public void setIdProdottiIn(Integer idProdottiIn)
+	{
+		this.idProdottiIn = idProdottiIn;
+	}
 	
 	public int getIdOrdine()
 	{

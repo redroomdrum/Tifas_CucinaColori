@@ -1,6 +1,7 @@
 package sing;
 
 import cucinacolorigestione.beans.Prodotto;
+import device.utils.CustomLogger;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 import sing.beans.AP_Codifica;
@@ -87,6 +88,7 @@ public class NuovoProdottoSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -125,6 +127,7 @@ public class NuovoProdottoSing
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 	}
 	
@@ -316,6 +319,7 @@ public class NuovoProdottoSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return null;
 		}
@@ -351,6 +355,7 @@ public class NuovoProdottoSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return false;
 		}
@@ -375,7 +380,99 @@ public class NuovoProdottoSing
 			catch (SQLException e)
 			{
 				e.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			}
+		}
+	}
+	
+	public boolean updateProdotto(TreeMap<String, String> tm_ap, TreeMap<String, String> tm_ap2f, String codice_fornitore_old)
+	{
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_update_ap = "UPDATE archivio_prodotti " +
+					"SET nome = " + getValoreCampo(tm_ap.get("nome")) + ", " +
+					"tipo = " + getValoreCampo(tm_ap.get("tipo")) + ", " +
+					"classe = " + getValoreCampo(tm_ap.get("classe")) + ", " +
+					"classe_spec = " + getValoreCampo(tm_ap.get("classe_spec")) + ", " +
+					"nome_comune = " + getValoreCampo(tm_ap.get("nome_comune")) + ", " +
+					"color_index = " + getValoreCampo(tm_ap.get("color_index")) + ", " +
+					"nome_color_index = " + getValoreCampo(tm_ap.get("nome_color_index")) + ", " +
+					"class_chimica = " + getValoreCampo(tm_ap.get("class_chimica")) + ", " +
+					"stato_fisico = " + getValoreCampo(tm_ap.get("stato_fisico")) + ", " +
+					"utilizzo = " + getValoreCampo(tm_ap.get("utilizzo")) + ", " +
+					"funzione = " + getValoreCampo(tm_ap.get("funzione")) + ", " +
+					"processo_utilizzo = " + getValoreCampo(tm_ap.get("processo_utilizzo")) + ", " +
+					"funzione_icea = " + getValoreCampo(tm_ap.get("funzione_icea")) + ", " +
+					"note = " + getValoreCampo(tm_ap.get("note")) + ", " +
+					"id_progr_cc = " + tm_ap.get("id_progr_cc") + " " +
+					"WHERE codice = '" + tm_ap.get("codice") + "'";
+ 		
+			con.update(sql_update_ap);
+			
+			String sql_update_ap2f = "UPDATE archivio_prodotti2fornitore " +
+					"SET codice_fornitore = '" + tm_ap2f.get("codice_fornitore") + "' " +
+					"WHERE codice_prodotto = '" + tm_ap.get("codice") + "' " +
+					"AND codice_fornitore = '" + codice_fornitore_old + "'";
+			
+			con.update(sql_update_ap2f);
+			con.close();
+			
+			return true;
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			
+			return false;
+		}
+	}
+	
+	private String getValoreCampo(String valore)
+	{
+		if (valore == null || valore.trim().isEmpty())
+			return "null";
+		
+		return "'" + valore.trim() + "'";
+	}
+	
+	public boolean isSilosLibero(int num_silos)
+	{
+		for (Prodotto prodotto : listaProdottiSing.getListaProdottiArchivio())
+			if (prodotto.getSilos() != null && prodotto.getSilos() == num_silos)
+				return false;
+		
+		return true;
+	}
+	
+	public TreeMap<String, String> getDatiProdottoModifica(String codice_prodotto, String codice_fornitore)
+	{
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_select = "SELECT ap.codice, ap.tipo, ap.classe, ap.classe_spec, ap.nome, ap2f.codice_fornitore, " +
+					"ap.nome_comune, ap.stato_fisico, ap.class_chimica, ap.funzione, ap.funzione_icea, " +
+					"ap.color_index, ap.utilizzo, ap.processo_utilizzo, ap.id_progr_cc, ap.nome_color_index, ap.note " +
+					"FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f " +
+					"WHERE ap.codice = ap2f.codice_prodotto " +
+					"AND ap.codice = '" + codice_prodotto + "' " +
+					"AND ap2f.codice_fornitore = '" + codice_fornitore + "'";
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
+			
+			con.close();
+			
+			if (al_res == null || al_res.isEmpty())
+				return null;
+			
+			return al_res.get(0);
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			
+			return null;
 		}
 	}
 }

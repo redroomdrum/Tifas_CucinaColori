@@ -1,5 +1,6 @@
 package sing;
 
+import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import fornitore.beans.FornitoreProdotto;
 import my.metodi.ConnessionePG;
@@ -66,6 +67,7 @@ public class FornitoreSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -95,6 +97,7 @@ public class FornitoreSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -169,6 +172,7 @@ public class FornitoreSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return false;
 		}
@@ -198,6 +202,7 @@ public class FornitoreSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
 		}
@@ -228,6 +233,7 @@ public class FornitoreSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
 		}

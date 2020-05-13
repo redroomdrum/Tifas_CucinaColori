@@ -1,5 +1,6 @@
 package schede;
 
+import device.utils.CustomLogger;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
@@ -101,6 +102,7 @@ public class MSDS_SetiDatiController implements Initializable
 		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) ex,"");
 			dialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'inserimento dei dati della scheda di sicurezza",
 					"", Alert.AlertType.ERROR);

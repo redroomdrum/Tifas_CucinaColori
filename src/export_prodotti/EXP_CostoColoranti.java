@@ -1,5 +1,6 @@
 package export_prodotti;
 
+import device.utils.CustomLogger;
 import export_prodotti.beans.EXP_Prodotto;
 import export_prodotti.beans.EXP_Prodotto2RepartoPerc;
 import my.metodi.ConnessionePG;
@@ -92,6 +93,7 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -125,6 +127,7 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -164,6 +167,7 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -265,6 +269,7 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -394,6 +399,7 @@ public class EXP_CostoColoranti
 						catch (SQLException ex)
 						{
 							ex.printStackTrace();
+							CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 						}
 					}
 					else
@@ -658,6 +664,7 @@ public class EXP_CostoColoranti
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	

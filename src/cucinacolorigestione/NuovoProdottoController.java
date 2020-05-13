@@ -1,6 +1,7 @@
 package cucinacolorigestione;
 
 import arrivi.AutoCompleteComboBoxListener;
+import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
 import fornitore.beans.Fornitore;
 import info_prod.InfoProdottiController;
@@ -33,6 +34,8 @@ public class NuovoProdottoController implements Initializable
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private NuovoProdottoSing sing = NuovoProdottoSing.getInstance();
 	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
+	private boolean isModifica = false;
+	private TreeMap<String, String> tm_prod_edit = null;
 	
 	@FXML
 	private TextField jtf_codice;
@@ -48,8 +51,6 @@ public class NuovoProdottoController implements Initializable
 	private ComboBox<String> jcb_classe_spec;
 	@FXML
 	private TextField jtf_nome_comune;
-	@FXML
-	private TextField jtf_nome_dpa90;
 	@FXML
 	private TextField jtf_color_index;
 	@FXML
@@ -69,6 +70,8 @@ public class NuovoProdottoController implements Initializable
 	@FXML
 	private TextArea jta_note;
 	@FXML
+	private TextField jtf_num_silos;
+	@FXML
 	private Button jb_annulla;
 	@FXML
 	private Button jb_reset;
@@ -81,6 +84,18 @@ public class NuovoProdottoController implements Initializable
 	public void initialize(URL url, ResourceBundle rb)
 	{
 		initView();
+	}
+	
+	public void initController(String codice_prodotto, String codice_fornitore, boolean edit)
+	{
+		isModifica = edit;
+		initView();
+	
+		if (isModifica)
+		{
+			loadDatiProdottoModifica(codice_prodotto, codice_fornitore);
+			jb_inserisci.setText("Salva");
+		}
 	}
 	
 	private void initView()
@@ -105,11 +120,46 @@ public class NuovoProdottoController implements Initializable
 		jtf_nome.focusedProperty().addListener((observable, oldValue, newValue) ->
 		{
 			if (!newValue)
-			{
 				jtf_nome_comune.setText(jtf_nome.getText());
-				jtf_nome_dpa90.setText(jtf_nome.getText());
-			}
 		});
+	}
+	
+	private void loadDatiProdottoModifica(String codice_prodotto, String codice_fornitore)
+	{
+		tm_prod_edit = sing.getDatiProdottoModifica(codice_prodotto, codice_fornitore);
+		
+		if (tm_prod_edit == null)
+		{
+			dialogCreator.showAlertDialog("Attenzione",
+					"Il prodotto di cui modificare i dati non è stato trovato",
+					"", Alert.AlertType.WARNING);
+			
+			return;
+		}
+		
+		jtf_codice.setText(tm_prod_edit.getOrDefault("ap.codice", ""));
+		jcb_tipo.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.tipo", ""));
+		jcb_classe.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.classe", ""));
+		jcb_classe_spec.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.classe_spec", ""));
+		jtf_nome.setText(tm_prod_edit.getOrDefault("ap.nome", ""));
+		
+		Fornitore fornitore = FornitoreSing.getInstance(false).getFornitoreByCodice(
+				tm_prod_edit.getOrDefault("ap2f.codice_fornitore", ""));
+		
+		if (fornitore != null)
+			jcb_fornitore.getSelectionModel().select(fornitore.getNome());
+		
+		jtf_nome_comune.setText(tm_prod_edit.getOrDefault("ap.nome_comune", ""));
+		jcb_stato_fisico.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.stato_fisico", ""));
+		jcb_classe_chimica.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.class_chimica", ""));
+		jtf_funzione.setText(tm_prod_edit.getOrDefault("ap.funzione", ""));
+		jcb_funzione_icea.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.funzione_icea", ""));
+		jtf_color_index.setText(tm_prod_edit.getOrDefault("ap.color_index", ""));
+		jtf_utilizzo.setText(tm_prod_edit.getOrDefault("ap.utilizzo", ""));
+		jcb_processo_utilizzo.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.processo_utilizzo", ""));
+		jtf_num_silos.setText(tm_prod_edit.getOrDefault("ap.id_progr_cc", ""));
+		jtf_nome_color_index.setText(tm_prod_edit.getOrDefault("ap.nome_color_index", ""));
+		jta_note.setText(tm_prod_edit.getOrDefault("ap.note", ""));
 	}
 	
 	private void resetView()
@@ -118,12 +168,12 @@ public class NuovoProdottoController implements Initializable
 		jtf_codice.setText("");
 		jtf_nome.setText("");
 		jtf_nome_comune.setText("");
-		jtf_nome_dpa90.setText("");
 		jtf_color_index.setText("");
 		jtf_nome_color_index.setText("");
 		jtf_utilizzo.setText("");
 		jtf_funzione.setText("");
 		jta_note.setText("");
+		jtf_num_silos.setText("");
 	}
 	
 	private void initCBox(ComboBox<String> jcb, ArrayList<String> al_valori)
@@ -192,6 +242,9 @@ public class NuovoProdottoController implements Initializable
 	
 	private void setCodiceProdotto(String tipo, String classe, String classe_spec)
 	{
+		if (isModifica)
+			return;
+		
 		String codice_prodotto = sing.getNewCodiceProdottoFiltrato(tipo, classe, classe_spec);
 		
 		if (codice_prodotto == null || codice_prodotto.isEmpty())
@@ -220,6 +273,9 @@ public class NuovoProdottoController implements Initializable
 	@FXML
 	private void classeItemSelChanged(ActionEvent ae)
 	{
+		if (isModifica)
+			return;
+		
 		String sel_tipo = jcb_tipo.getSelectionModel().getSelectedItem();
 		String sel_classe = jcb_classe.getSelectionModel().getSelectedItem();
 		
@@ -236,6 +292,9 @@ public class NuovoProdottoController implements Initializable
 	@FXML
 	private void classeSpecItemSelChanged(ActionEvent ae)
 	{
+		if (isModifica)
+			return;
+		
 		String sel_tipo = jcb_tipo.getSelectionModel().getSelectedItem();
 		String sel_classe = jcb_classe.getSelectionModel().getSelectedItem();
 		String sel_classe_spec = jcb_classe_spec.getSelectionModel().getSelectedItem();
@@ -279,7 +338,6 @@ public class NuovoProdottoController implements Initializable
 		String classe_spec = jcb_classe_spec.getSelectionModel().getSelectedItem() == null ? "" :
 				jcb_classe_spec.getSelectionModel().getSelectedItem();
 		String nome_comune = jtf_nome_comune.getText();
-		String nome_dpa90 = jtf_nome_dpa90.getText();
 		String color_index = jtf_color_index.getText();
 		String nome_color_index = jtf_nome_color_index.getText();
 		String classe_chimica = jcb_classe_chimica.getSelectionModel().getSelectedItem() == null ? "" :
@@ -293,6 +351,7 @@ public class NuovoProdottoController implements Initializable
 		String funzione_icea = jcb_funzione_icea.getSelectionModel().getSelectedItem() == null ? "" :
 				jcb_funzione_icea.getSelectionModel().getSelectedItem();
 		String note = jta_note.getText();
+		String num_silos = jtf_num_silos.getText();
 		
 		if (codice == null || codice.isEmpty() ||
 				nome == null || nome.isEmpty() ||
@@ -327,7 +386,6 @@ public class NuovoProdottoController implements Initializable
 		classe = getCampoCorretto(classe);
 		classe_spec = getCampoCorretto(classe_spec);
 		nome_comune = getCampoCorretto(nome_comune).toUpperCase();
-		nome_dpa90 = getCampoCorretto(nome_dpa90) == null ? null : getCampoCorretto(nome_dpa90).toUpperCase();
 		color_index = getCampoCorretto(color_index);
 		nome_color_index = getCampoCorretto(nome_color_index);
 		classe_chimica = getCampoCorretto(classe_chimica);
@@ -337,6 +395,7 @@ public class NuovoProdottoController implements Initializable
 		processo_utilizzo = getCampoCorretto(processo_utilizzo);
 		funzione_icea = getCampoCorretto(funzione_icea);
 		note = getCampoCorretto(note);
+		num_silos = getCampoCorretto(num_silos);
 		
 		Boolean b_prod_presente = sing.isProdottoPresente(codice, nome, fornitoreSing.getFornitoreByNome(fornitore).getCodice());
 		
@@ -358,6 +417,33 @@ public class NuovoProdottoController implements Initializable
 			return;
 		}
 		
+		if (num_silos != null && !num_silos.isEmpty())
+		{
+			if (isModifica)
+			{
+				if (!num_silos.equals(tm_prod_edit.getOrDefault("ap.id_progr_cc", "")) &&
+						!sing.isSilosLibero(Integer.parseInt(num_silos)))
+				{
+					dialogCreator.showAlertDialog("Attenzione",
+							"Il numero di silos inserito risulta essere già occupato",
+							"", Alert.AlertType.WARNING);
+					
+					return;
+				}
+			}
+			else
+			{
+				if (!sing.isSilosLibero(Integer.parseInt(num_silos)))
+				{
+					dialogCreator.showAlertDialog("Attenzione",
+							"Il numero di silos inserito risulta essere già occupato",
+							"", Alert.AlertType.WARNING);
+					
+					return;
+				}
+			}
+		}
+		
 		TreeMap<String, String> tm_ap2f = new TreeMap<>();
 		
 		tm_ap2f.put("codice_prodotto", codice);
@@ -371,7 +457,6 @@ public class NuovoProdottoController implements Initializable
 		tm_ap.put("classe", classe);
 		tm_ap.put("classe_spec", classe_spec);
 		tm_ap.put("nome_comune", nome_comune);
-		tm_ap.put("nome_dpa90", nome_dpa90);
 		tm_ap.put("color_index", color_index);
 		tm_ap.put("nome_color_index", nome_color_index);
 		tm_ap.put("class_chimica", classe_chimica);
@@ -381,18 +466,33 @@ public class NuovoProdottoController implements Initializable
 		tm_ap.put("processo_utilizzo", processo_utilizzo);
 		tm_ap.put("funzione_icea", funzione_icea);
 		tm_ap.put("note", note);
+		tm_ap.put("id_progr_cc", num_silos);
 		
-		if (!sing.insertProdotto(tm_ap, tm_ap2f))
+		if (isModifica)
 		{
-			dialogCreator.showAlertDialog("Errore",
-					"Si è verificato un errore imprevisto durante l'inserimento del nuovo prodotto",
-					"", Alert.AlertType.ERROR);
-			
-			return;
+			if (!sing.updateProdotto(tm_ap, tm_ap2f, tm_prod_edit.get("ap2f.codice_fornitore")))
+			{
+				dialogCreator.showAlertDialog("Errore",
+						"Si è verificato un errore imprevisto durante la modifica dei dati del prodotto",
+						"", Alert.AlertType.ERROR);
+				
+				return;
+			}
+		}
+		else
+		{
+			if (!sing.insertProdotto(tm_ap, tm_ap2f))
+			{
+				dialogCreator.showAlertDialog("Errore",
+						"Si è verificato un errore imprevisto durante l'inserimento del nuovo prodotto",
+						"", Alert.AlertType.ERROR);
+				
+				return;
+			}
 		}
 		
 		dialogCreator.showAlertDialog("",
-				"Prodotto inserito correttamente nella lista dei prodotti in uso",
+				"Prodotto " + (isModifica ? "modificato correttamente" : "inserito correttamente nella lista dei prodotti in uso"),
 				"", Alert.AlertType.INFORMATION);
 		
 		resetView();
@@ -434,6 +534,7 @@ public class NuovoProdottoController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -453,13 +554,13 @@ public class NuovoProdottoController implements Initializable
 		jcb_classe.setDisable(locked);
 		jcb_classe_spec.setDisable(locked);
 		jtf_nome_comune.setDisable(locked);
-		jtf_nome_dpa90.setDisable(locked);
 		jtf_color_index.setDisable(locked);
 		jtf_nome_color_index.setDisable(locked);
 		jcb_classe_chimica.setDisable(locked);
 		jcb_stato_fisico.setDisable(locked);
 		jtf_utilizzo.setDisable(locked);
 		jtf_funzione.setDisable(locked);
+		jtf_num_silos.setDisable(locked);
 		jcb_processo_utilizzo.setDisable(locked);
 		jcb_funzione_icea.setDisable(locked);
 		jta_note.setDisable(locked);
@@ -470,8 +571,8 @@ public class NuovoProdottoController implements Initializable
 			jtf_nome.setStyle("-fx-opacity: 1.0;");
 			jcb_tipo.setStyle("-fx-opacity: 1.0;");
 			jtf_nome_comune.setStyle("-fx-opacity: 1.0;");
-			jtf_nome_dpa90.setStyle("-fx-opacity: 1.0;");
 			jtf_color_index.setStyle("-fx-opacity: 1.0;");
+			jtf_num_silos.setStyle("-fx-opacity: 1.0;");
 			jtf_nome_color_index.setStyle("-fx-opacity: 1.0;");
 			jcb_classe_chimica.setStyle("-fx-opacity: 1.0;");
 			jcb_stato_fisico.setStyle("-fx-opacity: 1.0;");

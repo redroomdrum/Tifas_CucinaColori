@@ -1,5 +1,6 @@
 package sing;
 
+import device.utils.CustomLogger;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 import schede.beans.ProdottoScheda;
@@ -83,6 +84,7 @@ public class MSDS_Sing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	

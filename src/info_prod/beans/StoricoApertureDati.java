@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 public class StoricoApertureDati
 {
 	private String lotto = "";
+	private String collocazione = "";
 	private int kgAperti = 0;
 	private LocalDateTime dataApertura = null;
 	private LocalDateTime dataFine = null;
@@ -47,5 +48,15 @@ public class StoricoApertureDati
 	public void setDataFine(LocalDateTime dataFine)
 	{
 		this.dataFine = dataFine;
+	}
+	
+	public String getCollocazione()
+	{
+		return collocazione;
+	}
+	
+	public void setCollocazione(String collocazione)
+	{
+		this.collocazione = collocazione;
 	}
 }

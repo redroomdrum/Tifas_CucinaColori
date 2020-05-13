@@ -1,5 +1,6 @@
 package silos;
 
+import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import my.metodi.ConnessionePG;
 import my.metodi.Logging;
@@ -80,6 +81,7 @@ public class CaricaDati
 		{
 			ex.printStackTrace();
 			Logging.getInstance("CucinaColori").addLogString("Errore controllo ultima data aggiornamento dati: " + ex.getMessage());
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
 		return current_month > month_db;
@@ -119,6 +121,7 @@ public class CaricaDati
 		{
 		    e.printStackTrace();
 			Logging.getInstance("CucinaColori").addLogString("Errore scarico dati db Tifas: " + e.getMessage());
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 	}
 	
@@ -154,6 +157,7 @@ public class CaricaDati
 		{
 			e.printStackTrace();
 			Logging.getInstance("CucinaColori").addLogString("Errore lettura db Paradox: " + e.getMessage());
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) e,"");
 			
 			return null;
 		}
@@ -200,6 +204,7 @@ public class CaricaDati
 		{
 			ex.printStackTrace();
 			Logging.getInstance("CucinaColori").addLogString("Errore caricamento dati db Paradox in db Tifas: " + ex.getMessage());
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 }

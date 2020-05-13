@@ -3,6 +3,7 @@ package arrivi;
 import arrivi.beans.ControlloDDTDati;
 import arrivi.beans.ControlloDDTOrdine;
 import cucinacolorigestione.CucinaColoriGestione;
+import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
 import fornitore.beans.Fornitore;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -27,9 +28,13 @@ import sing.FornitoreSing;
 
 import java.io.IOException;
 import java.net.URL;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.ResourceBundle;
 
 public class ControlloDDTController implements Initializable
@@ -274,6 +279,11 @@ public class ControlloDDTController implements Initializable
 		ArrayList<ControlloDDTSpecTRow> al_data = new ArrayList<>();
 		ArrayList<ControlloDDTOrdine> al_ordini = ddt_dati.getListaOrdini();
 		double d_tot_prezzo = 0d;
+		DecimalFormat formatter = (DecimalFormat) NumberFormat.getInstance(Locale.ITALIAN);
+		DecimalFormatSymbols symbols = formatter.getDecimalFormatSymbols();
+		
+		symbols.setGroupingSeparator('.');
+		formatter.setDecimalFormatSymbols(symbols);
 		
 		for (ControlloDDTOrdine ordine : al_ordini)
 		{
@@ -282,12 +292,12 @@ public class ControlloDDTController implements Initializable
 			row.setNumOrdine(Integer.toString(ordine.getIdOrdine()));
 			row.setCodice(ordine.getCodice());
 			row.setNome(ordine.getNome());
-			row.setQtaOrdine(Integer.toString(ordine.getQtaOrdinata()));
+			row.setQtaOrdine(formatter.format(ordine.getQtaOrdinata()));
 			row.setLotto(ordine.getLotto());
 			row.setNumLotti(Integer.toString(ordine.getNumeroLotti()));
-			row.setPesoLotto(Integer.toString(ordine.getPesoLotto()));
-			row.setQtaArrivata(Integer.toString(ordine.getNumeroLotti() * ordine.getPesoLotto()));
-			row.setPrezzoKg(ordine.getPrezzo() != null ? ordine.getPrezzo().toString() : "");
+			row.setPesoLotto(formatter.format(ordine.getPesoLotto()));
+			row.setQtaArrivata(formatter.format(ordine.getNumeroLotti() * ordine.getPesoLotto()));
+			row.setPrezzoKg(ordine.getPrezzo() != null ? formatter.format(ordine.getPrezzo()) : "");
 			
 			String s_totale = "";
 			
@@ -295,7 +305,7 @@ public class ControlloDDTController implements Initializable
 			{
 				double d_totale = ordine.getPrezzo() * ((double) (ordine.getNumeroLotti() * ordine.getPesoLotto()));
 				
-				s_totale = Double.toString(d_totale);
+				s_totale = formatter.format(d_totale);
 				d_tot_prezzo += d_totale;
 			}
 			
@@ -311,7 +321,7 @@ public class ControlloDDTController implements Initializable
 		if (d_tot_prezzo == 0d)
 			jl_tot_fattura.setText("Totale fattura: n.d.");
 		else
-			jl_tot_fattura.setText("Totale fattura: " + d_tot_prezzo);
+			jl_tot_fattura.setText("Totale fattura: " + formatter.format(d_tot_prezzo));
 	}
 	
 	@FXML
@@ -387,6 +397,7 @@ public class ControlloDDTController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -422,6 +433,7 @@ public class ControlloDDTController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -482,6 +494,7 @@ public class ControlloDDTController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 }

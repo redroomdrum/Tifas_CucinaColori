@@ -1,5 +1,6 @@
 package arrivi;
 
+import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -180,6 +181,7 @@ public class ArriviController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	

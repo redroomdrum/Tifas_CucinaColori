@@ -235,5 +235,13 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
+      <Button fx:id="jb_edit_prod" layoutX="938.0" layoutY="499.0" mnemonicParsing="false" onMouseClicked="#editProdBtnClick" prefWidth="267.0" text="Modifica prodotto" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="510.0">
+         <font>
+            <Font name="Verdana" size="15.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
    </children>
 </AnchorPane>

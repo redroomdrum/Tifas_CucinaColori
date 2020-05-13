@@ -1,5 +1,6 @@
 package frasi_rischio;
 
+import device.utils.CustomLogger;
 import fornitore.beans.FornitoreProdotto;
 import frasi_rischio.beans.FR_Frasi;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -190,6 +191,7 @@ public class FR_InserisciFrasiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			dialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento delle frasi di rischio",
 					"", Alert.AlertType.ERROR);

@@ -2,6 +2,7 @@ package sing;
 
 import arrivi.beans.ControlloDDTDati;
 import arrivi.beans.ControlloDDTOrdine;
+import device.utils.CustomLogger;
 import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
@@ -49,7 +50,7 @@ public class ControlloDDTSing
 			String sql_select = "SELECT pa.ddt_numero, pa.ddt_data, pa.ts_inserimento, pa.data_arrivo, "
 					+ "pa.codice_fornitore, pa.id, pa.check_fattura, pa.utente_inserimento, po.id, "
 					+ "po.data_ordine, po.qta_ordine, pi.codice_prodotto, ap.nome, pi.lotto, pi.numero_lotti, "
-					+ "pi.peso_lotto, pi.prezzo "
+					+ "pi.peso_lotto, pi.prezzo, pi.id "
 					+ "FROM prodotti_arrivo pa, prodotti_ordine po, prodotti_in pi, archivio_prodotti ap, "
 					+ "archivio_prodotti2fornitore ap2f, fornitore f "
 					+ "WHERE pa.id = pi.id_arrivo "
@@ -100,6 +101,7 @@ public class ControlloDDTSing
 				cddt.setNumeroLotti(Integer.parseInt(tm_res.get("pi.numero_lotti")));
 				cddt.setPesoLotto(Integer.parseInt(tm_res.get("pi.peso_lotto")));
 				cddt.setQtaOrdinata(Integer.parseInt(tm_res.get("po.qta_ordine")));
+				cddt.setIdProdottiIn(Integer.parseInt(tm_res.get("pi.id")));
 				
 				if (tm_res.get("pi.prezzo") != null)
 					cddt.setPrezzo(Double.parseDouble(tm_res.get("pi.prezzo")));
@@ -115,11 +117,18 @@ public class ControlloDDTSing
 			}
 			
 			for (Map.Entry<Integer, Integer> entry : tm_ordine.entrySet())
-				al_ddt.add(tm_temp.get(entry.getValue()));
+			{
+				ControlloDDTDati cddt = tm_temp.get(entry.getValue());
+				
+				cddt.sortListaDatiOrdini();
+				
+				al_ddt.add(cddt);
+			}
 		}
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 	}
 	
@@ -149,6 +158,7 @@ public class ControlloDDTSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
 		}
@@ -174,6 +184,7 @@ public class ControlloDDTSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
 		}
@@ -202,6 +213,7 @@ public class ControlloDDTSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
 		}
@@ -228,6 +240,7 @@ public class ControlloDDTSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
 		}
@@ -251,6 +264,7 @@ public class ControlloDDTSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
 		}

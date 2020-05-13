@@ -1,6 +1,7 @@
 package frasi_rischio;
 
 import cucinacolorigestione.CucinaColoriGestione;
+import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
 import frasi_rischio.beans.FR_Frasi;
 import javafx.collections.FXCollections;
@@ -162,6 +163,7 @@ public class FR_ShowController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 }

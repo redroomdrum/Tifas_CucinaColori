@@ -1,6 +1,7 @@
 package cucinacolorigestione;
 
 import arrivi.AutoCompleteComboBoxListener;
+import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -124,6 +125,7 @@ public class MagazzinoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
 		Calendar cal_start_cc = new GregorianCalendar(2013, 8, 1);
@@ -138,8 +140,7 @@ public class MagazzinoController implements Initializable
 		long millisecondiFraDueDate
 				= allaDataMilliSecondi - dallaDataMilliSecondi;
 		// conversione in giorni con la divisione intera
-		double giorniFraDueDate_DivInt
-				= millisecondiFraDueDate / 86400000;
+		double giorniFraDueDate_DivInt = millisecondiFraDueDate / 86400000;
 		
 		if (giorniFraDueDate_DivInt > 365.0)
 		{
@@ -256,6 +257,7 @@ public class MagazzinoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 }

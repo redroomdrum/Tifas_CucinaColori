@@ -1,5 +1,6 @@
 package export_prodotti;
 
+import device.utils.CustomLogger;
 import export_prodotti.beans.EXP_ProdottoInfoLotto;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
@@ -123,6 +124,7 @@ public class EXP_ProdottiQtaLotto
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -268,6 +270,7 @@ public class EXP_ProdottiQtaLotto
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	

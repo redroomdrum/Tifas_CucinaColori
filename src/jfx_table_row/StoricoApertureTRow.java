@@ -8,6 +8,7 @@ public class StoricoApertureTRow
 	private SimpleStringProperty kgAperti = new SimpleStringProperty("");
 	private SimpleStringProperty dataApertura = new SimpleStringProperty("");
 	private SimpleStringProperty dataFine = new SimpleStringProperty("");
+	private SimpleStringProperty collocazione = new SimpleStringProperty("");
 	
 	public String getLotto()
 	{
@@ -47,5 +48,15 @@ public class StoricoApertureTRow
 	public void setDataFine(String dataFine)
 	{
 		this.dataFine.set(dataFine);
+	}
+	
+	public String getCollocazione()
+	{
+		return collocazione.get();
+	}
+	
+	public void setCollocazione(String collocazione)
+	{
+		this.collocazione.set(collocazione);
 	}
 }

@@ -2,6 +2,7 @@ package schede;
 
 import arrivi.AutoCompleteComboBoxListener;
 import cucinacolorigestione.CucinaColoriGestione;
+import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
 import fornitore.beans.Fornitore;
 import info_prod.InfoProdottiController;
@@ -202,6 +203,7 @@ public class DocumentiProdottiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 			}
 		}
 	}

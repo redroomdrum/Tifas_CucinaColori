@@ -6,6 +6,7 @@ import adr.beans.ADR_Imballaggio;
 import adr.beans.ADR_Trasporto;
 import cucinacolorigestione.*;
 import cucinacolorigestione.beans.Prodotto;
+import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
 import frasi_rischio.FR_ShowController;
 import javafx.collections.FXCollections;
@@ -125,6 +126,8 @@ public class InfoProdottiController implements Initializable
 	private Button jb_copia_prodotto;
 	@FXML
 	private Button jb_storico_aperture;
+	@FXML
+	private Button jb_edit_prod;
 	
 	@Override
 	public void initialize(URL url, ResourceBundle rb) { }
@@ -141,12 +144,12 @@ public class InfoProdottiController implements Initializable
 		
 		paneMSDS.setVisible(false);
 		paneST.setVisible(false);
-		jb_storico_aperture.setVisible(false);
 		setPermessi();
 		
 		if (codice != null && fornitore != null)
 			setProdottoSel(codice, fornitore);
 		
+		jb_edit_prod.setVisible(false);
 		jb_storico_aperture.setVisible(false);
 	}
 	
@@ -183,20 +186,32 @@ public class InfoProdottiController implements Initializable
 			jb_foglio_cis.setVisible(false);
 			jb_etichetta_man.setVisible(false);
 			jb_storico_aperture.setVisible(false);
+			jb_edit_prod.setVisible(false);
 		}
 		else if (utente.getIdGruppo() == 9)
 		{
 			jb_load_msds.setVisible(false);
 			jb_load_st.setVisible(false);
+			jb_edit_prod.setVisible(false);
 		}
 		else if (utente.getIdGruppo() == 1 || utente.getIdGruppo() == 5 ||
-				utente.getIdGruppo() == 6 || utente.getIdGruppo() == 7)
+				utente.getIdGruppo() == 6)
+		{
+			jb_etichetta.setVisible(false);
+			jb_etichetta_campione.setVisible(false);
+			jb_foglio_cis.setVisible(false);
+			jb_etichetta_man.setVisible(false);
+			jb_edit_prod.setVisible(false);
+		}
+		else if (utente.getIdGruppo() == 7)
 		{
 			jb_etichetta.setVisible(false);
 			jb_etichetta_campione.setVisible(false);
 			jb_foglio_cis.setVisible(false);
 			jb_etichetta_man.setVisible(false);
 		}
+		else if (utente.getIdGruppo() == 8)
+			jb_edit_prod.setVisible(false);
 	}
 	
 	private void initTableRicerca()
@@ -295,6 +310,7 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 		
 		selColorante();
@@ -343,6 +359,7 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 		
 		selColorante();
@@ -385,6 +402,7 @@ public class InfoProdottiController implements Initializable
 				catch (SQLException ex)
 				{
 					ex.printStackTrace();
+					CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 				}
 			}
 			catch (NumberFormatException ex)
@@ -439,6 +457,7 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 		
 		selColorante();
@@ -476,6 +495,7 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
 		selColorante();
@@ -642,6 +662,7 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -686,6 +707,7 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -821,6 +843,7 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -853,6 +876,7 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 			
 			return false;
 		}
@@ -895,6 +919,7 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 	
@@ -1178,10 +1203,14 @@ public class InfoProdottiController implements Initializable
 			
 			if (utente.getIdGruppo() != 0 && utente.getIdGruppo() != 2)
 				jb_storico_aperture.setVisible(true);
+			
+			if (utente.getIdGruppo() == 3 || utente.getIdGruppo() == 4 || utente.getIdGruppo() == 7)
+				jb_edit_prod.setVisible(true);
 		}
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -1251,6 +1280,7 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return null;
 		}
@@ -1305,6 +1335,7 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return null;
 		}
@@ -1389,6 +1420,55 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+		}
+	}
+	
+	@FXML
+	private void editProdBtnClick(MouseEvent me)
+	{
+		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+			return;
+		
+		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
+		
+		if (sel_row == null)
+			return;
+		
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("NuovoProdotto.fxml"));
+			Parent root = loader.load();
+			NuovoProdottoController controller = loader.getController();
+			
+			controller.initController(sel_row.getCodice(),
+					FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice(), true);
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			{
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
+				
+				if (!b_res)
+					return;
+			}
+			
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 }

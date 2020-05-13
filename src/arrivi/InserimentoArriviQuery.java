@@ -2,6 +2,7 @@ package arrivi;
 
 import arrivi.beans.InserimentoArriviData;
 import arrivi.beans.InserimentoArriviProdotto;
+import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import metodiFX.login.singleton.UserSing;
 import my.metodi.ConnessionePG;
@@ -75,6 +76,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 		
 		return tm_ordini;
@@ -102,6 +104,7 @@ public class InserimentoArriviQuery
 		catch (SQLException | ParseException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) e,"");
 			
 			return null;
 		}
@@ -121,6 +124,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
 		}
@@ -149,6 +153,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return null;
 		}
@@ -173,6 +178,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
 		}
@@ -205,6 +211,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return null;
 		}

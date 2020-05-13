@@ -12,7 +12,7 @@ public class PPG_ProdottoDati
 	private String nome = "";
 	private String fornitore = "";
 	private String statoFisico = "";
-	private TreeMap<Date, Integer> tmGiacenzaMese = new TreeMap<>();
+	private TreeMap<Date, Double> tmGiacenzaMese = new TreeMap<>();
 	
 	public String getCodice()
 	{
@@ -34,25 +34,25 @@ public class PPG_ProdottoDati
 		this.nome = nome;
 	}
 	
-	public TreeMap<Date, Integer> getTmGiacenzaMese()
+	public TreeMap<Date, Double> getTmGiacenzaMese()
 	{
 		return tmGiacenzaMese;
 	}
 	
-	public void addGiacenza(Date d, int g)
+	public void addGiacenza(Date d, double g)
 	{
 		tmGiacenzaMese.put(d, g);
 	}
 	
-	public void addGiacenzaPolveri(Date d, Date d_prec, int g, int a)
+	public void addGiacenzaPolveri(Date d, Date d_prec, double g, double a)
 	{
-		Integer giacenza_precedente = tmGiacenzaMese.get(d_prec);
+		Double giacenza_precedente = tmGiacenzaMese.get(d_prec);
 		
 		if (giacenza_precedente == null)
 			tmGiacenzaMese.put(d, null);
 		else
 		{
-			int giacenza = g - giacenza_precedente + a;
+			double giacenza = g - giacenza_precedente + a;
 			
 			tmGiacenzaMese.put(d, giacenza);
 		}

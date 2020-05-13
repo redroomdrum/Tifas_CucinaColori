@@ -1,5 +1,6 @@
 package cucinacolorigestione;
 
+import device.utils.CustomLogger;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.stage.Stage;
@@ -22,12 +23,12 @@ import javax.swing.*;
  */
 public class CucinaColoriGestione extends Application
 {
-	public static void main(String[] args) throws Exception
+	public static void main(String[] args)
 	{
 		SwitchDB.getIstance().setDbTifas("tifas");
 		SwitchDB.getIstance().setDbLab("laboratorio");
 		
-		if (args.length > 0) //path del db: solo path della cartella in cui c'è il db, non il file del db
+		if (args != null && args.length > 0) //path del db: solo path della cartella in cui c'è il db, non il file del db
 		{
 			String db_path = "";
 			
@@ -64,16 +65,26 @@ public class CucinaColoriGestione extends Application
 				System.exit(0);
 		}
 		
+		initDati();
+		doLogin();
+	}
+	
+	private void initDati()
+	{
 		FornitoreSing.getInstance(true);
 		MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
+		CustomLogger.getInstance("CucinaColoriGestione");
 		FR_Sing.getInstance();
 		SingADR.getInstance(true);
 		ListaProdottiSing.getInstance();
-		
+	}
+	
+	private void doLogin()
+	{
 		ControllerTemplate controllerTemplate = new ControllerTemplate();
 		
 		controllerTemplate.setFxmlLocation(new FXMLLoader(CucinaColoriGestione.class.getResource("MainGui.fxml")));
-		controllerTemplate.setFormTitle("Cucina Colori v 2.0.2");
+		controllerTemplate.setFormTitle("Cucina Colori v 2.0.4");
 		
 		Login login = new Login();
 		

@@ -10,6 +10,7 @@ public class Prodotto
 	private String classe = "";
 	private String classeSpec = null;
 	private String tipo = "";
+	private Integer silos = null;
 	
 	public String getCodice()
 	{
@@ -89,5 +90,15 @@ public class Prodotto
 	public void setTipo(String tipo)
 	{
 		this.tipo = tipo;
+	}
+	
+	public Integer getSilos()
+	{
+		return silos;
+	}
+	
+	public void setSilos(Integer silos)
+	{
+		this.silos = silos;
 	}
 }

@@ -1,5 +1,6 @@
 package prodotti_giac_premio;
 
+import device.utils.CustomLogger;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -153,6 +154,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -206,6 +208,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) ex,"");
 		}
 	}
 	
@@ -282,6 +285,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) ex,"");
 		}
 	}
 	
@@ -345,6 +349,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) ex,"");
 		}
 		
 		return out;
@@ -377,6 +382,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
 		return out;

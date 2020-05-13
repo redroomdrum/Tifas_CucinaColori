@@ -1,5 +1,6 @@
 package info_prod;
 
+import device.utils.CustomLogger;
 import info_prod.beans.StoricoApertureDati;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -19,7 +20,6 @@ import java.sql.SQLException;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
-import java.time.LocalDateTime;
 import java.util.*;
 
 public class StoricoApertureController implements Initializable
@@ -35,6 +35,8 @@ public class StoricoApertureController implements Initializable
 	private TableView<StoricoApertureTRow> jt_storico;
 	@FXML
 	private TableColumn<StoricoApertureTRow, String> colLotto;
+	@FXML
+	private TableColumn<StoricoApertureTRow, String> colPosizione;
 	@FXML
 	private TableColumn<StoricoApertureTRow, String> colKgAperti;
 	@FXML
@@ -61,6 +63,7 @@ public class StoricoApertureController implements Initializable
 		jt_storico.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 		
 		colLotto.setCellValueFactory(new PropertyValueFactory<>("lotto"));
+		colPosizione.setCellValueFactory(new PropertyValueFactory<>("collocazione"));
 		colKgAperti.setCellValueFactory(new PropertyValueFactory<>("kgAperti"));
 		colDataApertura.setCellValueFactory(new PropertyValueFactory<>("dataApertura"));
 		colDataFine.setCellValueFactory(new PropertyValueFactory<>("dataFine"));
@@ -80,6 +83,7 @@ public class StoricoApertureController implements Initializable
 			StoricoApertureTRow sadtr = new StoricoApertureTRow();
 			
 			sadtr.setLotto(sad.getLotto());
+			sadtr.setCollocazione(sad.getCollocazione());
 			sadtr.setKgAperti(formatter.format(sad.getKgAperti()));
 			sadtr.setDataApertura(dateFunction.localDateTime2String(sad.getDataApertura(), "yyyy-MM-dd HH:mm:ss"));
 			sadtr.setDataFine(dateFunction.localDateTime2String(sad.getDataFine(), "yyyy-MM-dd HH:mm:ss"));
@@ -95,42 +99,44 @@ public class StoricoApertureController implements Initializable
 		try
 		{
 		    ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT lotto, peso_lotto, data_inserimento, data_fine " +
-					"FROM prodotti_uso_cc " +
-					"WHERE id_prodotto = '" + codiceProdotto + "' " +
-					"AND codice_fornitore = '" + codiceFornitore + "' " +
-					"ORDER BY data_inserimento";
-			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
+		    String sql_select = "SELECT lotto, collocazione, SUM(peso_lotto), MIN(data_inserimento), " +
+				    "CASE WHEN MAX(CASE WHEN data_fine IS NULL THEN 1 ELSE 0 END) = 0 " +
+				    "THEN MAX(data_fine) END " +
+				    "FROM prodotti_uso_cc " +
+				    "WHERE id_prodotto = '" + codiceProdotto + "' " +
+				    "AND codice_fornitore = '" + codiceFornitore + "' " +
+				    "GROUP BY lotto, collocazione " +
+				    "ORDER BY MIN(data_inserimento)";
+		    System.out.println(sql_select);
+		    Vector<String> v_par = new Vector<>();
+		    
+		    v_par.add("lotto");
+		    v_par.add("collocazione");
+		    v_par.add("peso_lotto");
+		    v_par.add("data_inserimento");
+		    v_par.add("data_fine");
+		    Vector<Hashtable<String, String>> v_res = con.getResult(sql_select, v_par);
 		    
 		    con.close();
 		    
-		    if (al_res != null && !al_res.isEmpty())
-		    	for (TreeMap<String, String> tm_res : al_res)
+		    if (v_res != null && !v_res.isEmpty())
+		    	for (Hashtable<String, String> ht_res : v_res)
 			    {
-				    StoricoApertureDati sad = getStoricoApertureDati(tm_res.get("lotto"));
+				    StoricoApertureDati sad = new StoricoApertureDati();
 				    
-				    sad.setKgAperti(sad.getKgAperti() + Integer.parseInt(tm_res.get("peso_lotto")));
-				
-				    LocalDateTime ld_inserimento = sad.getDataApertura();
-				    LocalDateTime ld_ins_db = dateFunction.string2LocalDateTime(
-				    		tm_res.get("data_inserimento").split("\\.")[0], "yyyy-MM-dd HH:mm:ss");
+				    sad.setLotto(ht_res.get("lotto"));
+				    sad.setCollocazione(ht_res.get("collocazione"));
+				    sad.setKgAperti(Integer.parseInt(ht_res.get("peso_lotto")));
 				    
-				    if (ld_inserimento == null || ld_ins_db.isBefore(ld_inserimento))
-				    	sad.setDataApertura(ld_ins_db);
+				    if (ht_res.get("data_inserimento") != null)
+					    sad.setDataApertura(dateFunction.string2LocalDateTime(
+							    ht_res.get("data_inserimento").split("\\.")[0], "yyyy-MM-dd HH:mm:ss"));
 				    
-				    if (tm_res.get("data_fine") == null)
-					    sad.setDataFine(null);
-				    else
-				    {
-					    LocalDateTime ld_fine = sad.getDataFine();
-					    LocalDateTime ld_fine_db = dateFunction.string2LocalDateTime(
-							    tm_res.get("data_fine").split("\\.")[0], "yyyy-MM-dd HH:mm:ss");
-					    
-					    if (ld_fine == null || ld_fine_db.isAfter(ld_fine))
-					    	sad.setDataFine(ld_fine_db);
-				    }
+				    if (ht_res.get("data_fine") != null)
+				    	sad.setDataFine(dateFunction.string2LocalDateTime(
+							    ht_res.get("data_fine").split("\\.")[0], "yyyy-MM-dd HH:mm:ss"));
 				    
-				    addOrReplaceClass(sad);
+				    al_dati.add(sad);
 			    }
 		    
 		    al_dati.sort(Comparator.comparing(StoricoApertureDati::getDataApertura));
@@ -138,38 +144,8 @@ public class StoricoApertureController implements Initializable
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
-	}
-	
-	private StoricoApertureDati getStoricoApertureDati(String lotto)
-	{
-		for (StoricoApertureDati storicoApertureDati : al_dati)
-			if (storicoApertureDati.getLotto().equals(lotto))
-				return storicoApertureDati;
-		
-		StoricoApertureDati sad = new StoricoApertureDati();
-		
-		sad.setLotto(lotto);
-		
-		return sad;
-	}
-	
-	private void addOrReplaceClass(StoricoApertureDati sad)
-	{
-		int index2remove = -1;
-		
-		for (int i = 0; i < al_dati.size(); i++)
-			if (al_dati.get(i).getLotto().equals(sad.getLotto()))
-			{
-				index2remove = i;
-				
-				break;
-			}
-		
-		if (index2remove >= 0)
-			al_dati.remove(index2remove);
-		
-		al_dati.add(sad);
 	}
 	
 	public boolean areAperturePresenti()

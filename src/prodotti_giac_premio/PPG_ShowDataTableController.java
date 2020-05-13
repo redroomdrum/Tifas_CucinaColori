@@ -1,5 +1,6 @@
 package prodotti_giac_premio;
 
+import device.utils.CustomLogger;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -94,7 +95,7 @@ public class PPG_ShowDataTableController implements Initializable
 		
 		initTableView();
 		getDatiProdotti();
-		getGiacenzeProdotto(getCurrentYear());
+		getGiacenzeProdotto(Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem()));
 		insertDatiTable();
 	}
 	
@@ -224,6 +225,7 @@ public class PPG_ShowDataTableController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -333,6 +335,7 @@ public class PPG_ShowDataTableController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -369,6 +372,7 @@ public class PPG_ShowDataTableController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 	}
 	
@@ -404,6 +408,7 @@ public class PPG_ShowDataTableController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 	}
 	
@@ -441,12 +446,13 @@ public class PPG_ShowDataTableController implements Initializable
 					
 					for (PPG_ProdottoDati dato : al_dati_prod)
 						if (dato.getCodice().equals(codice) && dato.getFornitore().equals(fornitore))
-							dato.addGiacenza(sdf.parse(tm.get("pg.data_giacenza")), Integer.parseInt(tm.get("pg.qta")));
+							dato.addGiacenza(sdf.parse(tm.get("pg.data_giacenza")), Double.parseDouble(tm.get("pg.qta")));
 				}
 		}
 		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) ex,"");
 		}
 	}
 	
@@ -464,50 +470,51 @@ public class PPG_ShowDataTableController implements Initializable
 			row.setNome(dato.getNome());
 			row.setTotale(dato.getFornitore());
 			
-			TreeMap<Date, Integer> tm_giac = dato.getTmGiacenzaMese();
+			TreeMap<Date, Double> tm_giac = dato.getTmGiacenzaMese();
 			
 			if (!tm_giac.isEmpty())
-				for (Map.Entry<Date, Integer> entry : tm_giac.entrySet())
+				for (Map.Entry<Date, Double> entry : tm_giac.entrySet())
 				{
 					int mese = getMeseByData(sdf.format(entry.getKey()));
+					String valore = entry.getValue().toString().replace(".0", "");
 					
 					switch (mese)
 					{
 						case 1:
-							row.setGennaio(entry.getValue().toString());
+							row.setGennaio(valore);
 							break;
 						case 2:
-							row.setFebbraio(entry.getValue().toString());
+							row.setFebbraio(valore);
 							break;
 						case 3:
-							row.setMarzo(entry.getValue().toString());
+							row.setMarzo(valore);
 							break;
 						case 4:
-							row.setAprile(entry.getValue().toString());
+							row.setAprile(valore);
 							break;
 						case 5:
-							row.setMaggio(entry.getValue().toString());
+							row.setMaggio(valore);
 							break;
 						case 6:
-							row.setGiugno(entry.getValue().toString());
+							row.setGiugno(valore);
 							break;
 						case 7:
-							row.setLuglio(entry.getValue().toString());
+							row.setLuglio(valore);
 							break;
 						case 8:
-							row.setAgosto(entry.getValue().toString());
+							row.setAgosto(valore);
 							break;
 						case 9:
-							row.setSettembre(entry.getValue().toString());
+							row.setSettembre(valore);
 							break;
 						case 10:
-							row.setOttobre(entry.getValue().toString());
+							row.setOttobre(valore);
 							break;
 						case 11:
-							row.setNovembre(entry.getValue().toString());
+							row.setNovembre(valore);
 							break;
 						case 12:
-							row.setDicembre(entry.getValue().toString());
+							row.setDicembre(valore);
 							break;
 						default:
 							break;
@@ -525,9 +532,7 @@ public class PPG_ShowDataTableController implements Initializable
 	@FXML
 	private void annoSelectionChange(ActionEvent event)
 	{
-		String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-		
-		if (sel_anno == null)
+		if (jcb_anno.getSelectionModel().getSelectedItem() == null)
 			return;
 		
 		al_dati_prod = new ArrayList<>();
@@ -582,6 +587,7 @@ public class PPG_ShowDataTableController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -589,11 +595,11 @@ public class PPG_ShowDataTableController implements Initializable
 	{
 		for (PPG_TableTRow row : jt_view_data.getItems())
 			for (String s : row.getListaValoriMesi())
-				if (!s.isEmpty())
+				if (s != null && !s.isEmpty())
 				{
 					try
 					{
-						Integer.parseInt(s);
+						Double.parseDouble(s.replace(",", "."));
 					}
 					catch (NumberFormatException ex)
 					{

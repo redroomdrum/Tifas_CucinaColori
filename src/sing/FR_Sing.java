@@ -1,5 +1,6 @@
 package sing;
 
+import device.utils.CustomLogger;
 import frasi_rischio.beans.FR_Frasi;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
@@ -68,6 +69,7 @@ public class FR_Sing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -102,6 +104,7 @@ public class FR_Sing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	

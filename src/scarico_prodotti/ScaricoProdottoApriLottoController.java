@@ -1,5 +1,6 @@
 package scarico_prodotti;
 
+import device.utils.CustomLogger;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
@@ -123,6 +124,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return -1;
 		}
@@ -200,6 +202,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		{
 			Logging.getInstance("cuc_col").addLogString(
 					"Errore apertura scatole prodotto: " + s_nome.split("-")[0].trim() + " lotto: " + s_info.split("->")[0].trim() + " " + ex.getMessage());
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			ex.printStackTrace();
 		}
 	}
@@ -238,6 +241,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 }

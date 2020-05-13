@@ -1,5 +1,6 @@
 package export_prodotti;
 
+import device.utils.CustomLogger;
 import export_prodotti.beans.ArriviFattureDDTMapKey;
 import export_prodotti.beans.ArriviFattureDDTMapValue;
 import javafx.fxml.FXML;
@@ -110,6 +111,7 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return 2020;
 		}
@@ -220,6 +222,7 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 		
 		return tm_out;
@@ -252,6 +255,7 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		catch (IOException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(e,"");
 		}
 	}
 	

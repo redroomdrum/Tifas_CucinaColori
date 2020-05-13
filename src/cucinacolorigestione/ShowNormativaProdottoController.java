@@ -1,6 +1,7 @@
 package cucinacolorigestione;
 
 import cucinacolorigestione.beans.ProdottiReqDati;
+import device.utils.CustomLogger;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.SelectionMode;
@@ -189,6 +190,7 @@ public class ShowNormativaProdottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
 		return out;

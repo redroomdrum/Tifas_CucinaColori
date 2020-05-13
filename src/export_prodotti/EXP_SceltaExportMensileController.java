@@ -1,5 +1,6 @@
 package export_prodotti;
 
+import device.utils.CustomLogger;
 import export_prodotti.beans.EXP_ProdottoInfo;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -285,6 +286,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -361,6 +363,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -442,6 +445,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -478,6 +482,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
 		return out;
@@ -720,6 +725,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
 }

@@ -1,6 +1,7 @@
 package ordini;
 
 import cucinacolorigestione.beans.Prodotto;
+import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import javafx.beans.value.ObservableValueBase;
 import javafx.collections.FXCollections;
@@ -153,6 +154,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			dialogCreator.showAlertDialog("Errore",
 					"Errore durante il caricamento dei prodotti dell'ordine",
@@ -528,6 +530,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return false;
 		}
@@ -565,6 +568,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return null;
 		}
@@ -594,6 +598,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return false;
 		}
@@ -655,6 +660,7 @@ public class OrdineCreaController implements Initializable
 			catch (SQLException ex)
 			{
 				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 				
 				dialogCreator.showAlertDialog("Errore",
 						"Errore eliminazione prodotto",
@@ -800,6 +806,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			dialogCreator.showAlertDialog("Errore",
 					"Errore eliminazione ordine",
@@ -845,6 +852,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return false;
 		}

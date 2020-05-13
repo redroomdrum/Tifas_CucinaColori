@@ -1,5 +1,6 @@
 package prodotti_giac;
 
+import device.utils.CustomLogger;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -193,6 +194,7 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -248,6 +250,7 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -302,6 +305,7 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
 		return i_out;
@@ -393,6 +397,7 @@ public class GIAC_ShowDataController implements Initializable
 			catch (SQLException ex)
 			{
 				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			}
 		}
 	}
@@ -500,6 +505,7 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return 0;
 		}
@@ -675,6 +681,7 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	

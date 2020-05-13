@@ -1,6 +1,7 @@
 package sing;
 
 import cucinacolorigestione.beans.Prodotto;
+import device.utils.CustomLogger;
 import fornitore.beans.FornitoreProdotto;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
@@ -72,6 +73,7 @@ public class ListaProdottiSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -100,12 +102,16 @@ public class ListaProdottiSing
 			    	prodotto.setClasseSpec(tm_res.get("classe_spec"));
 			    	prodotto.setTipo(tm_res.get("tipo"));
 			    	
+			    	if (tm_res.get("id_progr_cc") != null)
+			    		prodotto.setSilos(Integer.parseInt(tm_res.get("id_progr_cc")));
+			    	
 			    	prodotti_archivio.add(prodotto);
 			    }
 		}
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 	}
 	
@@ -184,6 +190,7 @@ public class ListaProdottiSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return null;
 		}
@@ -224,5 +231,10 @@ public class ListaProdottiSing
 				al_out.add(prodotto);
 		
 		return al_out;
+	}
+	
+	public ArrayList<Prodotto> getListaProdottiArchivio()
+	{
+		return prodotti_archivio;
 	}
 }
