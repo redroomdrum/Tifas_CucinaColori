@@ -12,7 +12,7 @@ public class EXP_Prodotto
 	private String fornitore = "";
 	private String classeSpec = "";
 	private String lotto = "";
-	private int sommaQtaLotto = 0;
+	private double sommaQtaLotto = 0;
 	private HashMap<String, Double> hmDataBolla2Prezzo = new HashMap<>();
 	private Metodi met = new Metodi();
 	private String tipo = "";
@@ -57,12 +57,12 @@ public class EXP_Prodotto
 		this.lotto = lotto;
 	}
 	
-	public int getSommaQtaLotto()
+	public double getSommaQtaLotto()
 	{
 		return sommaQtaLotto;
 	}
 	
-	public void setSommaQtaLotto(int sommaQtaLotto)
+	public void setSommaQtaLotto(double sommaQtaLotto)
 	{
 		this.sommaQtaLotto = sommaQtaLotto;
 	}

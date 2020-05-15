@@ -99,12 +99,12 @@ public class ControlloDDTSing
 				cddt.setLotto(tm_res.get("pi.lotto"));
 				cddt.setNome(tm_res.get("ap.nome"));
 				cddt.setNumeroLotti(Integer.parseInt(tm_res.get("pi.numero_lotti")));
-				cddt.setPesoLotto(Integer.parseInt(tm_res.get("pi.peso_lotto")));
-				cddt.setQtaOrdinata(Integer.parseInt(tm_res.get("po.qta_ordine")));
+				cddt.setPesoLotto(Double.parseDouble(tm_res.get("pi.peso_lotto").replace(",", ".")));
+				cddt.setQtaOrdinata(Double.parseDouble(tm_res.get("po.qta_ordine").replace(",", ".")));
 				cddt.setIdProdottiIn(Integer.parseInt(tm_res.get("pi.id")));
 				
 				if (tm_res.get("pi.prezzo") != null)
-					cddt.setPrezzo(Double.parseDouble(tm_res.get("pi.prezzo")));
+					cddt.setPrezzo(Double.parseDouble(tm_res.get("pi.prezzo").replace(",", ".")));
 				
 				ddt.addOrdineData(cddt);
 				

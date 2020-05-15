@@ -28,7 +28,11 @@ import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.*;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.ResourceBundle;
+import java.util.TreeMap;
 
 public class ResoProdottoController implements Initializable
 {
@@ -135,7 +139,7 @@ public class ResoProdottoController implements Initializable
 					+ "AND po.codice_fornitore = ap2f.codice_fornitore "
 					+ "AND po.codice_prodotto = ap2f.codice_prodotto "
 					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "ORDER BY po.id";
+					+ "ORDER BY po.data_uscita DESC";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -164,7 +168,13 @@ public class ResoProdottoController implements Initializable
 					al_data.add(row);
 				}
 			
-			al_data.sort(Comparator.comparing(StoricoResiTRow::getId));
+			al_data.sort((o1, o2) ->
+			{
+				LocalDateTime ld_o1 = dateFunction.string2LocalDateTime(o1.getDataReso(), "yyyy-MM-dd HH:mm:ss");
+				LocalDateTime ld_o2 = dateFunction.string2LocalDateTime(o2.getDataReso(), "yyyy-MM-dd HH:mm:ss");
+				
+				return ld_o2.compareTo(ld_o1);
+			});
 		}
 		catch (SQLException ex)
 		{

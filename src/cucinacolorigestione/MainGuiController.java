@@ -781,14 +781,11 @@ public class MainGuiController implements Initializable
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String s_sql_giacenza
-					= "SELECT codice_prodotto, SUM(numero_lotti) AS giac "
+			String s_sql_giacenza = "SELECT codice_prodotto, SUM(numero_lotti) AS giac "
 					+ "FROM prodotti_magazzino "
 					+ "GROUP BY codice_prodotto "
 					+ "ORDER BY codice_prodotto";
-			
-			String s_sql_scorta_min
-					= "SELECT codice, nome, (scorta_min_calcolata + qta_ordine_std) AS min_scorta "
+			String s_sql_scorta_min = "SELECT codice, nome, (scorta_min_calcolata + qta_ordine_std) AS min_scorta "
 					+ "FROM archivio_prodotti "
 					+ "WHERE uso = 't' "
 					+ "AND tipo = 'colorante' "
@@ -798,10 +795,12 @@ public class MainGuiController implements Initializable
 					+ "ORDER BY min_scorta DESC";
 			
 			Vector<String> v_par_giac = new Vector<>();
+			
 			v_par_giac.add("codice");
 			v_par_giac.add("scatole");
 			
 			Vector<String> v_par_scorta_min = new Vector<>();
+			
 			v_par_scorta_min.add("codice");
 			v_par_scorta_min.add("nome");
 			v_par_scorta_min.add("scatole");
@@ -837,7 +836,7 @@ public class MainGuiController implements Initializable
 						try
 						{
 							String s_scorta_min = ht_scorta_min.get("scatole");
-							double d_temp = Double.parseDouble(s_scorta_min);
+							double d_temp = Double.parseDouble(s_scorta_min.replace(",", "."));
 							
 							i_scorta_min = met.approssimaIntero(d_temp / 25d, 1);
 						}
@@ -869,7 +868,7 @@ public class MainGuiController implements Initializable
 					try
 					{
 						String s_scorta_min = ht_scorta_min.get("scatole");
-						double d_temp = Double.parseDouble(s_scorta_min);
+						double d_temp = Double.parseDouble(s_scorta_min.replace(",", "."));
 						
 						i_scorta_min = met.approssimaIntero(d_temp / 25d, 1);
 					}

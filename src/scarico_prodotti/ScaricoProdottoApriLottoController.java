@@ -102,8 +102,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			String s_fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(s_nome_fornitore).getCodice();
 			String s_peso_lotto = s_info.split("->")[1];
 			
-			s_peso_lotto = s_peso_lotto.split("Kg")[0];
-			s_peso_lotto = s_peso_lotto.trim();
+			s_peso_lotto = s_peso_lotto.split("Kg")[0].trim();
 			
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT numero_lotti " +
@@ -149,8 +148,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			String s_lotto = s_info.split("->")[0].trim();
 			String s_peso_lotto = s_info.split("->")[1];
 			
-			s_peso_lotto = s_peso_lotto.split("Kg")[0];
-			s_peso_lotto = s_peso_lotto.trim();
+			s_peso_lotto = s_peso_lotto.split("Kg")[0].trim();
 			
 			int i_scatole = Integer.parseInt(jcb_scatole.getSelectionModel().getSelectedItem());
 			int scatole_db = getNumeroScatoleDB();

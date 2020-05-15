@@ -74,7 +74,7 @@ public class EXP_LottiProdotti
 					p2l.setNomeProdotto(nome);
 					
 					if (numero_lotti != null)
-						p2l.setQtaLotto(p2l.getQtaLotto() + Integer.parseInt(numero_lotti));
+						p2l.setQtaLotto(p2l.getQtaLotto() + Double.parseDouble(numero_lotti));
 					
 					if (hm_dati.containsKey(map_key))
 						hm_dati.replace(map_key, p2l);
@@ -126,7 +126,7 @@ public class EXP_LottiProdotti
 					p2l.setNumeroLotto(lotto);
 					
 					if (numero_lotti != null)
-						p2l.setQtaLotto(p2l.getQtaLotto() + Integer.parseInt(numero_lotti));
+						p2l.setQtaLotto(p2l.getQtaLotto() + Double.parseDouble(numero_lotti));
 					
 					if (hm_dati.containsKey(map_key))
 						hm_dati.replace(map_key, p2l);
@@ -145,7 +145,6 @@ public class EXP_LottiProdotti
 	
 	private void createExcel()
 	{
-		
 		File f_out = new File(s_nome_file);
 		XSSFWorkbook wb = new XSSFWorkbook();
 		XSSFSheet sheet = wb.createSheet();

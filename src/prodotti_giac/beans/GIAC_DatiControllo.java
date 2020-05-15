@@ -8,8 +8,8 @@ public class GIAC_DatiControllo
 	private String codiceProdotto = "";
 	private String nomeProdotto = "";
 	private String fornitore = "";
-	private int giacControllo = 0;
-	private int giacDB = 0;
+	private double giacControllo = 0;
+	private double giacDB = 0;
 	private String tsControllo = "";
 	private int mese = -1;
 	private int anno = 0;
@@ -44,22 +44,22 @@ public class GIAC_DatiControllo
 		this.fornitore = fornitore;
 	}
 	
-	public int getGiacControllo()
+	public double getGiacControllo()
 	{
 		return giacControllo;
 	}
 	
-	public void setGiacControllo(int giacControllo)
+	public void setGiacControllo(double giacControllo)
 	{
 		this.giacControllo = giacControllo;
 	}
 	
-	public int getGiacDB()
+	public double getGiacDB()
 	{
 		return giacDB;
 	}
 	
-	public void setGiacDB(int giacDB)
+	public void setGiacDB(double giacDB)
 	{
 		this.giacDB = giacDB;
 	}

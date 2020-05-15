@@ -187,8 +187,8 @@ public class InserimentoArriviController implements Initializable
 				ordiniApertiTRow.setDataOrdine(dateFunction.localDate2String(ordiniData.getDataOrdine(), "yyyy-MM-dd"));
 				ordiniApertiTRow.setCodiceProdotto(ordiniProdotto.getCodice());
 				ordiniApertiTRow.setNomeProdotto(ordiniProdotto.getNome());
-				ordiniApertiTRow.setQtaOrdinata(Integer.toString(ordiniProdotto.getQtaOrdinata()));
-				ordiniApertiTRow.setQtaArrivata(ordiniProdotto.getQtaArrivata() != -1 ? Integer.toString(ordiniProdotto.getQtaArrivata()) : "");
+				ordiniApertiTRow.setQtaOrdinata(Double.toString(ordiniProdotto.getQtaOrdinata()));
+				ordiniApertiTRow.setQtaArrivata(ordiniProdotto.getQtaArrivata() != -1d ? Double.toString(ordiniProdotto.getQtaArrivata()) : "");
 				ordiniApertiTRow.setQtaArrivataI(ordiniProdotto.getQtaArrivata());
 				
 				al_data.add(ordiniApertiTRow);
@@ -261,21 +261,21 @@ public class InserimentoArriviController implements Initializable
 			return;
 		}
 		
-		if (!isNumberOk(peso_lotto))
+		if (!isNumberOkDouble(peso_lotto))
 		{
 			dialogCreator.showAlertDialog("Attenzione",
-					"Formato peso scatola errato\nIl peso della scatola deve essre un numero intero maggiore di zero ",
+					"Formato peso scatola errato\nIl peso della scatola deve essre un numero maggiore di zero ",
 					"", Alert.AlertType.WARNING);
 			
 			return;
 		}
 		
 		OrdiniApertiTRow ordiniApertiTRow = jt_ordini_aperti.getSelectionModel().getSelectedItem();
-		int qta_inserita = Integer.parseInt(num_lotti) * Integer.parseInt(peso_lotto);
-		int qta_max_insert = Integer.parseInt(ordiniApertiTRow.getQtaOrdinata());
+		double qta_inserita = Double.parseDouble(num_lotti) * Double.parseDouble(peso_lotto.replace(",", "."));
+		double qta_max_insert = Double.parseDouble(ordiniApertiTRow.getQtaOrdinata().replace(",", "."));
 		
 		if (!ordiniApertiTRow.getQtaArrivata().isEmpty())
-			qta_max_insert -= Integer.parseInt(ordiniApertiTRow.getQtaArrivata());
+			qta_max_insert -= Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", "."));
 		
 		if (qta_inserita > qta_max_insert && !jb_rimuovi_arrivo.isVisible())
 		{
@@ -301,20 +301,21 @@ public class InserimentoArriviController implements Initializable
 					return;
 				}
 				
-				ordiniApertiTRow.setQtaOrdinata(Integer.toString(qta_inserita));
+				ordiniApertiTRow.setQtaOrdinata(Double.toString(qta_inserita));
 				jt_ordini_aperti.refresh();
 			}
 		}
 		
 		if (jb_rimuovi_arrivo.isVisible())
 		{
-			int new_qta_arrivata = Integer.parseInt(ordiniApertiTRow.getQtaArrivata());
+			double new_qta_arrivata = Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", "."));
 			OrdiniInsProdTRow ordiniInsProdTRow = jt_ordini_inseriti.getSelectionModel().getSelectedItem();
 			
-			new_qta_arrivata -= (Integer.parseInt(ordiniInsProdTRow.getPesoLotto()) * Integer.parseInt(ordiniInsProdTRow.getQtaLotti()));
+			new_qta_arrivata -= (Double.parseDouble(ordiniInsProdTRow.getPesoLotto().replace(",", "."))
+					* Double.parseDouble(ordiniInsProdTRow.getQtaLotti().replace(",", ".")));
 			new_qta_arrivata += qta_inserita;
 			
-			ordiniApertiTRow.setQtaArrivata(Integer.toString(new_qta_arrivata));
+			ordiniApertiTRow.setQtaArrivata(Double.toString(new_qta_arrivata));
 			jt_ordini_aperti.refresh();
 			
 			ordiniInsProdTRow.setPesoLotto(peso_lotto);
@@ -337,17 +338,17 @@ public class InserimentoArriviController implements Initializable
 			
 			jt_ordini_inseriti.getItems().add(ordiniInsProdTRow);
 			
-			int new_qta_arrivata = qta_inserita;
+			double new_qta_arrivata = qta_inserita;
 			
 			if (!ordiniApertiTRow.getQtaArrivata().isEmpty() && !ordiniApertiTRow.getQtaArrivata().equals("-1"))
-				new_qta_arrivata += Integer.parseInt(ordiniApertiTRow.getQtaArrivata());
+				new_qta_arrivata += Double.parseDouble(ordiniApertiTRow.getQtaArrivata());
 			
-			ordiniApertiTRow.setQtaArrivata(Integer.toString(new_qta_arrivata));
+			ordiniApertiTRow.setQtaArrivata(Double.toString(new_qta_arrivata));
 			jt_ordini_aperti.refresh();
 		}
 		
-		int qta_ordine_db = Integer.parseInt(ordiniApertiTRow.getQtaOrdinata());
-		int qta_ordine_ins = Integer.parseInt(ordiniApertiTRow.getQtaArrivata());
+		double qta_ordine_db = Double.parseDouble(ordiniApertiTRow.getQtaOrdinata().replace(",", "."));
+		double qta_ordine_ins = Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", "."));
 		
 		if (qta_ordine_ins > qta_ordine_db)
 		{
@@ -373,7 +374,7 @@ public class InserimentoArriviController implements Initializable
 					return;
 				}
 				
-				ordiniApertiTRow.setQtaOrdinata(Integer.toString(qta_ordine_ins));
+				ordiniApertiTRow.setQtaOrdinata(Double.toString(qta_ordine_ins));
 				jt_ordini_aperti.refresh();
 			}
 		}
@@ -387,6 +388,20 @@ public class InserimentoArriviController implements Initializable
 		try
 		{
 			int i_temp = Integer.parseInt(s);
+			
+			return i_temp > 0;
+		}
+		catch (NumberFormatException e)
+		{
+			return false;
+		}
+	}
+	
+	private boolean isNumberOkDouble(String s)
+	{
+		try
+		{
+			double i_temp = Double.parseDouble(s.replace(",", "."));
 			
 			return i_temp > 0;
 		}
@@ -497,7 +512,7 @@ public class InserimentoArriviController implements Initializable
 		for (OrdiniApertiTRow ordiniApertiTRow : jt_ordini_aperti.getItems())
 			if (ordiniApertiTRow.getAggiorna().getValue())
 			{
-				Integer new_qta_ordine = ordiniQuery.getQtaOrdine(ordiniApertiTRow.getIdOrdine(),
+				Double new_qta_ordine = ordiniQuery.getQtaOrdine(ordiniApertiTRow.getIdOrdine(),
 						ordiniApertiTRow.getCodiceProdotto(),
 						fornitore.getCodice());
 				
@@ -554,15 +569,15 @@ public class InserimentoArriviController implements Initializable
 	{
 		OrdiniInsProdTRow sel_row = jt_ordini_inseriti.getSelectionModel().getSelectedItem();
 		OrdiniApertiTRow ordiniApertiTRow = jt_ordini_aperti.getSelectionModel().getSelectedItem();
-		int qta_arrivata = 0;
+		double qta_arrivata = 0;
 		
 		if (!ordiniApertiTRow.getQtaArrivata().isEmpty())
-			qta_arrivata = Integer.parseInt(ordiniApertiTRow.getQtaArrivata());
+			qta_arrivata = Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", "."));
 		
-		qta_arrivata -= (Integer.parseInt(sel_row.getQtaLotti()) * Integer.parseInt(sel_row.getPesoLotto()));
+		qta_arrivata -= (Double.parseDouble(sel_row.getQtaLotti().replace(",", ".")) * Double.parseDouble(sel_row.getPesoLotto().replace(",", ".")));
 		
 		if (qta_arrivata > 0)
-			ordiniApertiTRow.setQtaArrivata(Integer.toString(qta_arrivata));
+			ordiniApertiTRow.setQtaArrivata(Double.toString(qta_arrivata));
 		else
 			ordiniApertiTRow.setQtaArrivata("");
 		

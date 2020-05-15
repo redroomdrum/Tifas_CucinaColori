@@ -53,7 +53,9 @@ public class CaricaDati
 		}
 		
 		int current_month = calendar.get(Calendar.MONTH) + 1;
+		int current_year = calendar.get(Calendar.YEAR);
 		int month_db = -1;
+		int year_db = -1;
 		
 		try
 		{
@@ -74,6 +76,7 @@ public class CaricaDati
 				if (v_res.get(0).get("MAX(pg.data_giacenza)") == null || v_res.get(0).get("MAX(pg.data_giacenza)").isEmpty())
 					return true;
 				
+				year_db = Integer.parseInt(v_res.get(0).get("MAX(pg.data_giacenza)").split("-")[0].trim());
 				month_db = Integer.parseInt(v_res.get(0).get("MAX(pg.data_giacenza)").split("-")[1].trim());
 			}
 		}
@@ -83,6 +86,9 @@ public class CaricaDati
 			Logging.getInstance("CucinaColori").addLogString("Errore controllo ultima data aggiornamento dati: " + ex.getMessage());
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
+		
+		if (year_db < current_year)
+			return true;
 		
 		return current_month > month_db;
 	}
@@ -171,7 +177,8 @@ public class CaricaDati
 		try
 		{
 			ArrayList<TreeMap<String, String>> al_insert = new ArrayList<>();
-			String data_giac = getCurrentDate();
+			String curr_date = getCurrentDate();
+			String data_giac = curr_date.split("-")[0] + "-" + curr_date.split("-")[1] + "-01";
 			
 			for (SilosData silosData : al_dati)
 			{
@@ -187,7 +194,7 @@ public class CaricaDati
 						
 						tm_insert.put("codice_prodotto", codice_prodotto);
 						tm_insert.put("codice_fornitore", al_fornitore.get(0).getCodice());
-						tm_insert.put("qta", Integer.toString(metodi.approssimaIntero(silosData.getQta(), 1)));
+						tm_insert.put("qta", Double.toString(metodi.approssimaDouble(silosData.getQta(), 2)));
 						tm_insert.put("data_giacenza", data_giac);
 						
 						al_insert.add(tm_insert);

@@ -67,7 +67,7 @@ public class MSDS_Sing
 				String msds_versione = ht.get("ap2f.msds_versione");
 				String msds_data = ht.get("ap2f.msds_data");
 				
-				if (msds_versione != null)
+				if (msds_versione != null && !msds_versione.trim().isEmpty())
 				{
 					ps.setVersione(msds_versione);
 					ps.setData(msds_data, "yyyy-MM-dd");

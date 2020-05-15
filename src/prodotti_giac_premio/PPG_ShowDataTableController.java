@@ -346,7 +346,7 @@ public class PPG_ShowDataTableController implements Initializable
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.nome, ap.codice, f.nome " +
+			String sql_select = "SELECT DISTINCT ap.nome, ap.codice, f.nome " +
 					"FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f, prodotti_giacenza pg " +
 					"WHERE ap.codice = ap2f.codice_prodotto " +
 					"AND ap2f.codice_fornitore = f.codice " +
@@ -446,7 +446,7 @@ public class PPG_ShowDataTableController implements Initializable
 					
 					for (PPG_ProdottoDati dato : al_dati_prod)
 						if (dato.getCodice().equals(codice) && dato.getFornitore().equals(fornitore))
-							dato.addGiacenza(sdf.parse(tm.get("pg.data_giacenza")), Double.parseDouble(tm.get("pg.qta")));
+							dato.addGiacenza(sdf.parse(tm.get("pg.data_giacenza")), Double.parseDouble(tm.get("pg.qta").replace(",", ".")));
 				}
 		}
 		catch (SQLException | ParseException ex)

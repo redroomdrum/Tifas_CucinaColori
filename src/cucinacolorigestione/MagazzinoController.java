@@ -101,15 +101,12 @@ public class MagazzinoController implements Initializable
 		String s_sql_giacenza = "SELECT codice_prodotto, "
 				+ " sum(numero_lotti*peso_lotto) from prodotti_magazzino"
 				+ " group by codice_prodotto ";
-		
+		System.out.println(s_sql_giacenza);
 		Hashtable<String, String> ht_giacenza = new Hashtable<>();
 		
 		try
 		{
 			ConnessionePG con_g = new ConnessionePG(dbTifas);
-			
-			System.out.println(s_sql_giacenza);
-			
 			Vector<Hashtable<String, String>> v_res_g = con_g.getResult(s_sql_giacenza, v_par_g);
 			
 			con_g.close();
@@ -181,11 +178,7 @@ public class MagazzinoController implements Initializable
 			else
 				codice_prodotto_filtro = "";
 			
-			ArrayList<String> al_filtro_codice = new ArrayList<>();
-			
-			for (String s : codice_prodotto_filtro.split(" "))
-				al_filtro_codice.add(s);
-			
+			ArrayList<String> al_filtro_codice = new ArrayList<>(Arrays.asList(codice_prodotto_filtro.split(" ")));
 			String s_filtro_codice = String.join("%", al_filtro_codice);
 			
 			if (!codice_prodotto_filtro.isEmpty())

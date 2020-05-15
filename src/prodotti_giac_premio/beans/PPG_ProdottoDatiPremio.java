@@ -12,8 +12,8 @@ public class PPG_ProdottoDatiPremio
 	private String fornitore = "";
 	private String statoFisico = "";
 	private int premio = -1;
-	private TreeMap<String, Integer> tmGiacenzaMese = new TreeMap<>();
-	private TreeMap<String, Integer> tmArriviMese = new TreeMap<>();
+	private TreeMap<String, Double> tmGiacenzaMese = new TreeMap<>();
+	private TreeMap<String, Double> tmArriviMese = new TreeMap<>();
 	
 	public String getCodice()
 	{
@@ -35,22 +35,22 @@ public class PPG_ProdottoDatiPremio
 		this.nome = nome;
 	}
 	
-	public TreeMap<String, Integer> getTmGiacenzaMese()
+	public TreeMap<String, Double> getTmGiacenzaMese()
 	{
 		return tmGiacenzaMese;
 	}
 	
-	public TreeMap<String, Integer> getTmArriviMese()
+	public TreeMap<String, Double> getTmArriviMese()
 	{
 		return tmArriviMese;
 	}
 	
-	public void addArrivo(String d, int g)
+	public void addArrivo(String d, double g)
 	{
 		tmArriviMese.put(d, g);
 	}
 	
-	public void addGiacenza(String d, int g)
+	public void addGiacenza(String d, double g)
 	{
 		tmGiacenzaMese.put(d, g);
 	}

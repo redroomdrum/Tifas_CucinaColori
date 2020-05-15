@@ -8,10 +8,10 @@ public class InserimentoArriviProdotto
 	private String nome = "";
 	private String lotto = "";
 	private int numeroLotti = -1;
-	private int pesoLotto = -1;
+	private double pesoLotto = -1;
 	private Fornitore fornitore = null;
-	private int qtaOrdinata = -1;
-	private int qtaArrivata = -1;
+	private double qtaOrdinata = -1;
+	private double qtaArrivata = -1;
 	
 	public String getCodice()
 	{
@@ -53,22 +53,22 @@ public class InserimentoArriviProdotto
 		this.fornitore = fornitore;
 	}
 	
-	public int getQtaOrdinata()
+	public double getQtaOrdinata()
 	{
 		return qtaOrdinata;
 	}
 	
-	public void setQtaOrdinata(int qtaOrdinata)
+	public void setQtaOrdinata(double qtaOrdinata)
 	{
 		this.qtaOrdinata = qtaOrdinata;
 	}
 	
-	public int getQtaArrivata()
+	public double getQtaArrivata()
 	{
 		return qtaArrivata;
 	}
 	
-	public void setQtaArrivata(int qtaArrivata)
+	public void setQtaArrivata(double qtaArrivata)
 	{
 		this.qtaArrivata = qtaArrivata;
 	}
@@ -83,12 +83,12 @@ public class InserimentoArriviProdotto
 		this.numeroLotti = numeroLotti;
 	}
 	
-	public int getPesoLotto()
+	public double getPesoLotto()
 	{
 		return pesoLotto;
 	}
 	
-	public void setPesoLotto(int pesoLotto)
+	public void setPesoLotto(double pesoLotto)
 	{
 		this.pesoLotto = pesoLotto;
 	}

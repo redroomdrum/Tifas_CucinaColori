@@ -25,7 +25,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class EXP_ArriviFattureDDTController implements Initializable
@@ -120,7 +119,6 @@ public class EXP_ArriviFattureDDTController implements Initializable
 	private TreeMap<String, String> getDateFiltro(String anno, String mese)
 	{
 		TreeMap<String, String> tm_out = new TreeMap<>();
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		
 		if (mese == null || mese.isEmpty())
 		{
@@ -213,7 +211,7 @@ public class EXP_ArriviFattureDDTController implements Initializable
 			        data.setCodiceProdotto(ht_res.get("pi.codice_prodotto"));
 			        data.setNomeProdotto(ht_res.get("ap.nome"));
 			        data.setPrezzo(Double.parseDouble(ht_res.get("pi.prezzo")));
-			        data.setQta(Integer.parseInt(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)")));
+			        data.setQta(Double.parseDouble(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)").replace(",", ".")));
 			        
 			        al_data.add(data);
 			        tm_out.put(map_key, al_data);

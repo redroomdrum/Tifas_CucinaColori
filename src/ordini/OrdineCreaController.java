@@ -254,13 +254,13 @@ public class OrdineCreaController implements Initializable
 		
 		try
 		{
-			int i_qta_temp = Integer.parseInt(qta);
+			double d_qta_temp = Double.parseDouble(qta.replace(",", "."));
 			
-			if (i_qta_temp <= 0)
+			if (d_qta_temp <= 0)
 			{
 				dialogCreator.showAlertDialog("Attenzione",
 						"Quantità inserita non valida",
-						"La quantità del prodotto deve essere un numero intero maggiore di zero",
+						"La quantità del prodotto deve essere un numero maggiore di zero",
 						Alert.AlertType.WARNING);
 				
 				return;
@@ -270,7 +270,7 @@ public class OrdineCreaController implements Initializable
 		{
 			dialogCreator.showAlertDialog("Attenzione",
 					"Quantità inserita non valida",
-					"La quantità del prodotto deve essere un numero intero maggiore di zero",
+					"La quantità del prodotto deve essere un numero maggiore di zero",
 					Alert.AlertType.WARNING);
 			
 			return;
@@ -360,7 +360,7 @@ public class OrdineCreaController implements Initializable
 		{
 			dialogCreator.showAlertDialog("Attenzione",
 					"Le quantità inserite per certi prodotti non sono valide.\n"
-							+ "Sono accettati solo nuemeri interi maggiori di zero",
+							+ "Sono accettati solo nuemeri maggiori di zero",
 					"", Alert.AlertType.WARNING);
 			
 			return;
@@ -396,7 +396,7 @@ public class OrdineCreaController implements Initializable
 		for (OrdineCreaOrdineTRow row : jt_prod_ins.getItems())
 			if (!insertOrdine(new_order_id,
 					row.getCodice(),
-					Integer.parseInt(row.getQta()),
+					Double.parseDouble(row.getQta().replace(",", ".")),
 					fornitore.getCodice(),
 					utente.getUsername()))
 			{
@@ -456,7 +456,7 @@ public class OrdineCreaController implements Initializable
 		{
 			dialogCreator.showAlertDialog("Attenzione",
 					"Le quantità inserite per certi prodotti non sono valide.\n"
-							+ "Sono accettati solo nuemeri interi maggiori di zero",
+							+ "Sono accettati solo nuemeri maggiori di zero",
 					"", Alert.AlertType.WARNING);
 			
 			return;
@@ -497,9 +497,9 @@ public class OrdineCreaController implements Initializable
 		{
 			try
 			{
-				int i_qta = Integer.parseInt(row.getQta());
+				double d_qta = Double.parseDouble(row.getQta().replace(",", "."));
 				
-				if (i_qta <= 0)
+				if (d_qta <= 0)
 					return false;
 			}
 			catch (NumberFormatException ex)
@@ -574,7 +574,7 @@ public class OrdineCreaController implements Initializable
 		}
 	}
 	
-	private boolean insertOrdine(int id_ordine, String id_prodotto, int qta, String codice_fornitore, String username)
+	private boolean insertOrdine(int id_ordine, String id_prodotto, double qta, String codice_fornitore, String username)
 	{
 		try
 		{
@@ -584,7 +584,7 @@ public class OrdineCreaController implements Initializable
 			
 			tm_row.put("id", Integer.toString(id_ordine));
 			tm_row.put("id_prodotto", id_prodotto);
-			tm_row.put("qta_ordine", Integer.toString(qta));
+			tm_row.put("qta_ordine", Double.toString(qta));
 			tm_row.put("codice_fornitore", codice_fornitore);
 			tm_row.put("utente_inserimento", username);
 			

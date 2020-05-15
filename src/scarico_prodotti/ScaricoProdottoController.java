@@ -23,7 +23,6 @@ import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
-import my.metodi.Logging;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
@@ -172,8 +171,7 @@ public class ScaricoProdottoController implements Initializable
 		setPermessi();
 	}
 	
-	@FXML
-	private void fineLottoSilosBtnClick(MouseEvent event)
+	private void setFineLotto(String posizione)
 	{
 		boolean b_res = dialogCreator.showConfirmDialog("",
 				"Sei sicuro di voler dichiarare terminato questo stock del prodotto?",
@@ -181,44 +179,36 @@ public class ScaricoProdottoController implements Initializable
 		
 		if (b_res)
 		{
-			setDataFineLotto("Silos", true);
+			setDataFineLotto(posizione);
 			getLottiAttuali();
 		}
+	}
+	
+	@FXML
+	private void fineLottoSilosBtnClick(MouseEvent event)
+	{
+		setFineLotto("Silos");
 	}
 	
 	@FXML
 	private void fineLottoManBtnClick(MouseEvent event)
 	{
-		boolean b_res = dialogCreator.showConfirmDialog("",
-				"Sei sicuro di voler dichiarare terminato questo stock del prodotto?",
-				"", "SI", "NO");
-		
-		if (b_res)
-		{
-			setDataFineLotto("Manuale", true);
-			getLottiAttuali();
-		}
+		setFineLotto("Manuale");
 	}
 	
 	@FXML
 	private void fineLottoCisBtnClick(MouseEvent event)
 	{
-		boolean b_res = dialogCreator.showConfirmDialog("",
-				"Sei sicuro di voler dichiarare terminato questo stock del prodotto?",
-				"", "SI", "NO");
-		
-		if (b_res)
-		{
-			setDataFineLotto("Cisterna", true);
-			getLottiAttuali();
-		}
+		setFineLotto("Cisterna");
 	}
 	
 	@FXML
 	private void apriLotto(MouseEvent event)
 	{
-		if (((Button) event.getSource()).isVisible())
-			putLotto(((Button) event.getSource()).getText());
+		Button btn = (Button)event.getSource();
+		
+		if (btn.isVisible())
+			putLotto(btn.getText());
 	}
 	
 	private void putLotto(String s_info)
@@ -309,7 +299,7 @@ public class ScaricoProdottoController implements Initializable
 		}
 	}
 	
-	private void setDataFineLotto(String collocazione, boolean first)
+	private void setDataFineLotto(String collocazione)
 	{
 		OrdineCreaRicercaTRow sel_row = jt_view.getSelectionModel().getSelectedItem();
 		
@@ -321,14 +311,9 @@ public class ScaricoProdottoController implements Initializable
 		try
 		{
 			my.metodi.ConnessionePG con = new my.metodi.ConnessionePG(dbTifas);
-			String sql = "UPDATE prodotti_uso_cc pcc3 ";
-			
-			if (first)
-				sql += "SET data_fine = now() ";
-			else
-				sql += "SET data_fine = data_inserimento + INTERVAL '999 milliseconds' ";
-			
-			sql += "WHERE (pcc3.id_prodotto, pcc3.lotto, pcc3.data_inserimento, pcc3.collocazione) = ("
+			String sql = "UPDATE prodotti_uso_cc pcc3 "
+					+ "SET data_fine = now() "
+					+ "WHERE (pcc3.id_prodotto, pcc3.lotto, pcc3.data_inserimento, pcc3.collocazione) = ("
 					+ "SELECT pcc1.id_prodotto, pcc1.lotto, pcc1.data_inserimento, pcc1.collocazione "
 					+ "FROM prodotti_uso_cc pcc1 "
 					+ "WHERE pcc1.id_prodotto = '" + codice_prodotto + "' "
@@ -344,7 +329,7 @@ public class ScaricoProdottoController implements Initializable
 			con.update(sql);
 			con.close();
 			
-			Logging.getInstance("cuc_col").addLogString("Il lotto del colorante "
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Il lotto del colorante "
 					+ codice_prodotto + " è stato chiuso manualmente");
 		}
 		catch (SQLException ex)
@@ -357,7 +342,6 @@ public class ScaricoProdottoController implements Initializable
 	private void ricercaColorante(String s)
 	{
 		ArrayList<OrdineCreaRicercaTRow> al_row = new ArrayList<>();
-		
 		ArrayList<Prodotto> v_res = lp.getProdottiRicerca(s, true);
 		
 		if (!v_res.isEmpty())
@@ -388,10 +372,9 @@ public class ScaricoProdottoController implements Initializable
 		{
 			String s_col = sel_row.getCodice();
 			String codice_fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice();
-			
-			String s_sql = "SELECT ap.nome, f.nome, ap.codice,pm.lotto,pm.numero_lotti,"
+			String s_sql = "SELECT ap.nome, f.nome, ap.codice, pm.lotto, pm.numero_lotti,"
 					+ " pm.peso_lotto, ap.data_eliminazione_lotto_manuale "
-					+ " FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f,"
+					+ " FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, "
 					+ " fornitore f, prodotti_magazzino pm  "
 					+ " WHERE ap.codice = ap2f.codice_prodotto "
 					+ " AND ap2f.codice_fornitore = f.codice "
@@ -414,7 +397,7 @@ public class ScaricoProdottoController implements Initializable
 				
 				jb_temp.setVisible(true);
 				
-				String s_info = tm_res.get("pm.lotto") + "  ->    " + tm_res.get("pm.peso_lotto") + " Kg   x "
+				String s_info = tm_res.get("pm.lotto") + "  ->  " + tm_res.get("pm.peso_lotto") + " Kg x "
 						+ tm_res.get("pm.numero_lotti") + " pz";
 				
 				jb_temp.setText(s_info);

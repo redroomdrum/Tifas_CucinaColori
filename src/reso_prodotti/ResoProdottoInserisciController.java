@@ -126,7 +126,7 @@ public class ResoProdottoInserisciController implements Initializable
 					
 					rpl.setLotto(tm_res.get("lotto"));
 					rpl.setNumeroLotti(Integer.parseInt(tm_res.get("numero_lotti")));
-					rpl.setPesoLotto(Integer.parseInt(tm_res.get("peso_lotto")));
+					rpl.setPesoLotto(Double.parseDouble(tm_res.get("peso_lotto").replace(",", ".")));
 					
 					al_prod_mag.add(rpl);
 				}
@@ -241,9 +241,10 @@ public class ResoProdottoInserisciController implements Initializable
 			return;
 		
 		int sel_scatole = Integer.parseInt(sel_num_scatole);
-		int peso_scatola = Integer.parseInt(jl_kg_scatola.getText().replace("Peso per scatola: ", "").replace(" Kg", "").trim());
+		double peso_scatola = Double.parseDouble(jl_kg_scatola.getText().replace("Peso per scatola: ", "")
+				.replace(" Kg", "").replace(",", ".").trim().replace(",", "."));
 		
-		jl_peso_tot.setText("Peso totale: " + (sel_scatole * peso_scatola) + " Kg");
+		jl_peso_tot.setText("Peso totale: " + (((double)sel_scatole) * peso_scatola) + " Kg");
 	}
 	
 	@FXML
@@ -261,7 +262,10 @@ public class ResoProdottoInserisciController implements Initializable
 		
 		String lotto = jcb_lotto.getSelectionModel().getSelectedItem();
 		String num_scatole = jcb_num_scatole.getSelectionModel().getSelectedItem();
-		String s_peso_tot = jl_peso_tot.getText().replace("Peso totale: ", "").replace(" Kg", "").trim();
+		String s_peso_tot = jl_peso_tot.getText().replace("Peso totale: ", "")
+				.replace(" Kg", "").replace(",", ".").trim();
+		String s_peso_lotto = jl_kg_scatola.getText().replace("Peso per scatola: ", "")
+				.replace(" Kg", "").replace(",", ".").trim();
 		String num_bolla_reso = jtf_num_bolla.getText().trim();
 		LocalDate data_bolla_reso = jdc_data_bolla.getValue();
 		String motivazione = jta_motivazione.getText().trim();
@@ -289,9 +293,7 @@ public class ResoProdottoInserisciController implements Initializable
 		tm_insert.put("codice_fornitore", tm_prod.get("fornitore"));
 		tm_insert.put("bolla_numero", num_bolla_reso);
 		
-		boolean updateMag = updateProdottiMagazzino(lotto,
-				Integer.parseInt(jl_kg_scatola.getText().replace("Peso per scatola: ", "").replace(" Kg", "").trim()),
-				Integer.parseInt(num_scatole));
+		boolean updateMag = updateProdottiMagazzino(lotto, Double.parseDouble(s_peso_lotto.replace(",", ".")), Integer.parseInt(num_scatole));
 		boolean insertReso = inserisciReso(tm_insert);
 		
 		if (updateMag && insertReso)
@@ -315,7 +317,7 @@ public class ResoProdottoInserisciController implements Initializable
 		}
 	}
 	
-	private boolean updateProdottiMagazzino(String lotto, int peso_lotto, int num_scatole)
+	private boolean updateProdottiMagazzino(String lotto, double peso_lotto, int num_scatole)
 	{
 		try
 		{
@@ -371,7 +373,7 @@ public class ResoProdottoInserisciController implements Initializable
 		}
 	}
 	
-	private boolean hasToDelete(String lotto, int peso_lotto, int num_scatole)
+	private boolean hasToDelete(String lotto, double peso_lotto, int num_scatole)
 	{
 		ResoProdottoLotti rpl = getProdottoMagByLotto(lotto);
 		

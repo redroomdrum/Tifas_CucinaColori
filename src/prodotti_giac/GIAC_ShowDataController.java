@@ -232,15 +232,15 @@ public class GIAC_ShowDataController implements Initializable
 				GIAC_DatiControllo dc = new GIAC_DatiControllo();
 				
 				dc.setCodiceProdotto(tm_res.get("pcg.codice_prodotto"));
-				dc.setGiacControllo(Integer.parseInt(tm_res.get("pcg.giac_controllo")));
-				dc.setGiacDB(Integer.parseInt(tm_res.get("pcg.giac_db")));
+				dc.setGiacControllo(Double.parseDouble(tm_res.get("pcg.giac_controllo").replace(",", ".")));
+				dc.setGiacDB(Double.parseDouble(tm_res.get("pcg.giac_db").replace(",", ".")));
 				dc.setTsControllo(tm_res.get("pcg.ts_controllo"));
 				dc.setMese(Integer.parseInt(tm_res.get("pcg.mese")));
 				dc.setAnno(Integer.parseInt(tm_res.get("pcg.anno")));
 				dc.setNomeProdotto(tm_res.get("ap.nome"));
 				dc.setFornitore(tm_res.get("f.nome"));
 				
-				ArrayList<GIAC_DatiControllo> al = tm_dati_controllo.getOrDefault(codice_prodotto + ";" + codice_fornitore, new ArrayList<GIAC_DatiControllo>());
+				ArrayList<GIAC_DatiControllo> al = tm_dati_controllo.getOrDefault(codice_prodotto + ";" + codice_fornitore, new ArrayList<>());
 				
 				al.add(dc);
 				
@@ -297,7 +297,7 @@ public class GIAC_ShowDataController implements Initializable
 					dp.setCodice(ht.get("pcc.id_prodotto"));
 					dp.setNome(ht.get("ap.nome"));
 					dp.setFornitore(ht.get("f.nome"));
-					dp.setQtaUsata(Integer.parseInt(ht.get("SUM(pcc.peso_lotto)")));
+					dp.setQtaUsata(Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", ".")));
 					
 					tm_prodotti.put(i, dp);
 				}
@@ -321,7 +321,7 @@ public class GIAC_ShowDataController implements Initializable
 				dp.setCodice(ht.get("pcc.id_prodotto"));
 				dp.setFornitore(ht.get("f.nome"));
 				dp.setNome(ht.get("ap.nome"));
-				dp.setQtaUsata(Integer.parseInt(ht.get("SUM(pcc.peso_lotto)")));
+				dp.setQtaUsata(Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", ".")));
 			}
 		
 		return dp;
@@ -349,7 +349,6 @@ public class GIAC_ShowDataController implements Initializable
 						+ "GROUP BY pcc.id_prodotto, ap.nome, f.nome "
 						+ "ORDER BY sum(pcc.peso_lotto) DESC";
 				ArrayList<GIAC_DatiProdotto> al_prodotti_controllo = new ArrayList<>();
-				
 				Vector<Hashtable<String, String>> v_prodotti_totale = con.getResult(sql_select_totale);
 				System.out.println(sql_select_totale);
 				
@@ -483,7 +482,7 @@ public class GIAC_ShowDataController implements Initializable
 		return null;
 	}
 	
-	private int getGiacenzaAttuale(String codice_prodotto, String codice_fornitore)
+	private double getGiacenzaAttuale(String codice_prodotto, String codice_fornitore)
 	{
 		try
 		{
@@ -500,7 +499,7 @@ public class GIAC_ShowDataController implements Initializable
 			if (v_res.isEmpty())
 				return 0;
 			
-			return Integer.parseInt(v_res.get(0).get("SUM(peso_lotto * numero_lotti)"));
+			return Double.parseDouble(v_res.get(0).get("SUM(peso_lotto * numero_lotti)").replace(",", "."));
 		}
 		catch (SQLException ex)
 		{
@@ -541,8 +540,8 @@ public class GIAC_ShowDataController implements Initializable
 				for (GIAC_DatiControllo dc : al)
 					if (isDataOk(dc.getTsControllo()))
 					{
-						row.setGiacEffettiva(Integer.toString(dc.getGiacControllo()));
-						row.setGiacDB(Integer.toString(dc.getGiacDB()));
+						row.setGiacEffettiva(Double.toString(dc.getGiacControllo()));
+						row.setGiacDB(Double.toString(dc.getGiacDB()));
 						
 						trovato = true;
 						
@@ -658,7 +657,7 @@ public class GIAC_ShowDataController implements Initializable
 				
 				if (row.getGiacEffettiva() != null && !row.getGiacEffettiva().isEmpty() && !al_row_compiled.contains(i))
 				{
-					int giac_attuale = getGiacenzaAttuale(row.getCodice(),
+					double giac_attuale = getGiacenzaAttuale(row.getCodice(),
 							FornitoreSing.getInstance(false).getFornitoreByNome(row.getFornitore()).getCodice());
 					
 					String sql_update = "UPDATE prodotti_controllo_giac "
@@ -695,7 +694,7 @@ public class GIAC_ShowDataController implements Initializable
 			{
 				try
 				{
-					Integer.parseInt(val_giac);
+					Double.parseDouble(val_giac.replace(",", "."));
 				}
 				catch (NumberFormatException ex)
 				{

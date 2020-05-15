@@ -1109,10 +1109,10 @@ public class InfoProdottiController implements Initializable
 			
 			if (tm.get("ap.note_1") != null)
 			{
-				if (s_ctw.length() == 0)
+				if (s_ctw.isEmpty())
 					s_ctw = tm.get("ap.note_1");
 				else
-					s_ctw = s_ctw + "\n" + tm.get("ap.note_1");
+					s_ctw += "\n" + tm.get("ap.note_1");
 			}
 			
 			String s_tot = "";
@@ -1248,17 +1248,19 @@ public class InfoProdottiController implements Initializable
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_magazzino = "SELECT DISTINCT lotto "
 					+ " FROM prodotti_magazzino"
-					+ " WHERE codice_prodotto = '" + codice + "' ";
+					+ " WHERE codice_prodotto = '" + codice + "' "
+					+ " AND codice_fornitore = '" + FornitoreSing.getInstance(false).getFornitoreByNome(fornitore).getCodice() + "'";
 			String sql_uso = " SELECT lotto "
 					+ " FROM prodotti_uso_cc "
 					+ " WHERE id_prodotto = '" + codice + "' "
+					+ " AND codice_fornitore = '" + FornitoreSing.getInstance(false).getFornitoreByNome(fornitore).getCodice() + "' "
 					+ " ORDER BY data_inserimento DESC";
-			ArrayList<TreeMap<String, String>> al_res_1 = con.getResultAlTm(sql_magazzino);
-			ArrayList<TreeMap<String, String>> al_res_2 = con.getResultAlTm(sql_uso);
+			ArrayList<TreeMap<String, String>> al_res_mag = con.getResultAlTm(sql_magazzino);
+			ArrayList<TreeMap<String, String>> al_res_uso = con.getResultAlTm(sql_uso);
 			
 			con.close();
 			
-			if (al_res_1.isEmpty() && al_res_2.isEmpty())
+			if (al_res_mag.isEmpty() && al_res_uso.isEmpty())
 			{
 				dialogCreator.showAlertDialog("Attenzione",
 						"Non sono presenti lotti di questo prodotto in magazzino.",
@@ -1268,13 +1270,15 @@ public class InfoProdottiController implements Initializable
 			}
 			else
 			{
-				for (TreeMap<String, String> tm_res : al_res_1)
-					al_lotti.add(tm_res.get("lotto"));
-				
-				TreeMap<String, String> tm_2 = al_res_2.get(0);
-				
-				if (!al_lotti.contains(tm_2.get("lotto")))
-					al_lotti.add(tm_2.get("lotto"));
+				if (!al_res_uso.isEmpty())
+					for (TreeMap<String, String> tm_res : al_res_uso)
+						if (!al_lotti.contains(tm_res.get("lotto")))
+							al_lotti.add(tm_res.get("lotto"));
+						
+				if (!al_res_mag.isEmpty())
+					for (TreeMap<String, String> tm_res : al_res_mag)
+						if (!al_lotti.contains(tm_res.get("lotto")))
+							al_lotti.add(tm_res.get("lotto"));
 			}
 		}
 		catch (SQLException e)

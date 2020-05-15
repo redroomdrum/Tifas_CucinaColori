@@ -6,7 +6,7 @@ public class EXP_Prodotto2Lotto
 	private String nomeProdotto = "";
 	private String fornitore = "";
 	private String numeroLotto = "";
-	private int qtaLotto = 0;
+	private double qtaLotto = 0;
 	
 	public String getCodiceProdotto()
 	{
@@ -48,12 +48,12 @@ public class EXP_Prodotto2Lotto
 		this.numeroLotto = numeroLotto;
 	}
 	
-	public int getQtaLotto()
+	public double getQtaLotto()
 	{
 		return qtaLotto;
 	}
 	
-	public void setQtaLotto(int qtaLotto)
+	public void setQtaLotto(double qtaLotto)
 	{
 		this.qtaLotto = qtaLotto;
 	}

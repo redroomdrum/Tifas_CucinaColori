@@ -4,7 +4,7 @@ public class ArriviFattureDDTMapValue
 {
 	private String codiceProdotto = "";
 	private String nomeProdotto = "";
-	private Integer qta = null;
+	private Double qta = null;
 	private Double prezzo = null;
 	
 	public String getCodiceProdotto()
@@ -27,12 +27,12 @@ public class ArriviFattureDDTMapValue
 		this.nomeProdotto = nomeProdotto;
 	}
 	
-	public Integer getQta()
+	public Double getQta()
 	{
 		return qta;
 	}
 	
-	public void setQta(Integer qta)
+	public void setQta(Double qta)
 	{
 		this.qta = qta;
 	}

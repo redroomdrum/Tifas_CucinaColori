@@ -7,7 +7,7 @@ public class ResoProdottoLotti
 {
 	private String lotto = "";
 	private int numeroLotti = -1;
-	private int pesoLotto = -1;
+	private double pesoLotto = -1;
 	
 	public String getLotto()
 	{
@@ -29,12 +29,12 @@ public class ResoProdottoLotti
 		this.numeroLotti = numeroLotti;
 	}
 	
-	public int getPesoLotto()
+	public double getPesoLotto()
 	{
 		return pesoLotto;
 	}
 	
-	public void setPesoLotto(int pesoLotto)
+	public void setPesoLotto(double pesoLotto)
 	{
 		this.pesoLotto = pesoLotto;
 	}

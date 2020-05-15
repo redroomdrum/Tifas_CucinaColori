@@ -101,7 +101,7 @@ public class PrezzoProdottiController implements Initializable
 			return;
 		}
 		
-		if (s_prezzo == null || s_prezzo.isEmpty())
+		if (s_prezzo.isEmpty())
 		{
 			dialogCreator.showAlertDialog("Attenzione",
 					"Prezzo mancante",

@@ -6,7 +6,7 @@ public class StoricoApertureDati
 {
 	private String lotto = "";
 	private String collocazione = "";
-	private int kgAperti = 0;
+	private double kgAperti = 0;
 	private LocalDateTime dataApertura = null;
 	private LocalDateTime dataFine = null;
 	
@@ -20,12 +20,12 @@ public class StoricoApertureDati
 		this.lotto = lotto;
 	}
 	
-	public int getKgAperti()
+	public double getKgAperti()
 	{
 		return kgAperti;
 	}
 	
-	public void setKgAperti(int kgAperti)
+	public void setKgAperti(double kgAperti)
 	{
 		this.kgAperti = kgAperti;
 	}

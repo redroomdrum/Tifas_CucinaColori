@@ -8,7 +8,7 @@ public class GIAC_DatiProdotto
 	private String codice = "";
 	private String nome = "";
 	private String fornitore = "";
-	private int qtaUsata = 0;
+	private double qtaUsata = 0;
 	
 	public String getCodice()
 	{
@@ -40,12 +40,12 @@ public class GIAC_DatiProdotto
 		this.fornitore = fornitore;
 	}
 	
-	public int getQtaUsata()
+	public double getQtaUsata()
 	{
 		return qtaUsata;
 	}
 	
-	public void setQtaUsata(int qtaUsata)
+	public void setQtaUsata(double qtaUsata)
 	{
 		this.qtaUsata = qtaUsata;
 	}

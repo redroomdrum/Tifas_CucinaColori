@@ -77,19 +77,19 @@ public class ControlloDDTProdottoController implements Initializable
 	@FXML
 	private void confermaBtnClick(MouseEvent event)
 	{
-		String qta_ordine = jta_qta_ordine.getText().trim();
+		String qta_ordine = jta_qta_ordine.getText().trim().replace(",", ".");
 		String prezzo = jtf_prezzo.getText().trim().replace(",", ".");
 		
 		if (!qta_ordine.equals(dataView.getQtaOrdine()))
 		{
 			try
 			{
-				Integer.parseInt(qta_ordine);
+				Double.parseDouble(qta_ordine);
 			}
 			catch (NumberFormatException e)
 			{
 				dialogCreator.showAlertDialog("Attenzione",
-						"La nuova quantità dell'ordine deve essere un numero intero",
+						"La nuova quantità dell'ordine deve essere un numero",
 						"", Alert.AlertType.WARNING);
 				
 				return;
@@ -115,7 +115,7 @@ public class ControlloDDTProdottoController implements Initializable
 			catch (NumberFormatException ex)
 			{
 				dialogCreator.showAlertDialog("Attenzione",
-						"Il nuovo valore del prezzo deve essere un numero decimale",
+						"Il nuovo valore del prezzo deve essere un numero",
 						"", Alert.AlertType.WARNING);
 				
 				return;

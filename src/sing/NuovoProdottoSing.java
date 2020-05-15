@@ -169,41 +169,34 @@ public class NuovoProdottoSing
 	
 	public String getNewCodiceProdottoFiltrato(String tipo, String classe, String classe_spec)
 	{
-		if (tipo.equals("colorante"))
-			return getCodiceColoranteFiltrato(classe, classe_spec);
+		String start_codice = null;
 		
-		return getCodiceProdottoFiltrato(tipo, classe, classe_spec);
-	}
-	
-	private String getCodiceColoranteFiltrato(String classe, String classe_spec)
-	{
-		ArrayList<Prodotto> al_prodotti = listaProdottiSing.getListaProdottiFiltro("colorante", classe, classe_spec, null);
+		if (!tipo.equals("colorante"))
+			start_codice = getInizialeCodice(tipo, classe, classe_spec);
 		
-		if (al_prodotti.isEmpty())
-			return null;
-		
-		AP_Codifica ap_codifica = getAPCodificaByClassiProd("colorante", classe, classe_spec);
-		String codice_prod = Integer.toString(getMaxCodiceColorante(ap_codifica) + 1);
-		
-		while (listaProdottiSing.isProdottoPresente(codice_prod) && !isCodiceProdOk(codice_prod, ap_codifica))
-			codice_prod = Integer.toString(Integer.parseInt(codice_prod) + 1);
-		
-		return codice_prod;
-	}
-	
-	private String getCodiceProdottoFiltrato(String tipo, String classe, String classe_spec)
-	{
-		String start_codice = getInizialeCodice(tipo, classe, classe_spec);
 		ArrayList<Prodotto> al_prodotti = listaProdottiSing.getListaProdottiFiltro(tipo, classe, classe_spec, start_codice);
 		
 		if (al_prodotti.isEmpty())
 			return null;
 		
-		String codice_prod = start_codice + (getMaxCodiceProdotto(start_codice, al_prodotti) + 1);
+		AP_Codifica ap_codifica = getAPCodificaByClassiProd(tipo, classe, classe_spec);
+		String codice_prod = "";
+		
+		if (tipo.equals("colorante"))
+		{
+			codice_prod = Integer.toString(getMaxCodiceColorante(ap_codifica) + 1);
+			
+			while (listaProdottiSing.isProdottoPresente(codice_prod) && !isCodiceProdOk(codice_prod, ap_codifica))
+				codice_prod = Integer.toString(Integer.parseInt(codice_prod) + 1);
+			
+			return codice_prod;
+		}
+		
+		codice_prod = start_codice + (getMaxCodiceColorante(ap_codifica) + 1);
 		
 		while (listaProdottiSing.isProdottoPresente(codice_prod))
 			codice_prod = start_codice + (Integer.parseInt(codice_prod.replace(start_codice, "")) + 1);
-			
+		
 		return getCodiceProdottoCorretto(codice_prod, start_codice);
 	}
 	
@@ -238,24 +231,14 @@ public class NuovoProdottoSing
 	private int getMaxCodiceColorante(AP_Codifica ap_codifica)
 	{
 		if (ap_codifica != null)
-			return Integer.parseInt(ap_codifica.getCodiceMinimo());
-		
-		return -1;
-	}
-	
-	private int getMaxCodiceProdotto(String iniziale, ArrayList<Prodotto> al_prodotti)
-	{
-		int curr_max = 0;
-		
-		for (Prodotto prodotto : al_prodotti)
 		{
-			int codice = Integer.parseInt(prodotto.getCodice().replace(iniziale, ""));
+			if (ap_codifica.getTipo().equals("colorante"))
+				return Integer.parseInt(ap_codifica.getCodiceMinimo());
 			
-			if (codice > curr_max)
-				curr_max = codice;
+			return Integer.parseInt(ap_codifica.getCodiceMinimo().replace(ap_codifica.getCodiceLimite(), ""));
 		}
 		
-		return curr_max;
+		return -1;
 	}
 	
 	private String getInizialeCodice(String tipo, String classe, String classe_spec)
@@ -363,25 +346,22 @@ public class NuovoProdottoSing
 	
 	private void updateProdottiCodifica(String tipo, String classe, String classe_spec, String codice_prod)
 	{
-		if (tipo.equals("colorante"))
+		try
 		{
-			try
-			{
-				ConnessionePG con = new ConnessionePG(dbTifas);
-				String sql_update = "UPDATE archivio_prodotti_codifica " +
-						"SET codice_minimo = '" + codice_prod + "' " +
-						"WHERE tipo = '" + tipo + "' " +
-						"AND classe = '" + classe + "' " +
-						"AND classe_spec = '" + classe_spec + "'";
-				
-				con.update(sql_update);
-				con.close();
-			}
-			catch (SQLException e)
-			{
-				e.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
-			}
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_update = "UPDATE archivio_prodotti_codifica " +
+					"SET codice_minimo = '" + codice_prod + "' " +
+					"WHERE tipo = '" + tipo + "' " +
+					"AND classe = '" + classe + "' " +
+					"AND classe_spec = '" + classe_spec + "'";
+			
+			con.update(sql_update);
+			con.close();
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e, "");
 		}
 	}
 	

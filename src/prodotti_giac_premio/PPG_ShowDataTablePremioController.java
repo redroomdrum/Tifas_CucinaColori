@@ -200,7 +200,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					if (isDataOk(d_data))
 						for (PPG_ProdottoDatiPremio dato : al_dati_prod)
 							if (dato.getCodice().equals(codice))
-								dato.addGiacenza(sdf.format(d_data), Integer.parseInt(ht.get("qta")));
+								dato.addGiacenza(sdf.format(d_data), Double.parseDouble(ht.get("qta").replace(",", ".")));
 				}
 			
 			con.close();
@@ -254,7 +254,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					String codice = tm_res.get("codice_prodotto");
 					String s_data = tm_res.get("data_giacenza");
 					Date d_data = sdf.parse(s_data);
-					int qta = Integer.parseInt(tm_res.get("qta"));
+					double qta = Double.parseDouble(tm_res.get("qta").replace(",", "."));
 					
 					if (isDataOk(d_data))
 						for (PPG_ProdottoDatiPremio dato : al_dati_prod)
@@ -270,10 +270,10 @@ public class PPG_ShowDataTablePremioController implements Initializable
 										+ "GROUP BY id_prodotto";
 								System.out.println(sql_select_aperti);
 								Vector<Hashtable<String, String>> v_res_aperti = con.getResult(sql_select_aperti);
-								int tot_aperti = 0;
+								double tot_aperti = 0;
 								
 								if (!v_res_aperti.isEmpty())
-									tot_aperti = Integer.parseInt(v_res_aperti.get(0).get("SUM(peso_lotto)"));
+									tot_aperti = Double.parseDouble(v_res_aperti.get(0).get("SUM(peso_lotto)").replace(",", "."));
 								
 								dato.addArrivo(sdf.format(d_data), tot_aperti);
 								dato.addGiacenza(sdf.format(d_data), qta);
@@ -321,43 +321,9 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		return sdf.format(c.getTime());
 	}
 	
-	private Integer getGiacByMesePolveri(String mese, String codice)
+	private Double getGiacByMeseLiquidi(String mese, String codice)
 	{
-		Integer out = null;
-		
-		try
-		{
-			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT SUM(peso_lotto) "
-					+ "FROM prodotti_uso_cc "
-					+ "WHERE id_prodotto = '" + codice + "' "
-					+ "AND data_inserimento >= '" + mese + " 00:00:00' "
-					+ "AND data_inserimento <= '" + getDataFineMese(sdf.parse(mese)) + " 23:59:59'";
-			Vector<Hashtable<String, String>> al_res = con.getResult(sql_select);
-			
-			con.close();
-			
-			if (!al_res.isEmpty())
-			{
-				Hashtable<String, String> tm_res = al_res.get(0);
-				String qta = tm_res.get("SUM(peso_lotto)");
-				
-				if (qta != null)
-					out = Integer.parseInt(qta);
-			}
-		}
-		catch (SQLException | ParseException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) ex,"");
-		}
-		
-		return out;
-	}
-	
-	private Integer getGiacByMeseLiquidi(String mese, String codice)
-	{
-		Integer out = null;
+		Double out = null;
 		
 		try
 		{
@@ -376,7 +342,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 				String qta = tm_res.get("SUM(qta)");
 				
 				if (qta != null)
-					out = Integer.parseInt(qta);
+					out = Double.parseDouble(qta.replace(",", "."));
 			}
 		}
 		catch (SQLException ex)
@@ -416,34 +382,34 @@ public class PPG_ShowDataTablePremioController implements Initializable
 			for (int i = 0; i < 12; i++)
 				v_row.add("");
 			
-			TreeMap<String, Integer> tm_giac = dato.getTmGiacenzaMese();
+			TreeMap<String, Double> tm_giac = dato.getTmGiacenzaMese();
 			
 			if (!tm_giac.isEmpty())
 			{
 				if (dato.getStatoFisico().equals("polvere"))
 				{
-					for (Map.Entry<String, Integer> entry : tm_giac.entrySet())
+					for (Map.Entry<String, Double> entry : tm_giac.entrySet())
 					{
 						int mese = getMeseByData(entry.getKey());
-						int giac_attuale = entry.getValue();
+						double giac_attuale = entry.getValue();
 						
 						v_row.set(mese + 1, giac_attuale + "");
 					}
 				}
 				else if (dato.getStatoFisico().equals("liquido"))
 				{
-					TreeMap<String, Integer> tm_arrivi = dato.getTmArriviMese();
+					TreeMap<String, Double> tm_arrivi = dato.getTmArriviMese();
 					
-					for (Map.Entry<String, Integer> entry : tm_giac.entrySet())
+					for (Map.Entry<String, Double> entry : tm_giac.entrySet())
 					{
 						int mese = getMeseByData(entry.getKey());
-						int arrivo = 0;
+						Double arrivo = 0d;
 						
 						if (tm_arrivi != null && !tm_arrivi.isEmpty() && tm_arrivi.get(entry.getKey()) != null)
 							arrivo = tm_arrivi.get(entry.getKey());
 						
-						int giac_attuale = entry.getValue();
-						Integer giac_precedente = tm_giac.get(getPrecMonth(entry.getKey()));
+						Double giac_attuale = entry.getValue();
+						Double giac_precedente = tm_giac.get(getPrecMonth(entry.getKey()));
 						
 						if (giac_precedente == null)
 							giac_precedente = getGiacByMeseLiquidi(getPrecMonth(entry.getKey()), dato.getCodice());
@@ -456,7 +422,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 								v_row.set(mese + 1, "");
 							else
 							{
-								int giac = giac_precedente + arrivo - giac_attuale;
+								double giac = giac_precedente + arrivo - giac_attuale;
 								
 								v_row.set(mese + 1, giac + "");
 							}
@@ -492,13 +458,13 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		return al_out;
 	}
 	
-	private int getSommaMesi(ArrayList<String> al_mesi)
+	private double getSommaMesi(ArrayList<String> al_mesi)
 	{
 		int out = 0;
 		
 		for (String s : al_mesi)
 			if (!s.equals(""))
-				out += Integer.parseInt(s);
+				out += Double.parseDouble(s);
 		
 		return out;
 	}
@@ -516,10 +482,10 @@ public class PPG_ShowDataTablePremioController implements Initializable
 			return s_cella;
 		else if (!s_cella.isEmpty() && !s_val.isEmpty())
 		{
-			int i_cella = Integer.parseInt(s_cella);
-			int i_val = Integer.parseInt(s_val);
+			double i_cella = Double.parseDouble(s_cella);
+			double i_val = Double.parseDouble(s_val);
 			
-			return Integer.toString(i_cella + i_val);
+			return Double.toString(i_cella + i_val);
 		}
 		
 		return "";
@@ -538,7 +504,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		for (Map.Entry<Integer, ArrayList<Integer>> entry : tm_premio2riga.entrySet())
 		{
 			ArrayList<Integer> al_indici_righe = entry.getValue();
-			int totale_riga = 0;
+			double totale_riga = 0;
 			String s_codice = "";
 			String s_nome = "";
 			String s_gennaio = "";
@@ -684,7 +650,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 			row.setOttobre(s_ottobre);
 			row.setNovembre(s_novembre);
 			row.setDicembre(s_dicembre);
-			row.setTotale(Integer.toString(totale_riga));
+			row.setTotale(Double.toString(totale_riga));
 			
 			al_row.add(row);
 		}

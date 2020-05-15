@@ -6,7 +6,7 @@ import javafx.beans.property.SimpleStringProperty;
 public class OrdiniApertiTRow
 {
     private int idOrdine = -1;
-    private int qtaArrivataI = -1;
+    private double qtaArrivataI = -1;
     private SimpleStringProperty numeroOrdine = new SimpleStringProperty("");
     private SimpleStringProperty dataOrdine = new SimpleStringProperty("");
     private SimpleStringProperty codiceProdotto = new SimpleStringProperty("");
@@ -25,12 +25,12 @@ public class OrdiniApertiTRow
 	this.idOrdine = idOrdine;
     }
 
-    public int getQtaArrivataI()
+    public double getQtaArrivataI()
     {
 	return qtaArrivataI;
     }
 
-    public void setQtaArrivataI(int qtaArrivataI)
+    public void setQtaArrivataI(double qtaArrivataI)
     {
 	this.qtaArrivataI = qtaArrivataI;
     }

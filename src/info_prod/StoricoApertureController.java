@@ -17,9 +17,6 @@ import my.metodi.SwitchDB;
 
 import java.net.URL;
 import java.sql.SQLException;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.text.NumberFormat;
 import java.util.*;
 
 public class StoricoApertureController implements Initializable
@@ -72,11 +69,6 @@ public class StoricoApertureController implements Initializable
 	private void insertTableDati()
 	{
 		ArrayList<StoricoApertureTRow> al_data = new ArrayList<>();
-		DecimalFormat formatter = (DecimalFormat) NumberFormat.getInstance(Locale.ITALIAN);
-		DecimalFormatSymbols symbols = formatter.getDecimalFormatSymbols();
-		
-		symbols.setGroupingSeparator('.');
-		formatter.setDecimalFormatSymbols(symbols);
 		
 		for (StoricoApertureDati sad : al_dati)
 		{
@@ -84,7 +76,7 @@ public class StoricoApertureController implements Initializable
 			
 			sadtr.setLotto(sad.getLotto());
 			sadtr.setCollocazione(sad.getCollocazione());
-			sadtr.setKgAperti(formatter.format(sad.getKgAperti()));
+			sadtr.setKgAperti(Double.toString(sad.getKgAperti()));
 			sadtr.setDataApertura(dateFunction.localDateTime2String(sad.getDataApertura(), "yyyy-MM-dd HH:mm:ss"));
 			sadtr.setDataFine(dateFunction.localDateTime2String(sad.getDataFine(), "yyyy-MM-dd HH:mm:ss"));
 			
@@ -126,7 +118,7 @@ public class StoricoApertureController implements Initializable
 				    
 				    sad.setLotto(ht_res.get("lotto"));
 				    sad.setCollocazione(ht_res.get("collocazione"));
-				    sad.setKgAperti(Integer.parseInt(ht_res.get("peso_lotto")));
+				    sad.setKgAperti(Double.parseDouble(ht_res.get("peso_lotto").replace(",", ".")));
 				    
 				    if (ht_res.get("data_inserimento") != null)
 					    sad.setDataApertura(dateFunction.string2LocalDateTime(

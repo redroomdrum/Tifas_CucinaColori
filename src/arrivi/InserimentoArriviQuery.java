@@ -63,10 +63,10 @@ public class InserimentoArriviQuery
 					ordiniProdotto.setCodice(ht_res.get("po.id_prodotto"));
 					ordiniProdotto.setNome(ht_res.get("ap.nome"));
 					ordiniProdotto.setFornitore(fornitore);
-					ordiniProdotto.setQtaOrdinata(Integer.parseInt(ht_res.get("po.qta_ordine")));
+					ordiniProdotto.setQtaOrdinata(Double.parseDouble(ht_res.get("po.qta_ordine").replace(",", ".")));
 					
 					if (ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)") != null)
-						ordiniProdotto.setQtaArrivata(Integer.parseInt(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)")));
+						ordiniProdotto.setQtaArrivata(Double.parseDouble(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)").replace(",", ".")));
 						
 					ordiniData.addProdotto(ordiniProdotto);
 					
@@ -159,7 +159,7 @@ public class InserimentoArriviQuery
 		}
 	}
 	
-	public boolean updateQtaOrdine(int id_ordine, int new_qta, String codice_prodotto, String codice_fornitore)
+	public boolean updateQtaOrdine(int id_ordine, double new_qta, String codice_prodotto, String codice_fornitore)
 	{
 		try
 		{
@@ -184,7 +184,7 @@ public class InserimentoArriviQuery
 		}
 	}
 	
-	public Integer getQtaOrdine(int id_ordine, String codice_prodotto, String codice_fornitore)
+	public Double getQtaOrdine(int id_ordine, String codice_prodotto, String codice_fornitore)
 	{
 		try
 		{
@@ -206,7 +206,7 @@ public class InserimentoArriviQuery
 			if (ht_res.get("SUM(numero_lotti * peso_lotto)") == null || ht_res.get("SUM(numero_lotti * peso_lotto)").isEmpty())
 				return null;
 			
-			return Integer.parseInt(ht_res.get("SUM(numero_lotti * peso_lotto)"));
+			return Double.parseDouble(ht_res.get("SUM(numero_lotti * peso_lotto)").replace(",", "."));
 		}
 		catch (SQLException e)
 		{

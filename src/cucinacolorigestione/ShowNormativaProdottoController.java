@@ -264,7 +264,7 @@ public class ShowNormativaProdottoController implements Initializable
 							return true;
 						break;
 					default:
-						break;
+						return false;
 				}
 			}
 		

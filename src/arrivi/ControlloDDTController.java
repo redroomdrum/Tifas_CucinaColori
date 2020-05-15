@@ -292,18 +292,18 @@ public class ControlloDDTController implements Initializable
 			row.setNumOrdine(Integer.toString(ordine.getIdOrdine()));
 			row.setCodice(ordine.getCodice());
 			row.setNome(ordine.getNome());
-			row.setQtaOrdine(formatter.format(ordine.getQtaOrdinata()));
+			row.setQtaOrdine(Double.toString(ordine.getQtaOrdinata()));
 			row.setLotto(ordine.getLotto());
 			row.setNumLotti(Integer.toString(ordine.getNumeroLotti()));
-			row.setPesoLotto(formatter.format(ordine.getPesoLotto()));
-			row.setQtaArrivata(formatter.format(ordine.getNumeroLotti() * ordine.getPesoLotto()));
-			row.setPrezzoKg(ordine.getPrezzo() != null ? formatter.format(ordine.getPrezzo()) : "");
+			row.setPesoLotto(Double.toString(ordine.getPesoLotto()));
+			row.setQtaArrivata(Double.toString(((double)ordine.getNumeroLotti()) * ordine.getPesoLotto()));
+			row.setPrezzoKg(ordine.getPrezzo() != null ? Double.toString(ordine.getPrezzo()) : "");
 			
 			String s_totale = "";
 			
 			if (ordine.getPrezzo() != null)
 			{
-				double d_totale = ordine.getPrezzo() * ((double) (ordine.getNumeroLotti() * ordine.getPesoLotto()));
+				double d_totale = ordine.getPrezzo() * (((double)ordine.getNumeroLotti()) * ordine.getPesoLotto());
 				
 				s_totale = formatter.format(d_totale);
 				d_tot_prezzo += d_totale;
@@ -429,6 +429,10 @@ public class ControlloDDTController implements Initializable
 			}
 			
 			stage_new.showAndWait();
+			
+			controlloDDTSing = ControlloDDTSing.getInstance(true);
+			jt_ddt_spec.getItems().clear();
+			jtDDTMouseClick(event);
 		}
 		catch (IOException ex)
 		{

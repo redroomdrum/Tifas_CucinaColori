@@ -14,8 +14,8 @@ public class ControlloDDTOrdine
 	private String nome = "";
 	private String lotto = "";
 	private int numeroLotti = -1;
-	private int pesoLotto = -1;
-	private int qtaOrdinata = -1;
+	private double pesoLotto = -1;
+	private double qtaOrdinata = -1;
 	private Double prezzo = null;
 	
 	public Integer getIdProdottiIn()
@@ -88,22 +88,22 @@ public class ControlloDDTOrdine
 		this.numeroLotti = numeroLotti;
 	}
 	
-	public int getPesoLotto()
+	public double getPesoLotto()
 	{
 		return pesoLotto;
 	}
 	
-	public void setPesoLotto(int pesoLotto)
+	public void setPesoLotto(double pesoLotto)
 	{
 		this.pesoLotto = pesoLotto;
 	}
 	
-	public int getQtaOrdinata()
+	public double getQtaOrdinata()
 	{
 		return qtaOrdinata;
 	}
 	
-	public void setQtaOrdinata(int qtaOrdinata)
+	public void setQtaOrdinata(double qtaOrdinata)
 	{
 		this.qtaOrdinata = qtaOrdinata;
 	}

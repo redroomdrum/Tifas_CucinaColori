@@ -245,7 +245,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 			{
 				String id_prodotto = ht.get("id_prodotto");
 				String fornitore = ht.get("fornitore");
-				Double d_qta = Double.parseDouble(ht.get("qta"));
+				Double d_qta = Double.parseDouble(ht.get("qta").replace(",", "."));
 				EXP_ProdottoInfo pi = hm_dati.get(getMapKeyByCode(id_prodotto, fornitore));
 				
 				if (pi != null)
@@ -262,7 +262,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 			{
 				String id_prodotto = ht.get("id_prodotto");
 				String fornitore = ht.get("fornitore");
-				Double d_qta = Double.parseDouble(ht.get("qta"));
+				Double d_qta = Double.parseDouble(ht.get("qta").replace(",", "."));
 				EXP_ProdottoInfo pi = hm_dati.get(getMapKeyByCode(id_prodotto, fornitore));
 				
 				if (pi != null)
@@ -316,7 +316,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 				String codice_prodotto = tm_res.get("pg.codice_prodotto");
 				String fornitore = tm_res.get("f.nome");
 				Date data_giacenza = getDateFromString(tm_res.get("pg.data_giacenza"));
-				double qta = Double.parseDouble(tm_res.get("pg.qta"));
+				double qta = Double.parseDouble(tm_res.get("pg.qta").replace(",", "."));
 				TreeMap<Date, Double> tm = hm_giac.getOrDefault(
 						codice_prodotto + ";" + fornitore, new TreeMap<>());
 				
@@ -398,7 +398,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 				String codice_prodotto = tm_res.get("pg.codice_prodotto");
 				String fornitore = tm_res.get("f.nome");
 				Date data_giacenza = getDateFromString(tm_res.get("pg.data_giacenza"));
-				double qta = Double.parseDouble(tm_res.get("pg.qta"));
+				double qta = Double.parseDouble(tm_res.get("pg.qta").replace(",", "."));
 				TreeMap<Date, Double> tm = hm_giac.getOrDefault(
 						codice_prodotto + ";" + fornitore, new TreeMap<>());
 				
@@ -474,7 +474,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 				double d_qta = 0;
 				
 				if (ht.get("SUM(pcc.peso_lotto)") != null)
-					d_qta = Double.parseDouble(ht.get("SUM(pcc.peso_lotto)"));
+					d_qta = Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", "."));
 				
 				out.put(codice_prodotto + ";" + fornitore, d_qta);
 			}
