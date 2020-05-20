@@ -10,16 +10,14 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import jfx_table_row.StoricoOrdiniTRow;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 
 import java.io.IOException;
@@ -34,11 +32,12 @@ public class OrdineController implements Initializable
 {
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private Button jb_aggiorna;
 	@FXML
-	private Button jb_elimina;
+	private Button jb_gestisci;
 	@FXML
 	private Button jb_nuovo;
 	@FXML
@@ -135,8 +134,8 @@ public class OrdineController implements Initializable
 					row.setCodice(ht_temp.get("codice"));
 					row.setNome(ht_temp.get("nome"));
 					row.setFornitore(ht_temp.get("fornitore"));
-					row.setQtaOrdine(ht_temp.get("qta ordine"));
-					row.setQtaArrivata(s_qta_a);
+					row.setQtaOrdine(Double.toString(metodi.approssimaDouble(Double.parseDouble(ht_temp.get("qta ordine")), 2)));
+					row.setQtaArrivata(Double.toString(metodi.approssimaDouble(Double.parseDouble(s_qta_a), 2)));
 					row.setDataOrdine(ht_temp.get("data"));
 					
 					al_data.add(row);
@@ -160,12 +159,18 @@ public class OrdineController implements Initializable
 	}
 	
 	@FXML
-	private void eliminaBtnClick(MouseEvent event)
+	private void gestisciBtnClick(MouseEvent event)
 	{
 		StoricoOrdiniTRow sel_row = jt_view.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
+		{
+			dialogCreator.showAlertDialog("Attenzione",
+					"Non è stato selezionato un ordine da gestire",
+					"", Alert.AlertType.WARNING);
+			
 			return;
+		}
 		
 		try
 		{

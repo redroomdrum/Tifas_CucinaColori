@@ -12,6 +12,7 @@ import javafx.scene.input.MouseEvent;
 import jfx_table_row.ArriviTRow;
 import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
 
@@ -23,6 +24,7 @@ public class ArriviController implements Initializable
 {
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private DateFunction dateFunction = DateFunction.getInstance();
+	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private Button jb_cerca;
@@ -165,8 +167,15 @@ public class ArriviController implements Initializable
 					row.setNome(ht_temp.get("nome"));
 					row.setFornitore(ht_temp.get("fornitore"));
 					row.setNumLotti(ht_temp.get("num lotti"));
-					row.setPesoLotto(ht_temp.get("peso lotto"));
-					row.setTotQta(ht_temp.get("peso tot"));
+					
+					if (ht_temp.get("peso lotto") != null)
+						row.setPesoLotto(Double.toString(
+								metodi.approssimaDouble(Double.parseDouble(ht_temp.get("peso lotto")), 2)));
+					
+					if (ht_temp.get("peso tot") != null)
+						row.setTotQta(Double.toString(
+								metodi.approssimaDouble(Double.parseDouble(ht_temp.get("peso tot")), 2)));
+					
 					row.setLotto(ht_temp.get("lotto"));
 					row.setDataArrivo(ht_temp.get("data arrivo"));
 					row.setNumOrdine(ht_temp.get("id ordine"));

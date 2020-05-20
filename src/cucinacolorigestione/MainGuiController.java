@@ -6,6 +6,7 @@ import export_prodotti.EXP_LottiProdotti;
 import export_prodotti.EXP_SceltaExportController;
 import export_prodotti.EXP_SceltaExportMensileController;
 import info_prod.InfoProdottiController;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -23,8 +24,10 @@ import javafx.stage.Stage;
 import jfx_table_row.ToDoOrdiniTRow;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
+import metodiFX.utils.LoadingWindow;
 import my.metodi.*;
 
+import javax.swing.*;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
@@ -138,148 +141,188 @@ public class MainGuiController implements Initializable
 	@FXML
 	private void gestioneOrdiniBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Ordine.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Ordine.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
 	private void inserimentoArrivoBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ControlloDDT.fxml"));
-			
-			if (userSing.getUtenteLoggato().getIdGruppo() == 8)
-				loader = new FXMLLoader(CucinaColoriGestione.class.getResource("InserimentoArrivi.fxml"));
-			
-			Parent root = loader.load();
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire è di dimensioni\n" +
-								"maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ControlloDDT.fxml"));
 				
-				if (!b_res)
-					return;
+				if (userSing.getUtenteLoggato().getIdGruppo() == 8)
+					loader = new FXMLLoader(CucinaColoriGestione.class.getResource("InserimentoArrivi.fxml"));
+				
+				Parent root = loader.load();
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire è di dimensioni\n" +
+									"maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
 	private void storicoArriviBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Arrivi.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Arrivi.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
 	private void magazzinoBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Magazzino.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("Magazzino.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
@@ -291,148 +334,188 @@ public class MainGuiController implements Initializable
 	@FXML
 	private void giacMensileBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("GIAC_ShowData.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("GIAC_ShowData.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
 	private void documentazioneBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("DocumentiProdotti.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("DocumentiProdotti.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
 	private void scaricoProdottiBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ScaricoProdotto.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ScaricoProdotto.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
 	private void infoBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("InfoProdotti.fxml"));
-			Parent root = loader.load();
-			InfoProdottiController controller = loader.getController();
-			
-			controller.initView(null, null, null);
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("InfoProdotti.fxml"));
+				Parent root = loader.load();
+				InfoProdottiController controller = loader.getController();
 				
-				if (!b_res)
-					return;
+				controller.initView(null, null, null);
+				
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
@@ -588,181 +671,232 @@ public class MainGuiController implements Initializable
 	@FXML
 	private void inserimentoGiacenzaBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PPG_ShowDataTable.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PPG_ShowDataTable.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
 	private void premioBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PPG_ShowDataTablePremio.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PPG_ShowDataTablePremio.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
 	private void nuovoProdottoBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("NuovoProdotto.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("NuovoProdotto.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
 	private void resoProdBtnClick(MouseEvent event)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ResoProdotto.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ResoProdotto.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	@FXML
 	private void fornitoriBtnClick(MouseEvent me)
 	{
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("AnagraficaFornitori.fxml"));
-			Parent root = loader.load();
-			
-			Scene scene = new Scene(root);
-			Stage stage_new = new Stage();
-			
-			stage_new.setScene(scene);
-			stage_new.setResizable(false);
-			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+			try
 			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("AnagraficaFornitori.fxml"));
+				Parent root = loader.load();
 				
-				if (!b_res)
-					return;
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				
+				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
+				{
+					loadingWindow.dispose();
+					
+					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+							"La finestra che si sta per aprire risulta\n" +
+									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+									"Vuoi procedere lo stesso?",
+							"", "Si", "No");
+					
+					if (!b_res)
+						return;
+				}
+				
+				stage_new.show();
+				
+				loadingWindow.dispose();
 			}
-			
-			stage_new.show();
-		}
-		catch (IOException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-		}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	private void setTableToDoOrdini()

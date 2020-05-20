@@ -149,7 +149,7 @@ public class CaricaDati
 				SilosData silosData = new SilosData();
 				
 				silosData.setIdSilos(Integer.parseInt(rs.getString(1).trim()));
-				silosData.setQta(Double.parseDouble(Float.toString(rs.getFloat(2))));
+				silosData.setQta(metodi.approssimaDouble(Double.parseDouble(Float.toString(rs.getFloat(2))), 2));
 				
 				al_out.add(silosData);
 			}

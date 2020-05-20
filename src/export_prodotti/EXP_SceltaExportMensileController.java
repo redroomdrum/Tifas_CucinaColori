@@ -245,7 +245,8 @@ public class EXP_SceltaExportMensileController implements Initializable
 			{
 				String id_prodotto = ht.get("id_prodotto");
 				String fornitore = ht.get("fornitore");
-				Double d_qta = Double.parseDouble(ht.get("qta").replace(",", "."));
+				Double d_qta = met.approssimaDouble(
+						Double.parseDouble(ht.get("qta").replace(",", ".")), 2);
 				EXP_ProdottoInfo pi = hm_dati.get(getMapKeyByCode(id_prodotto, fornitore));
 				
 				if (pi != null)
@@ -262,7 +263,8 @@ public class EXP_SceltaExportMensileController implements Initializable
 			{
 				String id_prodotto = ht.get("id_prodotto");
 				String fornitore = ht.get("fornitore");
-				Double d_qta = Double.parseDouble(ht.get("qta").replace(",", "."));
+				Double d_qta = met.approssimaDouble(
+						Double.parseDouble(ht.get("qta").replace(",", ".")), 2);
 				EXP_ProdottoInfo pi = hm_dati.get(getMapKeyByCode(id_prodotto, fornitore));
 				
 				if (pi != null)
@@ -316,7 +318,8 @@ public class EXP_SceltaExportMensileController implements Initializable
 				String codice_prodotto = tm_res.get("pg.codice_prodotto");
 				String fornitore = tm_res.get("f.nome");
 				Date data_giacenza = getDateFromString(tm_res.get("pg.data_giacenza"));
-				double qta = Double.parseDouble(tm_res.get("pg.qta").replace(",", "."));
+				double qta = met.approssimaDouble(
+						Double.parseDouble(tm_res.get("pg.qta").replace(",", ".")), 2);
 				TreeMap<Date, Double> tm = hm_giac.getOrDefault(
 						codice_prodotto + ";" + fornitore, new TreeMap<>());
 				
@@ -354,7 +357,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 					else if (exp_pi.getStatoFisico().equals("liquido"))
 						giac = precedente - corrente + hm_aperti.getOrDefault(codice + ";" + fornitore, 0d);
 					
-					exp_pi.setQtaUsata(giac);
+					exp_pi.setQtaUsata(met.approssimaDouble(giac, 2));
 					
 					hm_dati.replace(entry.getKey(), exp_pi);
 				}
@@ -402,7 +405,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 				TreeMap<Date, Double> tm = hm_giac.getOrDefault(
 						codice_prodotto + ";" + fornitore, new TreeMap<>());
 				
-				tm.put(data_giacenza, qta);
+				tm.put(data_giacenza, met.approssimaDouble(qta, 2));
 				hm_giac.put(codice_prodotto + ";" + fornitore, tm);
 			}
 			
@@ -436,7 +439,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 					else if (exp_pi.getStatoFisico().equals("liquido"))
 						giac = precedente - corrente + hm_aperti.getOrDefault(codice + ";" + fornitore, 0d);
 					
-					exp_pi.setQtaUsata(giac);
+					exp_pi.setQtaUsata(met.approssimaDouble(giac, 2));
 					
 					hm_dati.replace(entry.getKey(), exp_pi);
 				}
@@ -474,7 +477,8 @@ public class EXP_SceltaExportMensileController implements Initializable
 				double d_qta = 0;
 				
 				if (ht.get("SUM(pcc.peso_lotto)") != null)
-					d_qta = Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", "."));
+					d_qta = met.approssimaDouble(
+							Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", ".")), 2);
 				
 				out.put(codice_prodotto + ";" + fornitore, d_qta);
 			}
@@ -657,9 +661,9 @@ public class EXP_SceltaExportMensileController implements Initializable
 			String s_fornitore = pi.getFornitore();
 			String s_tipo = pi.getTipo();
 			String s_classe = pi.getClasse();
-			double qta_usata = met.approssimaDouble(pi.getQtaUsata(), 1);
-			double qta_arrivati = met.approssimaDouble(pi.getTotArrivi(), 1);
-			double qta_aperti = met.approssimaDouble(pi.getTotAperti(), 1);
+			double qta_usata = met.approssimaDouble(pi.getQtaUsata(), 2);
+			double qta_arrivati = met.approssimaDouble(pi.getTotArrivi(), 2);
+			double qta_aperti = met.approssimaDouble(pi.getTotAperti(), 2);
 			
 			if (qta_usata > 0.0 || qta_arrivati > 0.0 || qta_aperti > 0.0)
 			{

@@ -227,8 +227,13 @@ public class ListaProdottiSing
 			if (prodotto.getTipo() != null && prodotto.getTipo().equals(tipo) &&
 					prodotto.getClasse() != null && prodotto.getClasse().equals(classe) &&
 					prodotto.getClasseSpec() != null && prodotto.getClasseSpec().equals(classe_spec) &&
-					!prodotto.getCodice().contains("TEMP") && (start_prod == null || prodotto.getCodice().startsWith(start_prod)))
-				al_out.add(prodotto);
+					!prodotto.getCodice().contains("TEMP"))
+			{
+				if (start_prod == null)
+					al_out.add(prodotto);
+				else if (prodotto.getCodice().startsWith(start_prod))
+					al_out.add(prodotto);
+			}
 		
 		return al_out;
 	}

@@ -23,10 +23,7 @@ import jfx_table_row.OrdineCreaRicercaTRow;
 import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
-import my.metodi.ConnessionePG;
-import my.metodi.MailSender;
-import my.metodi.MyMail;
-import my.metodi.SwitchDB;
+import my.metodi.*;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
 
@@ -42,6 +39,7 @@ public class OrdineCreaController implements Initializable
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
 	private String id_ordine_del = null;
+	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private TextField jtf_prodotto;
@@ -137,7 +135,7 @@ public class OrdineCreaController implements Initializable
 					
 					row.setCodice(tm_res.get("po.id_prodotto"));
 					row.setNome(tm_res.get("ap.nome"));
-					row.setQta(tm_res.get("po.qta_ordine"));
+					row.setQta(Double.toString(metodi.approssimaDouble(Double.parseDouble(tm_res.get("po.qta_ordine")), 2)));
 					row.setFornitore(tm_res.get("f.nome"));
 					
 					ImageColumn imgC_remove = new ImageColumn();
@@ -299,7 +297,7 @@ public class OrdineCreaController implements Initializable
 		
 		new_prod_row.setCodice(sel_row.getCodice());
 		new_prod_row.setNome(sel_row.getNome());
-		new_prod_row.setQta(qta);
+		new_prod_row.setQta(Double.toString(metodi.approssimaDouble(Double.parseDouble(qta), 2)));
 		new_prod_row.setFornitore(sel_row.getFornitore());
 		
 		ImageColumn imgC_remove = new ImageColumn();
@@ -396,7 +394,7 @@ public class OrdineCreaController implements Initializable
 		for (OrdineCreaOrdineTRow row : jt_prod_ins.getItems())
 			if (!insertOrdine(new_order_id,
 					row.getCodice(),
-					Double.parseDouble(row.getQta().replace(",", ".")),
+					metodi.approssimaDouble(Double.parseDouble(row.getQta().replace(",", ".")), 2),
 					fornitore.getCodice(),
 					utente.getUsername()))
 			{
@@ -470,7 +468,7 @@ public class OrdineCreaController implements Initializable
 			String nome = row.getNome();
 			String fornitore = fornitoreSing.getFornitoreByNome(row.getFornitore()).getCodice();
 			
-			if (!updateQtaOrdine(codice, fornitore, row.getQta()))
+			if (!updateQtaOrdine(codice, fornitore, Double.toString(metodi.approssimaDouble(Double.parseDouble(row.getQta()), 2))))
 				al_no_update.add(codice + " - " + nome);
 		}
 		
@@ -584,7 +582,7 @@ public class OrdineCreaController implements Initializable
 			
 			tm_row.put("id", Integer.toString(id_ordine));
 			tm_row.put("id_prodotto", id_prodotto);
-			tm_row.put("qta_ordine", Double.toString(qta));
+			tm_row.put("qta_ordine", Double.toString(metodi.approssimaDouble(qta, 2)));
 			tm_row.put("codice_fornitore", codice_fornitore);
 			tm_row.put("utente_inserimento", username);
 			

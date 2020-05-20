@@ -5,6 +5,7 @@ import arrivi.beans.ControlloDDTOrdine;
 import device.utils.CustomLogger;
 import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 
 import java.sql.SQLException;
@@ -19,6 +20,7 @@ public class ControlloDDTSing
 {
 	private static ControlloDDTSing instance = null;
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private Metodi metodi = new Metodi();
 	private DateFunction dateFunction = DateFunction.getInstance();
 	private ArrayList<ControlloDDTDati> al_ddt = new ArrayList<>();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
@@ -99,8 +101,10 @@ public class ControlloDDTSing
 				cddt.setLotto(tm_res.get("pi.lotto"));
 				cddt.setNome(tm_res.get("ap.nome"));
 				cddt.setNumeroLotti(Integer.parseInt(tm_res.get("pi.numero_lotti")));
-				cddt.setPesoLotto(Double.parseDouble(tm_res.get("pi.peso_lotto").replace(",", ".")));
-				cddt.setQtaOrdinata(Double.parseDouble(tm_res.get("po.qta_ordine").replace(",", ".")));
+				cddt.setPesoLotto(metodi.approssimaDouble(
+						Double.parseDouble(tm_res.get("pi.peso_lotto").replace(",", ".")), 2));
+				cddt.setQtaOrdinata(metodi.approssimaDouble(
+						Double.parseDouble(tm_res.get("po.qta_ordine").replace(",", ".")), 2));
 				cddt.setIdProdottiIn(Integer.parseInt(tm_res.get("pi.id")));
 				
 				if (tm_res.get("pi.prezzo") != null)
@@ -170,7 +174,7 @@ public class ControlloDDTSing
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_update = "UPDATE prodotti_ordine "
-					+ "SET qta_ordinata = " + new_qta + " "
+					+ "SET qta_ordinata = " + metodi.approssima(Double.parseDouble(new_qta), 2) + " "
 					+ "WHERE id = " + id_ordine + " "
 					+ "AND id_prodotto = '" + codice + "' "
 					+ "AND codice_fornitore = '" + fornitore + "' "

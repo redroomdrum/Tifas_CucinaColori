@@ -74,7 +74,8 @@ public class EXP_LottiProdotti
 					p2l.setNomeProdotto(nome);
 					
 					if (numero_lotti != null)
-						p2l.setQtaLotto(p2l.getQtaLotto() + Double.parseDouble(numero_lotti));
+						p2l.setQtaLotto(met.approssimaDouble(
+								p2l.getQtaLotto() + Double.parseDouble(numero_lotti), 2));
 					
 					if (hm_dati.containsKey(map_key))
 						hm_dati.replace(map_key, p2l);
@@ -126,7 +127,8 @@ public class EXP_LottiProdotti
 					p2l.setNumeroLotto(lotto);
 					
 					if (numero_lotti != null)
-						p2l.setQtaLotto(p2l.getQtaLotto() + Double.parseDouble(numero_lotti));
+						p2l.setQtaLotto(met.approssimaDouble(
+								p2l.getQtaLotto() + Double.parseDouble(numero_lotti), 2));
 					
 					if (hm_dati.containsKey(map_key))
 						hm_dati.replace(map_key, p2l);

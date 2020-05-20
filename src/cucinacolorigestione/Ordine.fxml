@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-
 <?import javafx.scene.control.*?>
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
-<AnchorPane id="AnchorPane" prefHeight="600.0" prefWidth="1080.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/8.0.171" fx:controller="ordini.OrdineController">
+<AnchorPane id="AnchorPane" prefHeight="600.0" prefWidth="1080.0" xmlns="http://javafx.com/javafx/10.0.2-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ordini.OrdineController">
    <children>
       <Button fx:id="jb_aggiorna" layoutX="14.0" layoutY="561.0" mnemonicParsing="false" onMouseClicked="#aggiornaBtnClick" prefHeight="30.0" prefWidth="170.0" text="Aggiorna" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0">
          <font>
@@ -15,7 +14,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="jb_elimina" layoutX="14.0" layoutY="524.0" mnemonicParsing="false" onMouseClicked="#eliminaBtnClick" prefHeight="30.0" prefWidth="170.0" text="Elimina" AnchorPane.bottomAnchor="60.0" AnchorPane.leftAnchor="14.0">
+      <Button fx:id="jb_gestisci" layoutX="14.0" layoutY="524.0" mnemonicParsing="false" onMouseClicked="#gestisciBtnClick" prefHeight="30.0" prefWidth="170.0" text="Gestisci" AnchorPane.bottomAnchor="60.0" AnchorPane.leftAnchor="14.0">
          <font>
             <Font name="Verdana" size="16.0" />
          </font>

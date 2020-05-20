@@ -211,7 +211,9 @@ public class EXP_ArriviFattureDDTController implements Initializable
 			        data.setCodiceProdotto(ht_res.get("pi.codice_prodotto"));
 			        data.setNomeProdotto(ht_res.get("ap.nome"));
 			        data.setPrezzo(Double.parseDouble(ht_res.get("pi.prezzo")));
-			        data.setQta(Double.parseDouble(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)").replace(",", ".")));
+			        data.setQta(met.approssimaDouble(
+			        		Double.parseDouble(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)")
+							        .replace(",", ".")), 2));
 			        
 			        al_data.add(data);
 			        tm_out.put(map_key, al_data);

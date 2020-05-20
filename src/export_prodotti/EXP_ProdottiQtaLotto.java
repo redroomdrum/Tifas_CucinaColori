@@ -112,7 +112,7 @@ public class EXP_ProdottiQtaLotto
 				if (ht.get("qta") != null && pi != null)
 				{
 					Double d_qta = Double.parseDouble(ht.get("qta").replace(",", "."));
-					pi.addLottoQta(lotto, d_qta);
+					pi.addLottoQta(lotto, met.approssimaDouble(d_qta, 2));
 					
 					if (hm_dati.containsKey(getMapKeyByCode(id_prodotto, fornitore)))
 						hm_dati.replace(getMapKeyByCode(id_prodotto, fornitore), pi);

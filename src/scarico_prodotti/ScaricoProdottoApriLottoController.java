@@ -13,6 +13,7 @@ import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Logging;
+import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
 
@@ -26,6 +27,7 @@ import java.util.TreeMap;
 public class ScaricoProdottoApriLottoController implements Initializable
 {
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
+	private Metodi metodi = new Metodi();
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private String s_collocazione = "";
 	private String s_tipo = "";
@@ -91,6 +93,9 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		
 		for (int i = 0; i < i_numero; i++)
 			jcb_scatole.getItems().add(Integer.toString(i + 1));
+		
+		if (jcb_scatole.getItems().size() == 1)
+			jcb_scatole.getSelectionModel().select(0);
 	}
 	
 	private int getNumeroScatoleDB()
@@ -102,7 +107,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			String s_fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(s_nome_fornitore).getCodice();
 			String s_peso_lotto = s_info.split("->")[1];
 			
-			s_peso_lotto = s_peso_lotto.split("Kg")[0].trim();
+			s_peso_lotto = metodi.approssima(Double.parseDouble(s_peso_lotto.split("Kg")[0].trim()), 2);
 			
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT numero_lotti " +
@@ -148,7 +153,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			String s_lotto = s_info.split("->")[0].trim();
 			String s_peso_lotto = s_info.split("->")[1];
 			
-			s_peso_lotto = s_peso_lotto.split("Kg")[0].trim();
+			s_peso_lotto = metodi.approssima(Double.parseDouble(s_peso_lotto.split("Kg")[0].trim()), 2);
 			
 			int i_scatole = Integer.parseInt(jcb_scatole.getSelectionModel().getSelectedItem());
 			int scatole_db = getNumeroScatoleDB();

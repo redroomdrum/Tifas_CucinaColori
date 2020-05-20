@@ -95,6 +95,8 @@ public class NuovoProdottoController implements Initializable
 		{
 			loadDatiProdottoModifica(codice_prodotto, codice_fornitore);
 			jb_inserisci.setText("Salva");
+			jb_reset.setDisable(true);
+			jcb_tipo.setDisable(true);
 		}
 	}
 	

@@ -75,7 +75,8 @@ public class EXP_CostoColoranti
 				String fornitore = ht.get("f.nome");
 				String lotto = ht.get("pcc.lotto");
 				String classe_spec = ht.get("ap.classe_spec");
-				double peso_lotto = Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", "."));
+				double peso_lotto = met.approssimaDouble(
+						Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", ".")), 2);
 				String map_key = codice + ";" + lotto + ";" + fornitore;
 				EXP_Prodotto p = new EXP_Prodotto();
 				
@@ -184,10 +185,10 @@ public class EXP_CostoColoranti
 				double d = hm_prodotti_somma.get(key);
 				
 				d += costo;
-				hm_prodotti_somma.replace(key, d);
+				hm_prodotti_somma.replace(key, met.approssimaDouble(d, 2));
 			}
 			else
-				hm_prodotti_somma.put(key, costo);
+				hm_prodotti_somma.put(key, met.approssimaDouble(costo, 2));
 		}
 	}
 	
@@ -239,7 +240,8 @@ public class EXP_CostoColoranti
 			{
 				String reparto = ht.get("l.reparto");
 				String codice_prodotto = ht.get("t.prodotto_codice");
-				double d_qta = Double.parseDouble(ht.get("SUM(t.qta)").replace(",", "."));
+				double d_qta = met.approssimaDouble(
+						Double.parseDouble(ht.get("SUM(t.qta)").replace(",", ".")), 2);
 				EXP_Prodotto2RepartoPerc p2rp = hm_prodottoPerc2reparto.getOrDefault(codice_prodotto, new EXP_Prodotto2RepartoPerc());
 				
 				switch (reparto)

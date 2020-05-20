@@ -17,6 +17,7 @@ import javafx.stage.Stage;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import reso_prodotti.beans.ResoProdottoLotti;
 import sing.FornitoreSing;
@@ -37,6 +38,7 @@ public class ResoProdottoInserisciController implements Initializable
 	private DateFunction dateFunction = DateFunction.getInstance();
 	private TreeMap<String, String> tm_prod = new TreeMap<>();
 	private ArrayList<ResoProdottoLotti> al_prod_mag = new ArrayList<>();
+	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private Button jb_prodotto_sel;
@@ -126,7 +128,7 @@ public class ResoProdottoInserisciController implements Initializable
 					
 					rpl.setLotto(tm_res.get("lotto"));
 					rpl.setNumeroLotti(Integer.parseInt(tm_res.get("numero_lotti")));
-					rpl.setPesoLotto(Double.parseDouble(tm_res.get("peso_lotto").replace(",", ".")));
+					rpl.setPesoLotto(metodi.approssimaDouble(Double.parseDouble(tm_res.get("peso_lotto").replace(",", ".")), 2));
 					
 					al_prod_mag.add(rpl);
 				}
@@ -241,10 +243,10 @@ public class ResoProdottoInserisciController implements Initializable
 			return;
 		
 		int sel_scatole = Integer.parseInt(sel_num_scatole);
-		double peso_scatola = Double.parseDouble(jl_kg_scatola.getText().replace("Peso per scatola: ", "")
-				.replace(" Kg", "").replace(",", ".").trim().replace(",", "."));
+		double peso_scatola = metodi.approssimaDouble(Double.parseDouble(jl_kg_scatola.getText().replace("Peso per scatola: ", "")
+				.replace(" Kg", "").replace(",", ".").trim().replace(",", ".")), 2);
 		
-		jl_peso_tot.setText("Peso totale: " + (((double)sel_scatole) * peso_scatola) + " Kg");
+		jl_peso_tot.setText("Peso totale: " + metodi.approssimaDouble(((double)sel_scatole) * peso_scatola, 2) + " Kg");
 	}
 	
 	@FXML
@@ -286,14 +288,16 @@ public class ResoProdottoInserisciController implements Initializable
 		TreeMap<String, String> tm_insert = new TreeMap<>();
 		
 		tm_insert.put("codice_prodotto", tm_prod.get("prodotto").split(" - ")[0].trim());
-		tm_insert.put("peso", s_peso_tot);
+		tm_insert.put("peso", Double.toString(metodi.approssimaDouble(Double.parseDouble(s_peso_tot), 2)));
 		tm_insert.put("data_bolla", dateFunction.localDate2String(data_bolla_reso, "yyyy-MM-dd"));
 		tm_insert.put("motivazione", motivazione);
 		tm_insert.put("lotto", lotto);
 		tm_insert.put("codice_fornitore", tm_prod.get("fornitore"));
 		tm_insert.put("bolla_numero", num_bolla_reso);
 		
-		boolean updateMag = updateProdottiMagazzino(lotto, Double.parseDouble(s_peso_lotto.replace(",", ".")), Integer.parseInt(num_scatole));
+		boolean updateMag = updateProdottiMagazzino(lotto,
+				metodi.approssimaDouble(Double.parseDouble(s_peso_lotto.replace(",", ".")), 2),
+				Integer.parseInt(num_scatole));
 		boolean insertReso = inserisciReso(tm_insert);
 		
 		if (updateMag && insertReso)
@@ -333,7 +337,7 @@ public class ResoProdottoInserisciController implements Initializable
 			sql += "WHERE codice_prodotto = '" + tm_prod.get("prodotto").split(" - ")[0].trim() + "' "
 					+ "AND codice_fornitore = '" + tm_prod.get("fornitore") + "' "
 					+ "AND lotto = '" + lotto + "' "
-					+ "AND peso_lotto = " + peso_lotto + " "
+					+ "AND peso_lotto = " + metodi.approssimaDouble(peso_lotto, 2) + " "
 					+ "AND numero_lotti = " + num_scatole;
 			
 			con.update(sql);
@@ -377,7 +381,7 @@ public class ResoProdottoInserisciController implements Initializable
 	{
 		ResoProdottoLotti rpl = getProdottoMagByLotto(lotto);
 		
-		return rpl.getNumeroLotti() == num_scatole && rpl.getPesoLotto() == peso_lotto;
+		return rpl.getNumeroLotti() == num_scatole && rpl.getPesoLotto() == metodi.approssimaDouble(peso_lotto, 2);
 	}
 	
 	@FXML

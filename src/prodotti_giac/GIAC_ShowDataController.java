@@ -1,6 +1,7 @@
 package prodotti_giac;
 
 import device.utils.CustomLogger;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -16,12 +17,15 @@ import jfx_table_row.GIAC_TableTRow;
 import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
+import metodiFX.utils.LoadingWindow;
 import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import prodotti_giac.beans.GIAC_DatiControllo;
 import prodotti_giac.beans.GIAC_DatiProdotto;
 import sing.FornitoreSing;
 
+import javax.swing.*;
 import java.net.URL;
 import java.sql.SQLException;
 import java.text.DateFormatSymbols;
@@ -43,6 +47,7 @@ public class GIAC_ShowDataController implements Initializable
 	private String end_date = "";
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
+	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private ComboBox<String> jcb_anno;
@@ -137,7 +142,7 @@ public class GIAC_ShowDataController implements Initializable
 				{
 					int anno = Integer.parseInt(ht.get("anno"));
 					int mese = Integer.parseInt(ht.get("mese"));
-					ArrayList<String> al_mesi = tm_anno2mesi.getOrDefault(anno, new ArrayList<String>());
+					ArrayList<String> al_mesi = tm_anno2mesi.getOrDefault(anno, new ArrayList<>());
 					
 					if (al_mesi.isEmpty())
 						al_mesi.add("");
@@ -159,7 +164,7 @@ public class GIAC_ShowDataController implements Initializable
 					
 					str = str.substring(0, 1).toUpperCase() + str.substring(1);
 					
-					ArrayList<String> al_mesi = tm_anno2mesi.getOrDefault(getCurrentYear(), new ArrayList<String>());
+					ArrayList<String> al_mesi = tm_anno2mesi.getOrDefault(getCurrentYear(), new ArrayList<>());
 					
 					if (!al_mesi.contains(str))
 						al_mesi.add(str);
@@ -232,8 +237,8 @@ public class GIAC_ShowDataController implements Initializable
 				GIAC_DatiControllo dc = new GIAC_DatiControllo();
 				
 				dc.setCodiceProdotto(tm_res.get("pcg.codice_prodotto"));
-				dc.setGiacControllo(Double.parseDouble(tm_res.get("pcg.giac_controllo").replace(",", ".")));
-				dc.setGiacDB(Double.parseDouble(tm_res.get("pcg.giac_db").replace(",", ".")));
+				dc.setGiacControllo(metodi.approssimaDouble(Double.parseDouble(tm_res.get("pcg.giac_controllo").replace(",", ".")), 2));
+				dc.setGiacDB(metodi.approssimaDouble(Double.parseDouble(tm_res.get("pcg.giac_db").replace(",", ".")), 2));
 				dc.setTsControllo(tm_res.get("pcg.ts_controllo"));
 				dc.setMese(Integer.parseInt(tm_res.get("pcg.mese")));
 				dc.setAnno(Integer.parseInt(tm_res.get("pcg.anno")));
@@ -297,7 +302,7 @@ public class GIAC_ShowDataController implements Initializable
 					dp.setCodice(ht.get("pcc.id_prodotto"));
 					dp.setNome(ht.get("ap.nome"));
 					dp.setFornitore(ht.get("f.nome"));
-					dp.setQtaUsata(Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", ".")));
+					dp.setQtaUsata(metodi.approssimaDouble(Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", ".")), 2));
 					
 					tm_prodotti.put(i, dp);
 				}
@@ -321,7 +326,7 @@ public class GIAC_ShowDataController implements Initializable
 				dp.setCodice(ht.get("pcc.id_prodotto"));
 				dp.setFornitore(ht.get("f.nome"));
 				dp.setNome(ht.get("ap.nome"));
-				dp.setQtaUsata(Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", ".")));
+				dp.setQtaUsata(metodi.approssimaDouble(Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", ".")), 2));
 			}
 		
 		return dp;
@@ -374,7 +379,7 @@ public class GIAC_ShowDataController implements Initializable
 					tm.put("codice_prodotto", item.getCodice());
 					tm.put("anno", year_number.toString());
 					tm.put("mese", month_number.toString());
-					tm.put("arrivi", count.toString());
+					tm.put("ordine", count.toString());
 					
 					try
 					{
@@ -499,7 +504,8 @@ public class GIAC_ShowDataController implements Initializable
 			if (v_res.isEmpty())
 				return 0;
 			
-			return Double.parseDouble(v_res.get(0).get("SUM(peso_lotto * numero_lotti)").replace(",", "."));
+			return metodi.approssimaDouble(
+					Double.parseDouble(v_res.get(0).get("SUM(peso_lotto * numero_lotti)").replace(",", ".")), 2);
 		}
 		catch (SQLException ex)
 		{
@@ -590,6 +596,7 @@ public class GIAC_ShowDataController implements Initializable
 		String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
 		
 		jcb_mese.getItems().clear();
+		initTable();
 		
 		if (sel_anno != null && !sel_anno.isEmpty())
 		{
@@ -605,30 +612,38 @@ public class GIAC_ShowDataController implements Initializable
 	@FXML
 	private void maseSelChange(ActionEvent event)
 	{
-		String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
-		String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-		
-		if (sel_mese != null && !sel_mese.isEmpty() &&
-				sel_anno != null && !sel_anno.isEmpty())
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			int month_number = getMonthNumberByName(sel_mese);
-			int current_year = Integer.parseInt(sel_anno);
+			initTable();
 			
-			Calendar cal_end = Calendar.getInstance();
-			cal_end.set(Calendar.YEAR, current_year);
-			cal_end.set(Calendar.MONTH, month_number);
+			String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+			String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
 			
-			Calendar cal_start = (Calendar) cal_end.clone();
-			cal_start.add(Calendar.MONTH, -12);
+			if (sel_mese != null && !sel_mese.isEmpty() &&
+					sel_anno != null && !sel_anno.isEmpty())
+			{
+				int month_number = getMonthNumberByName(sel_mese);
+				int current_year = Integer.parseInt(sel_anno);
+				
+				Calendar cal_end = Calendar.getInstance();
+				cal_end.set(Calendar.YEAR, current_year);
+				cal_end.set(Calendar.MONTH, month_number);
+				
+				Calendar cal_start = (Calendar) cal_end.clone();
+				cal_start.add(Calendar.MONTH, -12);
+				
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+				start_date = sdf.format(cal_start.getTime());
+				end_date = sdf.format(cal_end.getTime());
+				
+				getDatiGiacControllo();
+				getDatiProdotti(start_date, end_date);
+				fillTable();
+			}
 			
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-			start_date = sdf.format(cal_start.getTime());
-			end_date = sdf.format(cal_end.getTime());
-			
-			getDatiGiacControllo();
-			getDatiProdotti(start_date, end_date);
-			fillTable();
-		}
+			loadingWindow.dispose();
+		});
 	}
 	
 	@FXML
@@ -643,45 +658,51 @@ public class GIAC_ShowDataController implements Initializable
 			return;
 		}
 		
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
-			int month_number = getMonthNumberByName(sel_mese);
-			String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-			int year_number = Integer.parseInt(sel_anno);
-			
-			for (int i = 0; i < jt_view.getItems().size(); i++)
+			try
 			{
-				GIAC_TableTRow row = jt_view.getItems().get(i);
+				ConnessionePG con = new ConnessionePG(dbTifas);
+				String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+				int month_number = getMonthNumberByName(sel_mese);
+				String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
+				int year_number = Integer.parseInt(sel_anno);
 				
-				if (row.getGiacEffettiva() != null && !row.getGiacEffettiva().isEmpty() && !al_row_compiled.contains(i))
+				for (int i = 0; i < jt_view.getItems().size(); i++)
 				{
-					double giac_attuale = getGiacenzaAttuale(row.getCodice(),
-							FornitoreSing.getInstance(false).getFornitoreByNome(row.getFornitore()).getCodice());
+					GIAC_TableTRow row = jt_view.getItems().get(i);
 					
-					String sql_update = "UPDATE prodotti_controllo_giac "
-							+ "SET giac_controllo = " + row.getGiacEffettiva() + ", "
-							+ "giac_db = " + giac_attuale + " "
-							+ "WHERE codice_prodotto = '" + row.getCodice() + "' "
-							+ "AND codice_fornitore = '" + FornitoreSing.getInstance(false).getFornitoreByNome(row.getFornitore()).getCodice() + "' "
-							+ "AND mese = " + month_number + " "
-							+ "AND anno = " + year_number;
-					
-					con.update(sql_update);
+					if (row.getGiacEffettiva() != null && !row.getGiacEffettiva().isEmpty() && !al_row_compiled.contains(i))
+					{
+						double giac_attuale = metodi.approssimaDouble(getGiacenzaAttuale(row.getCodice(),
+								FornitoreSing.getInstance(false).getFornitoreByNome(row.getFornitore()).getCodice()), 2);
+						
+						String sql_update = "UPDATE prodotti_controllo_giac "
+								+ "SET giac_controllo = " + row.getGiacEffettiva() + ", "
+								+ "giac_db = " + giac_attuale + " "
+								+ "WHERE codice_prodotto = '" + row.getCodice() + "' "
+								+ "AND codice_fornitore = '" + FornitoreSing.getInstance(false).getFornitoreByNome(row.getFornitore()).getCodice() + "' "
+								+ "AND mese = " + month_number + " "
+								+ "AND anno = " + year_number;
+						
+						con.update(sql_update);
+					}
 				}
+				
+				con.close();
+				
+				jcb_mese.getSelectionModel().select(0);
+				jcb_mese.getSelectionModel().select(sel_mese);
+			}
+			catch (SQLException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			}
 			
-			con.close();
-			
-			jcb_mese.getSelectionModel().select(0);
-			jcb_mese.getSelectionModel().select(sel_mese);
-		}
-		catch (SQLException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
-		}
+			loadingWindow.dispose();
+		});
 	}
 	
 	private boolean areGiacOk()

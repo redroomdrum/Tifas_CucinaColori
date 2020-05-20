@@ -23,6 +23,7 @@ import jfx_table_row.ControlloDDTListTRow;
 import jfx_table_row.ControlloDDTSpecTRow;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
+import my.metodi.Metodi;
 import sing.ControlloDDTSing;
 import sing.FornitoreSing;
 
@@ -42,6 +43,7 @@ public class ControlloDDTController implements Initializable
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private DateFunction dateFunction = DateFunction.getInstance();
 	private ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(true);
+	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private ComboBox<String> jcb_fornitore;
@@ -105,11 +107,18 @@ public class ControlloDDTController implements Initializable
 		jcb_stato_fattura.getItems().add("Non controllata");
 		jcb_stato_fattura.getItems().add("Controllata");
 		
-		jcb_stato_fattura.getSelectionModel().select("Tutto");
+		jcb_stato_fattura.getSelectionModel().select("Non controllata");
 		
 		setJCBFornitori();
 		setTableListDDT();
 		setTableSpecDDT();
+		
+		String fornitore = jcb_fornitore.getSelectionModel().getSelectedItem();
+		String ddt_numero = jtf_ddt_numero.getText().trim();
+		String stato_fattura = jcb_stato_fattura.getSelectionModel().getSelectedItem();
+		LocalDate ddt_data = jdc_ddt_data.getValue();
+		
+		fillListDDTTable(filtraDati(fornitore, ddt_numero, stato_fattura, ddt_data));
 	}
 	
 	private void setJCBFornitori()
@@ -253,9 +262,7 @@ public class ControlloDDTController implements Initializable
 			al_data.add(row);
 		}
 		
-		ObservableList<ControlloDDTListTRow> data = FXCollections.observableArrayList(al_data);
-		
-		jt_ddt_view.setItems(data);
+		jt_ddt_view.setItems(FXCollections.observableArrayList(al_data));
 	}
 	
 	@FXML
@@ -292,11 +299,12 @@ public class ControlloDDTController implements Initializable
 			row.setNumOrdine(Integer.toString(ordine.getIdOrdine()));
 			row.setCodice(ordine.getCodice());
 			row.setNome(ordine.getNome());
-			row.setQtaOrdine(Double.toString(ordine.getQtaOrdinata()));
+			row.setQtaOrdine(Double.toString(metodi.approssimaDouble(ordine.getQtaOrdinata(), 2)));
 			row.setLotto(ordine.getLotto());
 			row.setNumLotti(Integer.toString(ordine.getNumeroLotti()));
-			row.setPesoLotto(Double.toString(ordine.getPesoLotto()));
-			row.setQtaArrivata(Double.toString(((double)ordine.getNumeroLotti()) * ordine.getPesoLotto()));
+			row.setPesoLotto(Double.toString(metodi.approssimaDouble(ordine.getPesoLotto(), 2)));
+			row.setQtaArrivata(Double.toString(metodi.approssimaDouble(
+					((double)ordine.getNumeroLotti()) * ordine.getPesoLotto(), 2)));
 			row.setPrezzoKg(ordine.getPrezzo() != null ? Double.toString(ordine.getPrezzo()) : "");
 			
 			String s_totale = "";

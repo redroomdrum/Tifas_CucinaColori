@@ -152,7 +152,12 @@ public class ResoProdottoController implements Initializable
 					row.setId(Integer.parseInt(tm_res.get("po.id")));
 					row.setCodice(tm_res.get("po.codice_prodotto"));
 					row.setNome(tm_res.get("ap.nome"));
-					row.setQta(tm_res.getOrDefault("po.peso", ""));
+					
+					if (tm_res.getOrDefault("po.peso", "").isEmpty())
+						row.setQta(tm_res.getOrDefault("po.peso", ""));
+					else
+						row.setQta(Double.toString(met.approssimaDouble(Double.parseDouble(tm_res.get("po.peso")), 2)));
+					
 					row.setDataReso(tm_res.getOrDefault("po.data_uscita", "").split("\\.")[0]);
 					row.setDataBolla(tm_res.getOrDefault("po.data_bolla", ""));
 					

@@ -204,8 +204,8 @@ public class MagazzinoController implements Initializable
 				for (Hashtable<String, String> ht_temp : v_res)
 				{
 					String s_g = ht_giacenza.get(ht_temp.get("id"));
-					int i_cons_periodo = Integer.parseInt(ht_temp.get("consumo"));
-					double d_consumo_medio = i_cons_periodo / d_mesi;
+					double i_cons_periodo = met.approssimaDouble(Double.parseDouble(ht_temp.get("consumo")), 2);
+					double d_consumo_medio = met.approssimaDouble(i_cons_periodo / d_mesi, 2);
 					int i_consumo_medio = 0;
 					int i_scorta_min = 0;
 					

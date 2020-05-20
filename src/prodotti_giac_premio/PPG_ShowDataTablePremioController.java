@@ -1,6 +1,7 @@
 package prodotti_giac_premio;
 
 import device.utils.CustomLogger;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -12,10 +13,13 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import jfx_table_row.PPG_TableTRow;
+import metodiFX.utils.LoadingWindow;
 import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import prodotti_giac_premio.beans.PPG_ProdottoDatiPremio;
 
+import javax.swing.*;
 import java.net.URL;
 import java.sql.SQLException;
 import java.text.ParseException;
@@ -27,6 +31,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 	private ArrayList<PPG_ProdottoDatiPremio> al_dati_prod = new ArrayList<>();
 	private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private ComboBox<String> jcb_anno;
@@ -200,7 +205,8 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					if (isDataOk(d_data))
 						for (PPG_ProdottoDatiPremio dato : al_dati_prod)
 							if (dato.getCodice().equals(codice))
-								dato.addGiacenza(sdf.format(d_data), Double.parseDouble(ht.get("qta").replace(",", ".")));
+								dato.addGiacenza(sdf.format(d_data), metodi.approssimaDouble(
+										Double.parseDouble(ht.get("qta").replace(",", ".")), 2));
 				}
 			
 			con.close();
@@ -254,7 +260,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					String codice = tm_res.get("codice_prodotto");
 					String s_data = tm_res.get("data_giacenza");
 					Date d_data = sdf.parse(s_data);
-					double qta = Double.parseDouble(tm_res.get("qta").replace(",", "."));
+					double qta = metodi.approssimaDouble(Double.parseDouble(tm_res.get("qta").replace(",", ".")), 2);
 					
 					if (isDataOk(d_data))
 						for (PPG_ProdottoDatiPremio dato : al_dati_prod)
@@ -275,7 +281,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 								if (!v_res_aperti.isEmpty())
 									tot_aperti = Double.parseDouble(v_res_aperti.get(0).get("SUM(peso_lotto)").replace(",", "."));
 								
-								dato.addArrivo(sdf.format(d_data), tot_aperti);
+								dato.addArrivo(sdf.format(d_data), metodi.approssimaDouble(tot_aperti, 2));
 								dato.addGiacenza(sdf.format(d_data), qta);
 							}
 				}
@@ -342,7 +348,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 				String qta = tm_res.get("SUM(qta)");
 				
 				if (qta != null)
-					out = Double.parseDouble(qta.replace(",", "."));
+					out = metodi.approssimaDouble(Double.parseDouble(qta.replace(",", ".")), 2);
 			}
 		}
 		catch (SQLException ex)
@@ -391,7 +397,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					for (Map.Entry<String, Double> entry : tm_giac.entrySet())
 					{
 						int mese = getMeseByData(entry.getKey());
-						double giac_attuale = entry.getValue();
+						double giac_attuale = metodi.approssimaDouble(entry.getValue(), 2);
 						
 						v_row.set(mese + 1, giac_attuale + "");
 					}
@@ -424,7 +430,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 							{
 								double giac = giac_precedente + arrivo - giac_attuale;
 								
-								v_row.set(mese + 1, giac + "");
+								v_row.set(mese + 1, metodi.approssimaDouble(giac, 2) + "");
 							}
 						}
 					}
@@ -466,7 +472,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 			if (!s.equals(""))
 				out += Double.parseDouble(s);
 		
-		return out;
+		return metodi.approssimaDouble(out, 2);
 	}
 	
 	private String getSommaMeseCella(String s_cella, String s_val)
@@ -485,7 +491,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 			double i_cella = Double.parseDouble(s_cella);
 			double i_val = Double.parseDouble(s_val);
 			
-			return Double.toString(i_cella + i_val);
+			return Double.toString(metodi.approssimaDouble(i_cella + i_val, 2));
 		}
 		
 		return "";
@@ -670,11 +676,17 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		if (sel_anno == null)
 			return;
 		
-		al_dati_prod = new ArrayList<>();
-		
-		getDatiProdotti();
-		getGiacenzeProdottoLiquidi(Integer.parseInt(sel_anno));
-		getGiacenzeProdottoPolveri(Integer.parseInt(sel_anno));
-		insertDatiTable();
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
+		{
+			al_dati_prod = new ArrayList<>();
+			
+			getDatiProdotti();
+			getGiacenzeProdottoLiquidi(Integer.parseInt(sel_anno));
+			getGiacenzeProdottoPolveri(Integer.parseInt(sel_anno));
+			insertDatiTable();
+			
+			loadingWindow.dispose();
+		});
 	}
 }

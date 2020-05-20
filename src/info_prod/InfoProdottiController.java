@@ -22,6 +22,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import jfx_table_row.OrdineCreaRicercaTRow;
 import metodiFX.login.beans.UserData;
@@ -501,19 +502,26 @@ public class InfoProdottiController implements Initializable
 		selColorante();
 	}
 	
+	private File loadFile()
+	{
+		FileChooser fileChooser = new FileChooser();
+		
+		fileChooser.setInitialDirectory(new File("C:\\Users\\" + System.getProperty("user.name") + "\\Desktop"));
+		fileChooser.getExtensionFilters().addAll(new FileChooser.ExtensionFilter("File PDF", "*.pdf"));
+		
+		return fileChooser.showOpenDialog(null);
+	}
+	
 	@FXML
 	private void loadMSDSClick(MouseEvent event)
 	{
 		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
 			return;
 		
-		JFileChooser jfc = setFileChooser();
-		int result = jfc.showOpenDialog(null);
+		File sel_file = loadFile();
 		
-		if (result == JFileChooser.APPROVE_OPTION)
+		if (sel_file != null)
 		{
-			File sel_file = jfc.getSelectedFile();
-			
 			if (!sel_file.getName().endsWith(".pdf"))
 				dialogCreator.showAlertDialog("Attenzione",
 						"Tipo file errato",
@@ -563,13 +571,10 @@ public class InfoProdottiController implements Initializable
 		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
 			return;
 		
-		JFileChooser jfc = setFileChooser();
-		int result = jfc.showOpenDialog(null);
+		File sel_file = loadFile();
 		
-		if (result == JFileChooser.APPROVE_OPTION)
+		if (sel_file != null)
 		{
-			File sel_file = jfc.getSelectedFile();
-			
 			if (!sel_file.getName().endsWith(".pdf"))
 				dialogCreator.showAlertDialog("Attenzione",
 						"Tipo file errato",
@@ -964,20 +969,18 @@ public class InfoProdottiController implements Initializable
 			if (f_sds.exists())
 				new OpenDocument(f_sds);
 			else
-				dialogCreator.showAlertDialog("",
-						"Scheda non trovata",
+				dialogCreator.showAlertDialog("Attenzione",
 						"La scheda di sicurezza per il prodotto selezionato non è stata trovata",
-						Alert.AlertType.WARNING);
+						"", Alert.AlertType.WARNING);
 		}
 		else
 		{
 			if (f_st.exists())
 				new OpenDocument(f_st);
 			else
-				dialogCreator.showAlertDialog("",
-						"Scheda non trovata",
+				dialogCreator.showAlertDialog("Attenzione",
 						"La scheda tecnica per il prodotto selezionato non è stata trovata",
-						Alert.AlertType.WARNING);
+						"", Alert.AlertType.WARNING);
 		}
 	}
 	
@@ -1271,9 +1274,7 @@ public class InfoProdottiController implements Initializable
 			else
 			{
 				if (!al_res_uso.isEmpty())
-					for (TreeMap<String, String> tm_res : al_res_uso)
-						if (!al_lotti.contains(tm_res.get("lotto")))
-							al_lotti.add(tm_res.get("lotto"));
+					al_lotti.add(al_res_uso.get(0).get("lotto"));
 						
 				if (!al_res_mag.isEmpty())
 					for (TreeMap<String, String> tm_res : al_res_mag)

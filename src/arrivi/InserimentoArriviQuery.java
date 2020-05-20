@@ -6,6 +6,7 @@ import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import metodiFX.login.singleton.UserSing;
 import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import my.utils.DateFunction;
 
@@ -17,6 +18,7 @@ public class InserimentoArriviQuery
 {
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private DateFunction dateFunction = DateFunction.getInstance();
+	private Metodi metodi = new Metodi();
 	
 	public TreeMap<Integer, InserimentoArriviData> getListaOrdiniAperti(Fornitore fornitore)
 	{
@@ -63,10 +65,13 @@ public class InserimentoArriviQuery
 					ordiniProdotto.setCodice(ht_res.get("po.id_prodotto"));
 					ordiniProdotto.setNome(ht_res.get("ap.nome"));
 					ordiniProdotto.setFornitore(fornitore);
-					ordiniProdotto.setQtaOrdinata(Double.parseDouble(ht_res.get("po.qta_ordine").replace(",", ".")));
+					ordiniProdotto.setQtaOrdinata(metodi.approssimaDouble(
+							Double.parseDouble(ht_res.get("po.qta_ordine").replace(",", ".")), 2));
 					
 					if (ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)") != null)
-						ordiniProdotto.setQtaArrivata(Double.parseDouble(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)").replace(",", ".")));
+						ordiniProdotto.setQtaArrivata(metodi.approssimaDouble(
+								Double.parseDouble(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)")
+										.replace(",", ".")), 2));
 						
 					ordiniData.addProdotto(ordiniProdotto);
 					
@@ -101,10 +106,17 @@ public class InserimentoArriviQuery
 			
 			return id_arrivo;
 		}
-		catch (SQLException | ParseException e)
+		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) e,"");
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			
+			return null;
+		}
+		catch (ParseException e)
+		{
+			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLParseExceptionLog(e,"");
 			
 			return null;
 		}
@@ -165,7 +177,7 @@ public class InserimentoArriviQuery
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_update = "UPDATE prodotti_ordine "
-					+ "SET qta_ordine = " + new_qta + " "
+					+ "SET qta_ordine = " + metodi.approssimaDouble(new_qta, 2) + " "
 					+ "WHERE id = " + id_ordine + " "
 					+ "AND id_prodotto = '" + codice_prodotto + "' "
 					+ "AND codice_fornitore = '" + codice_fornitore + "'";
@@ -206,7 +218,8 @@ public class InserimentoArriviQuery
 			if (ht_res.get("SUM(numero_lotti * peso_lotto)") == null || ht_res.get("SUM(numero_lotti * peso_lotto)").isEmpty())
 				return null;
 			
-			return Double.parseDouble(ht_res.get("SUM(numero_lotti * peso_lotto)").replace(",", "."));
+			return metodi.approssimaDouble(
+					Double.parseDouble(ht_res.get("SUM(numero_lotti * peso_lotto)").replace(",", ".")), 2);
 		}
 		catch (SQLException e)
 		{

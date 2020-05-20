@@ -1,6 +1,7 @@
 package prodotti_giac_premio.beans;
 
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.TreeMap;
 
 /**
@@ -11,8 +12,7 @@ public class PPG_ProdottoDati
 	private String codice = "";
 	private String nome = "";
 	private String fornitore = "";
-	private String statoFisico = "";
-	private TreeMap<Date, Double> tmGiacenzaMese = new TreeMap<>();
+	private TreeMap<LocalDate, PPG_GiacData> tmGiacenzaMese = new TreeMap<>();
 	
 	public String getCodice()
 	{
@@ -34,28 +34,19 @@ public class PPG_ProdottoDati
 		this.nome = nome;
 	}
 	
-	public TreeMap<Date, Double> getTmGiacenzaMese()
+	public TreeMap<LocalDate, PPG_GiacData> getTmGiacenzaMese()
 	{
 		return tmGiacenzaMese;
 	}
 	
-	public void addGiacenza(Date d, double g)
+	public void addGiacenza(LocalDate data, LocalDateTime ts_inserimento, Double giac)
 	{
-		tmGiacenzaMese.put(d, g);
-	}
-	
-	public void addGiacenzaPolveri(Date d, Date d_prec, double g, double a)
-	{
-		Double giacenza_precedente = tmGiacenzaMese.get(d_prec);
+		PPG_GiacData ppgGiacData = new PPG_GiacData();
 		
-		if (giacenza_precedente == null)
-			tmGiacenzaMese.put(d, null);
-		else
-		{
-			double giacenza = g - giacenza_precedente + a;
-			
-			tmGiacenzaMese.put(d, giacenza);
-		}
+		ppgGiacData.setTsInserimento(ts_inserimento);
+		ppgGiacData.setGiacenza(giac);
+		
+		tmGiacenzaMese.put(data, ppgGiacData);
 	}
 	
 	public String getFornitore()
@@ -66,15 +57,5 @@ public class PPG_ProdottoDati
 	public void setFornitore(String fornitore)
 	{
 		this.fornitore = fornitore;
-	}
-	
-	public String getStatoFisico()
-	{
-		return statoFisico;
-	}
-	
-	public void setStatoFisico(String statoFisico)
-	{
-		this.statoFisico = statoFisico;
 	}
 }

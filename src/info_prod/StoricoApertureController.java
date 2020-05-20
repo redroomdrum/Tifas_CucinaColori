@@ -13,6 +13,7 @@ import jfx_table_row.StoricoApertureTRow;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 
 import java.net.URL;
@@ -27,6 +28,7 @@ public class StoricoApertureController implements Initializable
 	private String codiceProdotto = "";
 	private String codiceFornitore = "";
 	private ArrayList<StoricoApertureDati> al_dati = new ArrayList<>();
+	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private TableView<StoricoApertureTRow> jt_storico;
@@ -76,7 +78,7 @@ public class StoricoApertureController implements Initializable
 			
 			sadtr.setLotto(sad.getLotto());
 			sadtr.setCollocazione(sad.getCollocazione());
-			sadtr.setKgAperti(Double.toString(sad.getKgAperti()));
+			sadtr.setKgAperti(Double.toString(metodi.approssimaDouble(sad.getKgAperti(), 2)));
 			sadtr.setDataApertura(dateFunction.localDateTime2String(sad.getDataApertura(), "yyyy-MM-dd HH:mm:ss"));
 			sadtr.setDataFine(dateFunction.localDateTime2String(sad.getDataFine(), "yyyy-MM-dd HH:mm:ss"));
 			
@@ -118,7 +120,8 @@ public class StoricoApertureController implements Initializable
 				    
 				    sad.setLotto(ht_res.get("lotto"));
 				    sad.setCollocazione(ht_res.get("collocazione"));
-				    sad.setKgAperti(Double.parseDouble(ht_res.get("peso_lotto").replace(",", ".")));
+				    sad.setKgAperti(metodi.approssimaDouble(
+				    		Double.parseDouble(ht_res.get("peso_lotto").replace(",", ".")), 2));
 				    
 				    if (ht_res.get("data_inserimento") != null)
 					    sad.setDataApertura(dateFunction.string2LocalDateTime(

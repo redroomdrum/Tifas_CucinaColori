@@ -23,6 +23,7 @@ import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
+import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
@@ -40,6 +41,8 @@ public class ScaricoProdottoController implements Initializable
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private ArrayList<Button> al_btn_lotti = new ArrayList<>();
+	private Metodi metodi = new Metodi();
+	private final String BK_GREEN = "#00BA65";
 	
 	@FXML
 	private TextField jtf_prod;
@@ -148,6 +151,15 @@ public class ScaricoProdottoController implements Initializable
 		jb_lotto_6.setVisible(false);
 		jb_lotto_7.setVisible(false);
 		jb_lotto_8.setVisible(false);
+		
+		jb_lotto_1.setStyle("");
+		jb_lotto_2.setStyle("");
+		jb_lotto_3.setStyle("");
+		jb_lotto_4.setStyle("");
+		jb_lotto_5.setStyle("");
+		jb_lotto_6.setStyle("");
+		jb_lotto_7.setStyle("");
+		jb_lotto_8.setStyle("");
 	}
 	
 	@FXML
@@ -166,8 +178,8 @@ public class ScaricoProdottoController implements Initializable
 			return;
 		
 		initView();
-		getGiacenza();
 		getLottiAttuali();
+		getGiacenza();
 		setPermessi();
 	}
 	
@@ -207,8 +219,34 @@ public class ScaricoProdottoController implements Initializable
 	{
 		Button btn = (Button)event.getSource();
 		
-		if (btn.isVisible())
+		if (!btn.isVisible())
+			return;
+		
+		if (btn.getStyle().contains(BK_GREEN))
 			putLotto(btn.getText());
+		else
+		{
+			boolean trovato = false;
+			
+			for (Button button : al_btn_lotti)
+				if (button.getStyle().contains(BK_GREEN))
+				{
+					trovato = true;
+					
+					break;
+				}
+			
+			if (trovato)
+			{
+				dialogCreator.showAlertDialog("Attenzione",
+						"Il lotto attualmente in uso ha ancora delle scatole in giacenza.\n" +
+								"Aprire una scatola dello stesso lotto in uso.", "", Alert.AlertType.WARNING);
+				
+				return;
+			}
+			
+			putLotto(btn.getText());
+		}
 	}
 	
 	private void putLotto(String s_info)
@@ -251,9 +289,9 @@ public class ScaricoProdottoController implements Initializable
 			
 			stage_new.showAndWait();
 			
-			Stage stage = (Stage) jt_view.getScene().getWindow();
-			
-			stage.close();
+			initView();
+			jt_view.getSelectionModel().select(jt_view.getSelectionModel().getSelectedItem());
+			jtViewMouseClick(null);
 		}
 		catch (IOException ex)
 		{
@@ -397,8 +435,33 @@ public class ScaricoProdottoController implements Initializable
 				
 				jb_temp.setVisible(true);
 				
-				String s_info = tm_res.get("pm.lotto") + "  ->  " + tm_res.get("pm.peso_lotto") + " Kg x "
+				String s_info = tm_res.get("pm.lotto") + "  ->  " + metodi.approssima(Double.parseDouble(tm_res.get("pm.peso_lotto")), 2) + " Kg x "
 						+ tm_res.get("pm.numero_lotti") + " pz";
+				String lotto_attuale_man = jl_lotto_man.getText();
+				String lotto_attuale_silos = jl_lotto_silos.getText();
+				String lotto_attuale_cis = jl_lotto_cis.getText();
+				
+				if (lotto_attuale_man.contains("n.d."))
+					lotto_attuale_man = null;
+				else
+					lotto_attuale_man = lotto_attuale_man.replace("Lotto attuale manuale: ", "").split(" - ")[0].trim();
+				
+				if (lotto_attuale_silos.contains("n.d."))
+					lotto_attuale_silos = null;
+				else
+					lotto_attuale_silos = lotto_attuale_silos.replace("Lotto attuale silos: ", "").split(" - ")[0].trim();
+				
+				if (lotto_attuale_cis.contains("n.d."))
+					lotto_attuale_cis = null;
+				else
+					lotto_attuale_cis = lotto_attuale_cis.replace("Lotto attuale cisterna: ", "").split(" - ")[0].trim();
+				
+				String lotto_curr = tm_res.get("pm.lotto");
+				
+				if ((lotto_attuale_man != null && !lotto_attuale_man.isEmpty() && lotto_attuale_man.equals(lotto_curr)) ||
+						(lotto_attuale_silos != null && !lotto_attuale_silos.isEmpty() && lotto_attuale_silos.equals(lotto_curr)) ||
+						(lotto_attuale_cis != null && !lotto_attuale_cis.isEmpty() && lotto_attuale_cis.equals(lotto_curr)))
+					jb_temp.setStyle("-fx-background-color: " + BK_GREEN + ";");
 				
 				jb_temp.setText(s_info);
 			}
@@ -467,13 +530,13 @@ public class ScaricoProdottoController implements Initializable
 			{
 				TreeMap<String, String> ht_mac = v_res_silos.get(0);
 				
-				s_silos = "Lotto attuale Silos: " + ht_mac.get("lotto")
+				s_silos = "Lotto attuale silos: " + ht_mac.get("lotto")
 						+ " - " + ht_mac.get("data_inserimento");
 				paneSilos.setVisible(true);
 			}
 			else
 			{
-				s_silos = "Lotto attuale Silos: n.d.";
+				s_silos = "Lotto attuale silos: n.d.";
 				paneSilos.setVisible(false);
 			}
 			

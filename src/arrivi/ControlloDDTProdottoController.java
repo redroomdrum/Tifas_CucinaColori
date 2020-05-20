@@ -12,6 +12,7 @@ import javafx.stage.Stage;
 import jfx_table_row.ControlloDDTSpecTRow;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
+import my.metodi.Metodi;
 import sing.ControlloDDTSing;
 
 import java.net.URL;
@@ -26,6 +27,7 @@ public class ControlloDDTProdottoController implements Initializable
 	private ControlloDDTSpecTRow dataView = null;
 	private Fornitore fornitore = null;
 	private String id_arrivo = "";
+	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private Label jl_prodotto;
@@ -96,7 +98,8 @@ public class ControlloDDTProdottoController implements Initializable
 			}
 			
 			if (!controlloDDTSing.changeQtaOrdinata(dataView.getCodice(),
-					fornitore.getCodice(), dataView.getNumOrdine(), qta_ordine, id_arrivo))
+					fornitore.getCodice(), dataView.getNumOrdine(),
+					Double.toString(metodi.approssimaDouble(Double.parseDouble(qta_ordine), 2)), id_arrivo))
 			{
 				dialogCreator.showAlertDialog("Errore",
 						"Si è verificato un errore durante la modifica dei dati dell'arrivo selezionato",

@@ -17,6 +17,7 @@ import javafx.scene.layout.AnchorPane;
 import jfx_table_row.OrdiniApertiTRow;
 import jfx_table_row.OrdiniInsProdTRow;
 import metodiFX.utils.DialogCreator;
+import my.metodi.Metodi;
 import my.utils.DateFunction;
 import sing.FornitoreSing;
 
@@ -30,6 +31,7 @@ public class InserimentoArriviController implements Initializable
 	private DateFunction dateFunction = DateFunction.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private TreeMap<Integer, InserimentoArriviData> tm_ordini = new TreeMap<>(Collections.reverseOrder());
+	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private ComboBox<String> jcb_fornitore;
@@ -187,19 +189,19 @@ public class InserimentoArriviController implements Initializable
 				ordiniApertiTRow.setDataOrdine(dateFunction.localDate2String(ordiniData.getDataOrdine(), "yyyy-MM-dd"));
 				ordiniApertiTRow.setCodiceProdotto(ordiniProdotto.getCodice());
 				ordiniApertiTRow.setNomeProdotto(ordiniProdotto.getNome());
-				ordiniApertiTRow.setQtaOrdinata(Double.toString(ordiniProdotto.getQtaOrdinata()));
-				ordiniApertiTRow.setQtaArrivata(ordiniProdotto.getQtaArrivata() != -1d ? Double.toString(ordiniProdotto.getQtaArrivata()) : "");
-				ordiniApertiTRow.setQtaArrivataI(ordiniProdotto.getQtaArrivata());
+				ordiniApertiTRow.setQtaOrdinata(Double.toString(
+						metodi.approssimaDouble(ordiniProdotto.getQtaOrdinata(), 2)));
+				ordiniApertiTRow.setQtaArrivata(ordiniProdotto.getQtaArrivata() != -1d ?
+						Double.toString(metodi.approssimaDouble(ordiniProdotto.getQtaArrivata(), 2)) :
+						"");
+				ordiniApertiTRow.setQtaArrivataI(metodi.approssimaDouble(ordiniProdotto.getQtaArrivata(), 2));
 				
 				al_data.add(ordiniApertiTRow);
 			}
 		}
 		
 		al_data.sort(Comparator.comparing(OrdiniApertiTRow::getNomeProdotto));
-		
-		ObservableList<OrdiniApertiTRow> data = FXCollections.observableList(al_data);
-		
-		jt_ordini_aperti.setItems(data);
+		jt_ordini_aperti.setItems(FXCollections.observableList(al_data));
 	}
 	
 	@FXML
@@ -270,12 +272,17 @@ public class InserimentoArriviController implements Initializable
 			return;
 		}
 		
+		peso_lotto = Double.toString(metodi.approssimaDouble(Double.parseDouble(peso_lotto), 2));
+		
 		OrdiniApertiTRow ordiniApertiTRow = jt_ordini_aperti.getSelectionModel().getSelectedItem();
-		double qta_inserita = Double.parseDouble(num_lotti) * Double.parseDouble(peso_lotto.replace(",", "."));
-		double qta_max_insert = Double.parseDouble(ordiniApertiTRow.getQtaOrdinata().replace(",", "."));
+		double qta_inserita = metodi.approssimaDouble(
+				Double.parseDouble(num_lotti) * Double.parseDouble(peso_lotto.replace(",", ".")), 2);
+		double qta_max_insert = metodi.approssimaDouble(
+				Double.parseDouble(ordiniApertiTRow.getQtaOrdinata().replace(",", ".")), 2);
 		
 		if (!ordiniApertiTRow.getQtaArrivata().isEmpty())
-			qta_max_insert -= Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", "."));
+			qta_max_insert -= metodi.approssimaDouble(
+					Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", ".")), 2);
 		
 		if (qta_inserita > qta_max_insert && !jb_rimuovi_arrivo.isVisible())
 		{
@@ -308,12 +315,14 @@ public class InserimentoArriviController implements Initializable
 		
 		if (jb_rimuovi_arrivo.isVisible())
 		{
-			double new_qta_arrivata = Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", "."));
+			double new_qta_arrivata = metodi.approssimaDouble(
+					Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", ".")), 2);
 			OrdiniInsProdTRow ordiniInsProdTRow = jt_ordini_inseriti.getSelectionModel().getSelectedItem();
 			
-			new_qta_arrivata -= (Double.parseDouble(ordiniInsProdTRow.getPesoLotto().replace(",", "."))
-					* Double.parseDouble(ordiniInsProdTRow.getQtaLotti().replace(",", ".")));
-			new_qta_arrivata += qta_inserita;
+			new_qta_arrivata -= metodi.approssimaDouble((
+					Double.parseDouble(ordiniInsProdTRow.getPesoLotto().replace(",", "."))
+					* Double.parseDouble(ordiniInsProdTRow.getQtaLotti().replace(",", "."))), 2);
+			new_qta_arrivata += metodi.approssimaDouble(qta_inserita, 2);
 			
 			ordiniApertiTRow.setQtaArrivata(Double.toString(new_qta_arrivata));
 			jt_ordini_aperti.refresh();
@@ -338,17 +347,19 @@ public class InserimentoArriviController implements Initializable
 			
 			jt_ordini_inseriti.getItems().add(ordiniInsProdTRow);
 			
-			double new_qta_arrivata = qta_inserita;
+			double new_qta_arrivata = metodi.approssimaDouble(qta_inserita, 2);
 			
 			if (!ordiniApertiTRow.getQtaArrivata().isEmpty() && !ordiniApertiTRow.getQtaArrivata().equals("-1"))
-				new_qta_arrivata += Double.parseDouble(ordiniApertiTRow.getQtaArrivata());
+				new_qta_arrivata += metodi.approssimaDouble(Double.parseDouble(ordiniApertiTRow.getQtaArrivata()), 2);
 			
 			ordiniApertiTRow.setQtaArrivata(Double.toString(new_qta_arrivata));
 			jt_ordini_aperti.refresh();
 		}
 		
-		double qta_ordine_db = Double.parseDouble(ordiniApertiTRow.getQtaOrdinata().replace(",", "."));
-		double qta_ordine_ins = Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", "."));
+		double qta_ordine_db = metodi.approssimaDouble(
+				Double.parseDouble(ordiniApertiTRow.getQtaOrdinata().replace(",", ".")), 2);
+		double qta_ordine_ins = metodi.approssimaDouble(
+				Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", ".")), 2);
 		
 		if (qta_ordine_ins > qta_ordine_db)
 		{
@@ -481,7 +492,8 @@ public class InserimentoArriviController implements Initializable
 			tm_row.put("lotto", ordiniInsProdTRow.getLotto());
 			tm_row.put("numero_lotti", ordiniInsProdTRow.getQtaLotti());
 			tm_row.put("id_ordine", ordiniInsProdTRow.getNumeroOrdine());
-			tm_row.put("peso_lotto", ordiniInsProdTRow.getPesoLotto());
+			tm_row.put("peso_lotto", Double.toString(
+					metodi.approssimaDouble(Double.parseDouble(ordiniInsProdTRow.getPesoLotto()), 2)));
 			tm_row.put("data_arrivo", dateFunction.localDate2String(ld_data_ins, "yyyy-MM-dd") + " 00:00:00");
 			tm_row.put("data_arrivo_bolla", dateFunction.localDate2String(ld_data_ins, "yyyy-MM-dd"));
 			tm_row.put("codice_fornitore", fornitore.getCodice());
@@ -518,7 +530,7 @@ public class InserimentoArriviController implements Initializable
 				
 				if (new_qta_ordine != null)
 					if (!ordiniQuery.updateQtaOrdine(ordiniApertiTRow.getIdOrdine(),
-							new_qta_ordine,
+							metodi.approssimaDouble(new_qta_ordine, 2),
 							ordiniApertiTRow.getCodiceProdotto(),
 							fornitore.getCodice()))
 						b_res_update = false;
@@ -572,9 +584,12 @@ public class InserimentoArriviController implements Initializable
 		double qta_arrivata = 0;
 		
 		if (!ordiniApertiTRow.getQtaArrivata().isEmpty())
-			qta_arrivata = Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", "."));
+			qta_arrivata = metodi.approssimaDouble(
+					Double.parseDouble(ordiniApertiTRow.getQtaArrivata().replace(",", ".")), 2);
 		
-		qta_arrivata -= (Double.parseDouble(sel_row.getQtaLotti().replace(",", ".")) * Double.parseDouble(sel_row.getPesoLotto().replace(",", ".")));
+		qta_arrivata -= metodi.approssimaDouble(
+				Double.parseDouble(sel_row.getQtaLotti().replace(",", ".")) *
+						Double.parseDouble(sel_row.getPesoLotto().replace(",", ".")), 2);
 		
 		if (qta_arrivata > 0)
 			ordiniApertiTRow.setQtaArrivata(Double.toString(qta_arrivata));

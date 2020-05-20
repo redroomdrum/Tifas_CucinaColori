@@ -1,6 +1,7 @@
 package prodotti_giac_premio;
 
 import device.utils.CustomLogger;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -13,28 +14,34 @@ import javafx.scene.input.MouseEvent;
 import jfx_table_row.PPG_TableTRow;
 import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
+import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
+import metodiFX.utils.LoadingWindow;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import prodotti_giac_premio.beans.PPG_GiacData;
+import prodotti_giac_premio.beans.PPG_ProdottoApertura;
 import prodotti_giac_premio.beans.PPG_ProdottoDati;
 import sing.FornitoreSing;
 
+import javax.swing.*;
 import java.net.URL;
 import java.sql.SQLException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 public class PPG_ShowDataTableController implements Initializable
 {
-	private ArrayList<PPG_ProdottoDati> al_dati_prod = new ArrayList<>();
-	private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+	private TreeMap<String, ArrayList<PPG_ProdottoDati>> tm_dati_prod = new TreeMap<>();
 	private ArrayList<Integer> al_locked_col = new ArrayList<>();
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
+	private DateFunction dateFunction = DateFunction.getInstance();
 	private Metodi met = new Metodi();
+	private ArrayList<PPG_ProdottoApertura> al_qta_aperta = new ArrayList<>();
 	
 	@FXML
 	private ComboBox<String> jcb_anno;
@@ -86,16 +93,10 @@ public class PPG_ShowDataTableController implements Initializable
 		setJCBAnno();
 		setJCBTipo();
 		setLockedCol();
-		initView();
-	}
-	
-	private void initView()
-	{
-		jt_view_data.getItems().clear();
-		
 		initTableView();
 		getDatiProdotti();
-		getGiacenzeProdotto(Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem()));
+		getGiacenzeProdotto();
+		getScatoleAperteProdotti();
 		insertDatiTable();
 	}
 	
@@ -112,85 +113,125 @@ public class PPG_ShowDataTableController implements Initializable
 		colGennaio.setCellValueFactory(new PropertyValueFactory<>("gennaio"));
 		colGennaio.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setGennaio(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setGennaio(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colFebbraio.setCellFactory(TextFieldTableCell.forTableColumn());
 		colFebbraio.setCellValueFactory(new PropertyValueFactory<>("febbraio"));
 		colFebbraio.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setFebbraio(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setFebbraio(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colMarzo.setCellFactory(TextFieldTableCell.forTableColumn());
 		colMarzo.setCellValueFactory(new PropertyValueFactory<>("marzo"));
 		colMarzo.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setMarzo(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setMarzo(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colAprile.setCellFactory(TextFieldTableCell.forTableColumn());
 		colAprile.setCellValueFactory(new PropertyValueFactory<>("aprile"));
 		colAprile.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setAprile(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setAprile(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colMaggio.setCellFactory(TextFieldTableCell.forTableColumn());
 		colMaggio.setCellValueFactory(new PropertyValueFactory<>("maggio"));
-		colGennaio.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
+		colMaggio.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setGennaio(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setMaggio(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colGiugno.setCellFactory(TextFieldTableCell.forTableColumn());
 		colGiugno.setCellValueFactory(new PropertyValueFactory<>("giugno"));
 		colGiugno.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setGiugno(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setGiugno(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colLuglio.setCellFactory(TextFieldTableCell.forTableColumn());
 		colLuglio.setCellValueFactory(new PropertyValueFactory<>("luglio"));
 		colLuglio.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setLuglio(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setLuglio(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colAgosto.setCellFactory(TextFieldTableCell.forTableColumn());
 		colAgosto.setCellValueFactory(new PropertyValueFactory<>("agosto"));
 		colAgosto.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setAgosto(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setAgosto(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colSettembre.setCellFactory(TextFieldTableCell.forTableColumn());
 		colSettembre.setCellValueFactory(new PropertyValueFactory<>("settembre"));
 		colSettembre.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setSettembre(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setSettembre(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colOttobre.setCellFactory(TextFieldTableCell.forTableColumn());
 		colOttobre.setCellValueFactory(new PropertyValueFactory<>("ottobre"));
 		colOttobre.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setOttobre(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setOttobre(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colNovembre.setCellFactory(TextFieldTableCell.forTableColumn());
 		colNovembre.setCellValueFactory(new PropertyValueFactory<>("novembre"));
 		colNovembre.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setNovembre(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setNovembre(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
 		
 		colDicembre.setCellFactory(TextFieldTableCell.forTableColumn());
 		colDicembre.setCellValueFactory(new PropertyValueFactory<>("dicembre"));
 		colDicembre.setOnEditCommit((TableColumn.CellEditEvent<PPG_TableTRow, String> event) ->
 		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setDicembre(event.getNewValue());
+			event.getTableView().getItems().get(event.getTablePosition().getRow()).setDicembre(getValoreGiacChecked(event));
+			jt_view_data.refresh();
 		});
+	}
+	
+	private String getValoreGiacChecked(TableColumn.CellEditEvent<PPG_TableTRow, String> event)
+	{
+		String codice_prodotto = jt_view_data.getItems().get(event.getTablePosition().getRow()).getCodice();
+		String codice_fornitore = fornitoreSing.getFornitoreByNome(jt_view_data.getItems().get(event.getTablePosition().getRow()).getTotale()).getCodice();
+		double max_giac = getQtaAperta(codice_prodotto, codice_fornitore) + getGiacPrecedente(codice_prodotto, codice_fornitore);
+		
+		if (!isValoreOk(event.getNewValue()))
+		{
+			dialogCreator.showAlertDialog("Attenzione",
+					"Valore inserito non valido.\nSono accettati solo numeri", "", Alert.AlertType.WARNING);
+			
+			return "";
+		}
+		
+		double giac_inserita = Double.parseDouble(event.getNewValue().replace(",", "."));
+		
+		if (giac_inserita > max_giac)
+		{
+			dialogCreator.showAlertDialog("Attenzione",
+					"Valore inserito non valido.\n" +
+							"La giacenza inserita supera la giacenza massima di " + max_giac, "", Alert.AlertType.WARNING);
+			
+			return "";
+		}
+		
+		return event.getNewValue();
 	}
 	
 	private void setJCBAnno()
@@ -253,9 +294,13 @@ public class PPG_ShowDataTableController implements Initializable
 		for (int i = current_month + 1; i < 15; i++)
 			al_locked_col.add(i);
 		
-		if (!met.getNomePC().equals("CUC-COL-2") || !jb_inserisci.isVisible())
+		if (!met.getNomePC().equals("CUC-COL-2"))
+		{
+			jb_inserisci.setVisible(false);
+			
 			for (int i = 3; i <= 15; i++)
 				al_locked_col.add(i);
+		}
 	}
 	
 	private int getMeseByData(String data)
@@ -278,32 +323,44 @@ public class PPG_ShowDataTableController implements Initializable
 		return Calendar.getInstance().get(Calendar.MONTH);
 	}
 	
-	private void getDatiProdotti()
+	private LocalDateTime getCurrentTS()
 	{
-		String sel_item = jcb_tipo.getSelectionModel().getSelectedItem();
-		
-		if (sel_item == null)
-			return;
-		
-		switch (sel_item)
+		try
 		{
-			case "Prodotti liquidi":
-				getDatiProdottiLiquidi();
-				break;
-			case "Prodotti silos":
-				getDatiProdottiSilos();
-				break;
-			case "Prodotti manuali":
-				getDatiProdottiManuale();
-				break;
-			default:
-				break;
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql = "SELECT now()";
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql);
+			
+			con.close();
+			
+			return dateFunction.string2LocalDateTime(v_res.get(0).get("now()").split("\\.")[0], "yyyy-MM-dd HH:mm:ss");
+		}
+		catch (SQLException e)
+		{
+			return null;
 		}
 	}
 	
-	private void getDatiProdottiLiquidi()
+	private void getDatiProdotti()
 	{
-		al_dati_prod = new ArrayList<>();
+		tm_dati_prod = new TreeMap<>();
+		
+		ArrayList<PPG_ProdottoDati> al_liquidi = getDatiProdottiLiquidi();
+		ArrayList<PPG_ProdottoDati> al_silos = getDatiProdottiSilos();
+		ArrayList<PPG_ProdottoDati> al_manuali = getDatiProdottiManuale();
+		
+		al_liquidi.sort(Comparator.comparing(PPG_ProdottoDati::getNome));
+		al_silos.sort(Comparator.comparing(PPG_ProdottoDati::getNome));
+		al_manuali.sort(Comparator.comparing(PPG_ProdottoDati::getNome));
+		
+		tm_dati_prod.put("Prodotti liquidi", al_liquidi);
+		tm_dati_prod.put("Prodotti silos", al_silos);
+		tm_dati_prod.put("Prodotti manuali", al_manuali);
+	}
+	
+	private ArrayList<PPG_ProdottoDati> getDatiProdottiLiquidi()
+	{
+		ArrayList<PPG_ProdottoDati> al_dati_prod = new ArrayList<>();
 		
 		try
 		{
@@ -316,6 +373,7 @@ public class PPG_ShowDataTableController implements Initializable
 					+ "AND ap.stato_fisico = 'liquido' "
 					+ "AND ap.tipo = 'prodotto' "
 					+ "AND ap.in_produzione = true "
+					+ "AND ap.codice NOT LIKE 'TEMP%' "
 					+ "ORDER BY ap.nome, f.nome";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
@@ -337,11 +395,13 @@ public class PPG_ShowDataTableController implements Initializable
 			ex.printStackTrace();
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
+		
+		return al_dati_prod;
 	}
 	
-	private void getDatiProdottiSilos()
+	private ArrayList<PPG_ProdottoDati> getDatiProdottiSilos()
 	{
-		al_dati_prod = new ArrayList<>();
+		ArrayList<PPG_ProdottoDati> al_dati_prod = new ArrayList<>();
 		
 		try
 		{
@@ -353,6 +413,7 @@ public class PPG_ShowDataTableController implements Initializable
 					"AND ap2f.codice_prodotto = pg.codice_prodotto " +
 					"AND ap2f.codice_fornitore = pg.codice_fornitore " +
 					"AND ap.uso = 't' " +
+					"AND ap.codice NOT LIKE 'TEMP%' " +
 					"AND ap.id_progr_cc IS NOT NULL";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
@@ -374,11 +435,13 @@ public class PPG_ShowDataTableController implements Initializable
 			e.printStackTrace();
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
+		
+		return al_dati_prod;
 	}
 	
-	private void getDatiProdottiManuale()
+	private ArrayList<PPG_ProdottoDati> getDatiProdottiManuale()
 	{
-		al_dati_prod = new ArrayList<>();
+		ArrayList<PPG_ProdottoDati> al_dati_prod = new ArrayList<>();
 		
 		try
 		{
@@ -389,6 +452,7 @@ public class PPG_ShowDataTableController implements Initializable
 					"AND ap2f.codice_fornitore = f.codice " +
 					"AND ap.uso = 't' " +
 					"AND ap.tipo = 'colorante' " +
+					"AND ap.codice NOT LIKE 'TEMP%' " +
 					"AND ap.id_progr_cc IS NULL";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
@@ -410,29 +474,39 @@ public class PPG_ShowDataTableController implements Initializable
 			e.printStackTrace();
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
+		
+		return al_dati_prod;
 	}
 	
-	private void getGiacenzeProdotto(int anno)
+	private String getInClauseProdotti()
+	{
+		String out = "";
+		ArrayList<String> al_codici_prod = new ArrayList<>();
+		
+		for (Map.Entry<String, ArrayList<PPG_ProdottoDati>> entry : tm_dati_prod.entrySet())
+			for (PPG_ProdottoDati ppgProdottoDati : entry.getValue())
+				al_codici_prod.add(ppgProdottoDati.getCodice());
+		
+		for (int i = 0; i < al_codici_prod.size(); i++)
+		{
+			if (i == 0)
+				out = "'" + al_codici_prod.get(i) + "'";
+			else
+				out += ", '" + al_codici_prod.get(i) + "'";
+		}
+		
+		return out;
+	}
+	
+	private void getGiacenzeProdotto()
 	{
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String s_in_prod = "";
-			
-			for (int i = 0; i < al_dati_prod.size(); i++)
-			{
-				if (i == 0)
-					s_in_prod = "'" + al_dati_prod.get(i).getCodice() + "'";
-				else
-					s_in_prod += ",'" + al_dati_prod.get(i).getCodice() + "'";
-			}
-			
-			String sql_select = "SELECT pg.codice_prodotto, pg.data_giacenza, pg.qta, f.nome "
+			String sql_select = "SELECT pg.codice_prodotto, pg.data_giacenza, pg.qta, f.nome, pg.ts_inserimento "
 					+ "FROM prodotti_giacenza pg, fornitore f "
 					+ "WHERE pg.codice_fornitore = f.codice "
-					+ "AND pg.codice_prodotto IN (" + s_in_prod + ") "
-					+ "AND pg.data_giacenza >= '" + anno + "-01-01' "
-					+ "AND pg.data_giacenza <= '" + anno + "-12-31' "
+					+ "AND pg.codice_prodotto IN (" + getInClauseProdotti() + ") "
 					+ "ORDER BY pg.data_giacenza";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
@@ -444,15 +518,91 @@ public class PPG_ShowDataTableController implements Initializable
 					String codice = tm.get("pg.codice_prodotto");
 					String fornitore = tm.get("f.nome");
 					
-					for (PPG_ProdottoDati dato : al_dati_prod)
-						if (dato.getCodice().equals(codice) && dato.getFornitore().equals(fornitore))
-							dato.addGiacenza(sdf.parse(tm.get("pg.data_giacenza")), Double.parseDouble(tm.get("pg.qta").replace(",", ".")));
+					for (Map.Entry<String, ArrayList<PPG_ProdottoDati>> entry : tm_dati_prod.entrySet())
+						for (PPG_ProdottoDati dato : entry.getValue())
+							if (dato.getCodice().equals(codice) && dato.getFornitore().equals(fornitore))
+							{
+								LocalDate data_giac = dateFunction.string2LocalDate(tm.get("pg.data_giacenza"));
+								LocalDateTime ts_inserimento = dateFunction.string2LocalDateTime(
+										tm.get("pg.ts_inserimento").split("\\.")[0], "yyyy-MM-dd HH:mm:ss");
+								Double giac = Double.parseDouble(tm.get("pg.qta").replace(",", "."));
+								
+								dato.addGiacenza(data_giac, ts_inserimento, met.approssimaDouble(giac, 2));
+							}
 				}
 		}
-		catch (SQLException | ParseException ex)
+		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) ex,"");
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+		}
+	}
+	
+	private LocalDateTime getMaxTSGiac(String codice_prodotto, String codice_fornitore)
+	{
+		for (PPG_ProdottoDati dato : tm_dati_prod.get(jcb_tipo.getSelectionModel().getSelectedItem()))
+			if (dato.getCodice().equals(codice_prodotto) &&
+					fornitoreSing.getFornitoreByNome(dato.getFornitore()).getCodice().equals(codice_fornitore))
+			{
+				TreeMap<LocalDate, PPG_GiacData> tm_giac = dato.getTmGiacenzaMese();
+				
+				if (tm_giac.isEmpty())
+					return dateFunction.string2LocalDateTime(jcb_anno.getSelectionModel().getSelectedItem() +
+							"-01-01 00:00:00", "yyyy-MM-dd HH:mm:ss");
+				
+				LocalDateTime max_ts = tm_giac.firstEntry().getValue().getTsInserimento();
+				
+				for (Map.Entry<LocalDate, PPG_GiacData> entry : tm_giac.entrySet())
+					if (entry.getValue().getTsInserimento().isAfter(max_ts))
+						max_ts = entry.getValue().getTsInserimento();
+				
+				return max_ts;
+			}
+		
+		return dateFunction.string2LocalDateTime(jcb_anno.getSelectionModel().getSelectedItem() +
+				"-01-01 00:00:00", "yyyy-MM-dd HH:mm:ss");
+	}
+	
+	private void getScatoleAperteProdotti()
+	{
+		try
+		{
+			al_qta_aperta = new ArrayList<>();
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			
+			for (Map.Entry<String, ArrayList<PPG_ProdottoDati>> entry : tm_dati_prod.entrySet())
+				for (PPG_ProdottoDati dato : entry.getValue())
+				{
+					String codice_prod = dato.getCodice();
+					String codice_fornitore = fornitoreSing.getFornitoreByNome(dato.getFornitore()).getCodice();
+					LocalDateTime max_ts = getMaxTSGiac(codice_prod, codice_fornitore);
+					String sql_select = "SELECT SUM(peso_lotto) " +
+							"FROM prodotti_uso_cc " +
+							"WHERE id_prodotto = '" + codice_prod + "' " +
+							"AND codice_fornitore = '" + codice_fornitore + "' " +
+							"AND data_inserimento >= '" +
+							(max_ts != null ? dateFunction.localDateTime2String(max_ts, "yyyy-MM-dd HH:mm:ss") : "2000-01-01 00:00:00") + "' " +
+							"AND data_inserimento <= '" + dateFunction.localDateTime2String(getCurrentTS(), "yyyy-MM-dd HH:mm:ss") + "'";
+					System.out.println(sql_select);
+					Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
+					PPG_ProdottoApertura ppgProdottoApertura = new PPG_ProdottoApertura();
+					
+					ppgProdottoApertura.setCodiceProdotto(codice_prod);
+					ppgProdottoApertura.setCodiceFornitore(codice_fornitore);
+					
+					if (!v_res.isEmpty())
+						if (v_res.get(0).get("SUM(peso_lotto)") != null && !v_res.get(0).get("SUM(peso_lotto)").isEmpty())
+							ppgProdottoApertura.setQta(met.approssimaDouble(Double.parseDouble(v_res.get(0).get("SUM(peso_lotto)")), 2));
+						
+					al_qta_aperta.add(ppgProdottoApertura);
+				}
+			
+			con.close();
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
 	
@@ -461,8 +611,9 @@ public class PPG_ShowDataTableController implements Initializable
 		jt_view_data.getItems().clear();
 		
 		ArrayList<PPG_TableTRow> al_data = new ArrayList<>();
+		int current_year = getCurrentYear();
 		
-		for (PPG_ProdottoDati dato : al_dati_prod)
+		for (PPG_ProdottoDati dato : tm_dati_prod.get(jcb_tipo.getSelectionModel().getSelectedItem()))
 		{
 			PPG_TableTRow row = new PPG_TableTRow();
 			
@@ -470,13 +621,19 @@ public class PPG_ShowDataTableController implements Initializable
 			row.setNome(dato.getNome());
 			row.setTotale(dato.getFornitore());
 			
-			TreeMap<Date, Double> tm_giac = dato.getTmGiacenzaMese();
+			TreeMap<LocalDate, PPG_GiacData> tm_giac = dato.getTmGiacenzaMese();
 			
 			if (!tm_giac.isEmpty())
-				for (Map.Entry<Date, Double> entry : tm_giac.entrySet())
+				for (Map.Entry<LocalDate, PPG_GiacData> entry : tm_giac.entrySet())
 				{
-					int mese = getMeseByData(sdf.format(entry.getKey()));
-					String valore = entry.getValue().toString().replace(".0", "");
+					int mese = getMeseByData(dateFunction.localDate2String(entry.getKey(), "yyyy-MM-dd"));
+					int anno = getAnnoByData(dateFunction.localDate2String(entry.getKey(), "yyyy-MM-dd"));
+					String valore = Double.toString(met.approssimaDouble(entry.getValue().getGiacenza(), 2))
+							.replace(".0", "")
+							.replace(".00", "");
+					
+					if (anno != current_year)
+						continue;
 					
 					switch (mese)
 					{
@@ -530,17 +687,6 @@ public class PPG_ShowDataTableController implements Initializable
 	}
 	
 	@FXML
-	private void annoSelectionChange(ActionEvent event)
-	{
-		if (jcb_anno.getSelectionModel().getSelectedItem() == null)
-			return;
-		
-		al_dati_prod = new ArrayList<>();
-		
-		initView();
-	}
-	
-	@FXML
 	private void inserisciBtnClick(MouseEvent event)
 	{
 		if (!checkValoriQta())
@@ -552,43 +698,56 @@ public class PPG_ShowDataTableController implements Initializable
 			return;
 		}
 		
-		try
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			ConnessionePG con = new ConnessionePG(dbTifas);
-			int selected_year = Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem());
-			
-			for (PPG_TableTRow row : jt_view_data.getItems())
+			try
 			{
-				String codice = row.getCodice();
-				String codice_fornitore = fornitoreSing.getFornitoreByNome(row.getTotale()).getCodice();
-				ArrayList<String> al_valori_mesi = row.getListaValoriMesi();
+				ConnessionePG con = new ConnessionePG(dbTifas);
+				int selected_year = Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem());
 				
-				for (int i = 0; i < al_valori_mesi.size(); i++)
-					if (!al_valori_mesi.get(i).isEmpty())
-					{
-						String sql_iu = "INSERT INTO prodotti_giacenza (codice_prodotto, data_giacenza, qta, codice_fornitore) "
-								+ "VALUES('" + codice + "', "
-								+ "'" + selected_year + "-" + (i + 1) + "-1', "
-								+ al_valori_mesi.get(i) + ", "
-								+ "'" + codice_fornitore + "') "
-								+ "ON CONFLICT (codice_prodotto, data_giacenza, codice_fornitore) "
-								+ "DO UPDATE SET qta = " + al_valori_mesi.get(i);
-						
-						con.update(sql_iu);
-					}
+				for (PPG_TableTRow row : jt_view_data.getItems())
+				{
+					String codice = row.getCodice();
+					String codice_fornitore = fornitoreSing.getFornitoreByNome(row.getTotale()).getCodice();
+					ArrayList<String> al_valori_mesi = row.getListaValoriMesi();
+					
+					for (int i = 0; i < al_valori_mesi.size(); i++)
+						if (!al_valori_mesi.get(i).isEmpty())
+						{
+							String sql_iu = "INSERT INTO prodotti_giacenza (codice_prodotto, data_giacenza, qta, codice_fornitore) "
+									+ "VALUES('" + codice + "', "
+									+ "'" + selected_year + "-" + (i + 1) + "-1', "
+									+ met.approssimaDouble(Double.parseDouble(al_valori_mesi.get(i)), 2) + ", "
+									+ "'" + codice_fornitore + "') "
+									+ "ON CONFLICT (codice_prodotto, data_giacenza, codice_fornitore) "
+									+ "DO UPDATE SET qta = " + al_valori_mesi.get(i);
+							
+							con.update(sql_iu);
+						}
+				}
+				
+				con.close();
+				
+				initTableView();
+				getDatiProdotti();
+				getGiacenzeProdotto();
+				getScatoleAperteProdotti();
+				insertDatiTable();
+				
+				loadingWindow.dispose();
+				
+				dialogCreator.showAlertDialog("",
+						"Inserimento effettuato correttamente",
+						"", Alert.AlertType.INFORMATION);
 			}
-			
-			con.close();
-			
-			dialogCreator.showAlertDialog("",
-					"Inserimento effettuato correttamente",
-					"", Alert.AlertType.INFORMATION);
-		}
-		catch (SQLException ex)
-		{
-			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
-		}
+			catch (SQLException ex)
+			{
+				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+				loadingWindow.dispose();
+			}
+		});
 	}
 	
 	private boolean checkValoriQta()
@@ -613,14 +772,66 @@ public class PPG_ShowDataTableController implements Initializable
 	@FXML
 	private void colMeseEditStart(TableColumn.CellEditEvent<PPG_TableTRow, String> event)
 	{
-		if (al_locked_col.contains(event.getTablePosition().getColumn()) ||
-				jcb_tipo.getSelectionModel().getSelectedItem().equals("Prodotti silos"))
+		if (al_locked_col.contains(event.getTablePosition().getColumn()))
 			jt_view_data.edit(-1, null);
+	}
+	
+	private double getGiacPrecedente(String codice_prodotto, String codice_fornitore)
+	{
+		ArrayList<PPG_GiacData> al_giac_prod = new ArrayList<>();
+		
+		for (PPG_ProdottoDati dato : tm_dati_prod.get(jcb_tipo.getSelectionModel().getSelectedItem()))
+			if (dato.getCodice().equals(codice_prodotto) &&
+					fornitoreSing.getFornitoreByNome(dato.getFornitore()).getCodice().equals(codice_fornitore))
+			{
+				al_giac_prod.addAll(dato.getTmGiacenzaMese().values());
+				
+				break;
+			}
+		
+		al_giac_prod.sort(Comparator.comparing(PPG_GiacData::getTsInserimento));
+		
+		if (al_giac_prod.isEmpty())
+			return 0;
+			
+		return met.approssimaDouble(al_giac_prod.get(al_giac_prod.size() - 1).getGiacenza(), 2);
+	}
+	
+	private double getQtaAperta(String codice_prodotto, String codice_fornitore)
+	{
+		for (PPG_ProdottoApertura ppgProdottoApertura : al_qta_aperta)
+			if (ppgProdottoApertura.getCodiceProdotto().equals(codice_prodotto) &&
+					ppgProdottoApertura.getCodiceFornitore().equals(codice_fornitore))
+				return met.approssimaDouble(ppgProdottoApertura.getQta(), 2);
+		
+		return 0;
+	}
+	
+	private boolean isValoreOk(String valore)
+	{
+		try
+		{
+			Double.parseDouble(valore.replace(",", "."));
+			
+			return true;
+		}
+		catch (NumberFormatException ex)
+		{
+			return false;
+		}
 	}
 	
 	@FXML
 	private void jcbTipoItemStateChange(ActionEvent event)
 	{
-		initView();
+		initTableView();
+		insertDatiTable();
+	}
+	
+	@FXML
+	private void annoSelectionChange(ActionEvent event)
+	{
+		initTableView();
+		insertDatiTable();
 	}
 }

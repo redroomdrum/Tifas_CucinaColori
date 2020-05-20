@@ -245,7 +245,8 @@ public class EXP_SceltaExportController implements Initializable
 				
 				if (ht.get("qta") != null && pi != null)
 				{
-					pi.setQtaUsata(Double.parseDouble(ht.get("qta").replace(",", ".")));
+					pi.setQtaUsata(met.approssimaDouble(
+							Double.parseDouble(ht.get("qta").replace(",", ".")), 2));
 					
 					if (hm_dati.containsKey(getMapKeyByCode(id_prodotto, fornitore)))
 						hm_dati.replace(getMapKeyByCode(id_prodotto, fornitore), pi);
@@ -330,7 +331,7 @@ public class EXP_SceltaExportController implements Initializable
 			String s_fornitore = pi.getFornitore();
 			String s_tipo = pi.getTipo();
 			String s_classe = pi.getClasse();
-			double qta_usata = met.approssimaDouble(pi.getQtaUsata(), 1);
+			double qta_usata = met.approssimaDouble(pi.getQtaUsata(), 2);
 			
 			if (qta_usata > 0.0)
 			{

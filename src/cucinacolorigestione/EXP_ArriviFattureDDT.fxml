@@ -3,7 +3,6 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-
 <AnchorPane prefHeight="220.0" prefWidth="350.0" xmlns="http://javafx.com/javafx/10.0.2-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="export_prodotti.EXP_ArriviFattureDDTController">
 <children>
     <Label layoutX="14.0" layoutY="14.0" text="Export fatture prodotti" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
@@ -11,12 +10,12 @@
             <Font name="Verdana Bold" size="16.0" />
         </font>
     </Label>
-    <Label layoutX="14.0" layoutY="49.0" text="Mese:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="50.0">
+    <Label layoutX="14.0" layoutY="49.0" text="Mese:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="90.0">
         <font>
             <Font name="Verdana" size="14.0" />
         </font>
     </Label>
-    <Label layoutX="14.0" layoutY="98.0" text="Anno:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="90.0">
+    <Label layoutX="14.0" layoutY="98.0" text="Anno:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="50.0">
         <font>
             <Font name="Verdana" size="14.0" />
         </font>
@@ -27,8 +26,8 @@
         </font>
     </Label>
     <ComboBox fx:id="jcb_tipo" layoutX="73.0" layoutY="127.0" prefWidth="150.0" AnchorPane.leftAnchor="70.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="127.0" />
-    <ComboBox fx:id="jcb_anno" layoutX="70.0" layoutY="87.0" prefWidth="100.0" AnchorPane.leftAnchor="70.0" AnchorPane.topAnchor="87.0" />
-    <ComboBox fx:id="jcb_mese" layoutX="70.0" layoutY="47.0" prefWidth="100.0" AnchorPane.leftAnchor="70.0" AnchorPane.topAnchor="47.0" />
+    <ComboBox fx:id="jcb_anno" layoutX="70.0" layoutY="87.0" prefWidth="100.0" AnchorPane.leftAnchor="70.0" AnchorPane.topAnchor="47.0" />
+    <ComboBox fx:id="jcb_mese" layoutX="70.0" layoutY="47.0" prefWidth="100.0" AnchorPane.leftAnchor="70.0" AnchorPane.topAnchor="87.0" />
     <Button fx:id="jb_crea_export" layoutX="14.0" layoutY="180.0" mnemonicParsing="false" onMouseClicked="#creaExportBtnClick" text="Crea export" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0">
         <font>
             <Font name="Verdana" size="14.0" />
