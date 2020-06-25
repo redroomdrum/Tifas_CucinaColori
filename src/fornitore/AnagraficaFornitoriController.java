@@ -10,6 +10,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import jfx_table_row.FornitoreTRow;
+import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import sing.FornitoreSing;
 
@@ -45,6 +46,8 @@ public class AnagraficaFornitoriController implements Initializable
 	@FXML
 	private TextField jtf_nome;
 	@FXML
+	private TextField jtf_telefono;
+	@FXML
 	private TextArea jta_mail;
 	@FXML
 	private TextArea jta_msds_mail;
@@ -55,6 +58,47 @@ public class AnagraficaFornitoriController implements Initializable
 		initTableRicerca();
 		fillListaFornitori(fornitoreSing.getListaFornitori());
 		restoreAnagraficaState();
+		setPermessi();
+	}
+	
+	private void setPermessi()
+	{
+		UserSing userSing = UserSing.getInstance(false, "");
+		
+		switch (userSing.getUtenteLoggato().getIdGruppo())
+		{
+			case 0:
+			case 2:
+			case 9:
+				jb_salva.setDisable(true);
+				jb_elimina.setDisable(true);
+				jb_nuovo.setDisable(true);
+				jtf_codice.setEditable(false);
+				jtf_nome.setEditable(false);
+				jta_mail.setEditable(false);
+				jta_msds_mail.setEditable(false);
+				jtf_telefono.setEditable(false);
+				jta_mail.setText("");
+				jta_msds_mail.setText("");
+				jtf_telefono.setText("");
+				break;
+			case 1:
+			case 3:
+			case 5:
+			case 6:
+			case 8:
+				jb_salva.setDisable(true);
+				jb_elimina.setDisable(true);
+				jb_nuovo.setDisable(true);
+				jtf_codice.setEditable(false);
+				jtf_nome.setEditable(false);
+				jta_mail.setEditable(false);
+				jta_msds_mail.setEditable(false);
+				jtf_telefono.setEditable(false);
+				break;
+			default:
+				break;
+		}
 	}
 	
 	private void initTableRicerca()
@@ -113,8 +157,9 @@ public class AnagraficaFornitoriController implements Initializable
 		ArrayList<String> al_mail = new ArrayList<>();
 		ArrayList<String> al_msds_mail = new ArrayList<>();
 		
-		for (String s : fornitore.getEmail().split(","))
-			al_mail.add(s.trim());
+		if (fornitore.getEmail() != null && !fornitore.getEmail().isEmpty())
+			for (String s : fornitore.getEmail().split(","))
+				al_mail.add(s.trim());
 		
 		if (fornitore.getEmailMSDS() != null && !fornitore.getEmailMSDS().isEmpty())
 			for (String s : fornitore.getEmailMSDS().split(","))
@@ -125,13 +170,23 @@ public class AnagraficaFornitoriController implements Initializable
 		jta_mail.setText(String.join("\n", al_mail));
 		jta_msds_mail.setText(String.join("\n", al_msds_mail));
 		
+		if (fornitore.getTelefono() != null && !fornitore.getTelefono().isEmpty())
+			jtf_telefono.setText(fornitore.getTelefono());
+		
 		jtf_codice.setDisable(true);
 		jtf_nome.setDisable(false);
+		jtf_nome.setEditable(true);
+		jtf_telefono.setDisable(false);
+		jtf_telefono.setEditable(true);
 		jta_mail.setDisable(false);
+		jta_mail.setEditable(true);
 		jta_msds_mail.setDisable(false);
+		jta_msds_mail.setEditable(true);
 		jb_elimina.setDisable(false);
 		jb_salva.setDisable(false);
 		jb_nuovo.setDisable(false);
+		
+		setPermessi();
 	}
 	
 	@FXML
@@ -141,8 +196,9 @@ public class AnagraficaFornitoriController implements Initializable
 		String nome = jtf_nome.getText().trim();
 		String mail = jta_mail.getText().trim().replace(" ", "").replace("\n", ",");
 		String msds_mail = jta_msds_mail.getText().trim().replace(" ", "").replace("\n", ",");
+		String telefono = jtf_telefono.getText().trim();
 		
-		if (!checkDatiSave(codice,nome,mail,msds_mail))
+		if (!checkDatiSave(codice, nome, mail, msds_mail))
 			return;
 		
 		Fornitore fornitoreSave = new Fornitore();
@@ -156,6 +212,11 @@ public class AnagraficaFornitoriController implements Initializable
 			fornitoreSave.setEmailMSDS(msds_mail.toLowerCase());
 		else
 			fornitoreSave.setEmailMSDS(null);
+		
+		if (!telefono.isEmpty())
+			fornitoreSave.setTelefono(telefono);
+		else
+			fornitoreSave.setTelefono(null);
 		
 		if (fornitore == null)
 		{
@@ -313,13 +374,21 @@ public class AnagraficaFornitoriController implements Initializable
 		jtf_nome.setText("");
 		jta_mail.setText("");
 		jta_msds_mail.setText("");
+		jtf_telefono.setText("");
 		
 		jtf_codice.setDisable(false);
 		jtf_nome.setDisable(false);
+		jtf_nome.setEditable(true);
+		jtf_telefono.setDisable(false);
+		jtf_telefono.setEditable(true);
 		jta_mail.setDisable(false);
+		jta_mail.setEditable(true);
 		jta_msds_mail.setDisable(false);
+		jta_msds_mail.setEditable(true);
 		jb_elimina.setDisable(true);
 		jb_salva.setDisable(false);
+		
+		setPermessi();
 	}
 	
 	@FXML
@@ -363,13 +432,17 @@ public class AnagraficaFornitoriController implements Initializable
 		jtf_nome.setText("");
 		jta_mail.setText("");
 		jta_msds_mail.setText("");
+		jtf_telefono.setText("");
 		
 		jtf_codice.setDisable(true);
 		jtf_nome.setDisable(true);
+		jtf_telefono.setDisable(true);
 		jta_mail.setDisable(true);
 		jta_msds_mail.setDisable(true);
 		jb_elimina.setDisable(true);
 		jb_salva.setDisable(true);
 		jb_nuovo.setDisable(false);
+		
+		setPermessi();
 	}
 }

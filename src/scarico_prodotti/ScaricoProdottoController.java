@@ -4,6 +4,7 @@ import cucinacolorigestione.CucinaColoriGestione;
 import cucinacolorigestione.beans.Prodotto;
 import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
+import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -43,6 +44,8 @@ public class ScaricoProdottoController implements Initializable
 	private ArrayList<Button> al_btn_lotti = new ArrayList<>();
 	private Metodi metodi = new Metodi();
 	private final String BK_GREEN = "#00BA65";
+	private boolean isForReso = false;
+	private TreeMap<String, String> tm_dati_reso = null;
 	
 	@FXML
 	private TextField jtf_prod;
@@ -108,6 +111,19 @@ public class ScaricoProdottoController implements Initializable
 		al_btn_lotti.add(jb_lotto_8);
 	}
 	
+	public void setForReso(boolean isForReso)
+	{
+		this.isForReso = isForReso;
+		jb_fine_lotto_cis.setDisable(true);
+		jb_fine_lotto_man.setDisable(true);
+		jb_fine_lotto_silos.setDisable(true);
+	}
+	
+	public TreeMap<String, String> getDatiReso()
+	{
+		return tm_dati_reso;
+	}
+	
 	private void initTable()
 	{
 		jt_view.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
@@ -122,11 +138,12 @@ public class ScaricoProdottoController implements Initializable
 	{
 		UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
 		
-		if (utente.getIdGruppo() != 8 && utente.getIdGruppo() != 9 && utente.getIdGruppo() != 3 && utente.getIdGruppo() != 4)
+		if (utente.getIdGruppo() == 1 || utente.getIdGruppo() == 3 || utente.getIdGruppo() == 5 ||
+				utente.getIdGruppo() == 6 || utente.getIdGruppo() == 7)
 		{
-			paneSilos.setVisible(false);
-			paneManuale.setVisible(false);
-			paneCisterna.setVisible(false);
+			jb_fine_lotto_silos.setVisible(false);
+			jb_fine_lotto_man.setVisible(false);
+			jb_fine_lotto_cis.setVisible(false);
 			jb_lotto_1.setDisable(true);
 			jb_lotto_2.setDisable(true);
 			jb_lotto_3.setDisable(true);
@@ -222,9 +239,30 @@ public class ScaricoProdottoController implements Initializable
 		if (!btn.isVisible())
 			return;
 		
-		if (btn.getStyle().contains(BK_GREEN))
-			putLotto(btn.getText());
-		else
+		if (isForReso)
+		{
+			Fornitore fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(jt_view.getSelectionModel().getSelectedItem().getFornitore());
+			
+			if (fornitore == null)
+			{
+				dialogCreator.showAlertDialog("Attenzione",
+						"Il fornitore del prodotto selezionato non è stato trovato",
+						"", Alert.AlertType.WARNING);
+				
+				return;
+			}
+			
+			tm_dati_reso = new TreeMap<>();
+			
+			tm_dati_reso.put("codice_prodotto", jt_view.getSelectionModel().getSelectedItem().getCodice());
+			tm_dati_reso.put("codice_fornitore", fornitore.getCodice());
+			tm_dati_reso.put("lotto", btn.getText().split("->")[0].trim());
+			
+			((Stage)btn.getScene().getWindow()).close();
+			
+			return;
+		}
+		else if (!btn.getStyle().contains(BK_GREEN))
 		{
 			boolean trovato = false;
 			
@@ -245,8 +283,9 @@ public class ScaricoProdottoController implements Initializable
 				return;
 			}
 			
-			putLotto(btn.getText());
 		}
+		
+		putLotto(btn.getText());
 	}
 	
 	private void putLotto(String s_info)
@@ -505,7 +544,7 @@ public class ScaricoProdottoController implements Initializable
 					TreeMap<String, String> ht = v_res_man.get(0);
 					
 					s_man = "Lotto attuale manuale: " + ht.get("lotto")
-							+ " - " + ht.get("data_inserimento");
+							+ " - " + ht.get("data_inserimento").split("\\.")[0];
 					paneManuale.setVisible(true);
 				}
 				else
@@ -531,7 +570,7 @@ public class ScaricoProdottoController implements Initializable
 				TreeMap<String, String> ht_mac = v_res_silos.get(0);
 				
 				s_silos = "Lotto attuale silos: " + ht_mac.get("lotto")
-						+ " - " + ht_mac.get("data_inserimento");
+						+ " - " + ht_mac.get("data_inserimento").split("\\.")[0];
 				paneSilos.setVisible(true);
 			}
 			else
@@ -554,7 +593,7 @@ public class ScaricoProdottoController implements Initializable
 				TreeMap<String, String> ht_cis = v_res_cis.get(0);
 				
 				s_cis = "Lotto attuale cisterna: " + ht_cis.get("lotto")
-						+ " - " + ht_cis.get("data_inserimento");
+						+ " - " + ht_cis.get("data_inserimento").split("\\.")[0];
 				
 				paneCisterna.setVisible(true);
 			}

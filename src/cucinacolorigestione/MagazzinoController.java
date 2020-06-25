@@ -1,6 +1,5 @@
 package cucinacolorigestione;
 
-import arrivi.AutoCompleteComboBoxListener;
 import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
@@ -11,6 +10,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import jfx_table_row.MagazzinoTRow;
+import metodiFX.utils.AutoCompleteCBoxListener;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
@@ -49,7 +49,7 @@ public class MagazzinoController implements Initializable
 	@Override
 	public void initialize(URL url, ResourceBundle rb)
 	{
-		new AutoCompleteComboBoxListener<>(jb_fornitore);
+		new AutoCompleteCBoxListener(jb_fornitore);
 		setComboBoxFornitori();
 		initTableView();
 		getGiacenzaMagazzino();

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-
+<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<AnchorPane id="AnchorPane" prefHeight="800.0" prefWidth="1700.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/8.0.171" fx:controller="reso_prodotti.ResoProdottoController">
+
+<AnchorPane id="AnchorPane" prefHeight="800.0" prefWidth="1700.0" xmlns="http://javafx.com/javafx/10.0.2-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="reso_prodotti.ResoProdottoController">
    <children>
       <Label layoutX="229.0" layoutY="187.0" text="Storico resi" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
          <font>
@@ -61,7 +61,7 @@
             <TableColumn fx:id="colMotivazione" editable="false" maxWidth="300.0" minWidth="300.0" prefWidth="300.0" resizable="false" sortable="false" style="-fx-alignment: CENTER-LEFT;" text="Motivazione" />
          </columns>
       </TableView>
-      <Button fx:id="jb_new_reso" layoutX="687.0" layoutY="158.0" mnemonicParsing="false" onMouseClicked="#newResoBtnClick" prefHeight="28.0" prefWidth="190.0" text="Inserisci reso" AnchorPane.leftAnchor="700.0" AnchorPane.topAnchor="155.0">
+      <Button fx:id="jb_new_reso" layoutX="687.0" layoutY="158.0" mnemonicParsing="false" onMouseClicked="#newResoBtnClick" prefHeight="28.0" prefWidth="190.0" style="-fx-background-color: #006DF8;" text="Inserisci reso" textFill="WHITE" AnchorPane.leftAnchor="700.0" AnchorPane.topAnchor="155.0">
          <font>
             <Font name="Verdana" size="14.0" />
          </font>

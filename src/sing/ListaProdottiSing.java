@@ -8,6 +8,7 @@ import my.metodi.SwitchDB;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.TreeMap;
 
 public class ListaProdottiSing
@@ -43,7 +44,8 @@ public class ListaProdottiSing
 					+ " fornitore f "
 					+ " WHERE ap.codice = ap2f.codice_prodotto "
 					+ " AND ap2f.codice_fornitore = f.codice"
-					+ " AND ap.codice != '1' ";
+					+ " AND ap.codice != '1' "
+					+ " ORDER BY ap.codice";
 			ArrayList<TreeMap<String, String>> al_res = conn.getResultAlTm(sql_select_prodotti);
 			
 			conn.close();
@@ -140,6 +142,8 @@ public class ListaProdottiSing
 				al_out.add(p);
 		}
 		
+		al_out.sort(Comparator.comparing(Prodotto::getCodice));
+		
 		return al_out;
 	}
 	
@@ -235,11 +239,24 @@ public class ListaProdottiSing
 					al_out.add(prodotto);
 			}
 		
+		al_out.sort(Comparator.comparing(Prodotto::getCodice));
+		
 		return al_out;
 	}
 	
 	public ArrayList<Prodotto> getListaProdottiArchivio()
 	{
 		return prodotti_archivio;
+	}
+	
+	public Prodotto getProdottoByCodici(String codice_prod, String codice_fornitore)
+	{
+		for (Prodotto prodotto : prodotti_totale)
+			if (prodotto.getCodice().equals(codice_prod) &&
+					(codice_fornitore == null ||
+							FornitoreSing.getInstance(false).getFornitoreByNome(prodotto.getFornitore()).getCodice().equals(codice_fornitore)))
+				return prodotto;
+			
+		return null;
 	}
 }

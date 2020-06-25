@@ -24,6 +24,7 @@ import prodotti_giac_premio.beans.PPG_GiacData;
 import prodotti_giac_premio.beans.PPG_ProdottoApertura;
 import prodotti_giac_premio.beans.PPG_ProdottoDati;
 import sing.FornitoreSing;
+import sing.ProdottiUsoCCSing;
 
 import javax.swing.*;
 import java.net.URL;
@@ -42,6 +43,8 @@ public class PPG_ShowDataTableController implements Initializable
 	private DateFunction dateFunction = DateFunction.getInstance();
 	private Metodi met = new Metodi();
 	private ArrayList<PPG_ProdottoApertura> al_qta_aperta = new ArrayList<>();
+	private ProdottiUsoCCSing pccSing = ProdottiUsoCCSing.getInstance(false);
+	private boolean performChange = false;
 	
 	@FXML
 	private ComboBox<String> jcb_anno;
@@ -85,19 +88,39 @@ public class PPG_ShowDataTableController implements Initializable
 	@Override
 	public void initialize(URL url, ResourceBundle rb)
 	{
+		jb_inserisci.setVisible(false);
 		UserData user = UserSing.getInstance(false, "").getUtenteLoggato();
 		
-		if (user.getIdGruppo() != 8 && user.getIdGruppo() != 3 && user.getIdGruppo() != 4)
-			jb_inserisci.setVisible(false);
+		if (user.getIdGruppo() == 8 || user.getIdGruppo() == 4)
+			jb_inserisci.setVisible(true);
 		
-		setJCBAnno();
-		setJCBTipo();
-		setLockedCol();
-		initTableView();
-		getDatiProdotti();
-		getGiacenzeProdotto();
-		getScatoleAperteProdotti();
-		insertDatiTable();
+		Boolean b_res = dialogCreator.showConfirmDialogV2("",
+				"I dati delle giacenze sono aggiornati alla data " +
+						dateFunction.localDateTime2String(pccSing.getLastUpdate(), "yyyy-MM-dd HH:mm:ss") +
+				"\nVuoi aggiornarli ora?",
+				"", "Si", "No");
+		
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
+		{
+			if (b_res != null && b_res)
+				pccSing = ProdottiUsoCCSing.getInstance(true);
+			
+			setJCBAnno();
+			setJCBTipo();
+			setLockedCol();
+			initTableView();
+			getDatiProdotti();
+			getGiacenzeProdotto();
+			getScatoleAperteProdotti();
+			
+			if (tm_dati_prod != null)
+				insertDatiTable();
+			
+			loadingWindow.dispose();
+			
+			performChange = true;
+		});
 	}
 	
 	private void initTableView()
@@ -294,13 +317,11 @@ public class PPG_ShowDataTableController implements Initializable
 		for (int i = current_month + 1; i < 15; i++)
 			al_locked_col.add(i);
 		
-		if (!met.getNomePC().equals("CUC-COL-2"))
-		{
-			jb_inserisci.setVisible(false);
-			
+		UserData user = UserSing.getInstance(false, "").getUtenteLoggato();
+		
+		if (user.getIdGruppo() != 8 && user.getIdGruppo() != 3 && user.getIdGruppo() != 4)
 			for (int i = 3; i <= 15; i++)
 				al_locked_col.add(i);
-		}
 	}
 	
 	private int getMeseByData(String data)
@@ -568,6 +589,7 @@ public class PPG_ShowDataTableController implements Initializable
 		try
 		{
 			al_qta_aperta = new ArrayList<>();
+			
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			
 			for (Map.Entry<String, ArrayList<PPG_ProdottoDati>> entry : tm_dati_prod.entrySet())
@@ -576,25 +598,10 @@ public class PPG_ShowDataTableController implements Initializable
 					String codice_prod = dato.getCodice();
 					String codice_fornitore = fornitoreSing.getFornitoreByNome(dato.getFornitore()).getCodice();
 					LocalDateTime max_ts = getMaxTSGiac(codice_prod, codice_fornitore);
-					String sql_select = "SELECT SUM(peso_lotto) " +
-							"FROM prodotti_uso_cc " +
-							"WHERE id_prodotto = '" + codice_prod + "' " +
-							"AND codice_fornitore = '" + codice_fornitore + "' " +
-							"AND data_inserimento >= '" +
-							(max_ts != null ? dateFunction.localDateTime2String(max_ts, "yyyy-MM-dd HH:mm:ss") : "2000-01-01 00:00:00") + "' " +
-							"AND data_inserimento <= '" + dateFunction.localDateTime2String(getCurrentTS(), "yyyy-MM-dd HH:mm:ss") + "'";
-					System.out.println(sql_select);
-					Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
-					PPG_ProdottoApertura ppgProdottoApertura = new PPG_ProdottoApertura();
 					
-					ppgProdottoApertura.setCodiceProdotto(codice_prod);
-					ppgProdottoApertura.setCodiceFornitore(codice_fornitore);
-					
-					if (!v_res.isEmpty())
-						if (v_res.get(0).get("SUM(peso_lotto)") != null && !v_res.get(0).get("SUM(peso_lotto)").isEmpty())
-							ppgProdottoApertura.setQta(met.approssimaDouble(Double.parseDouble(v_res.get(0).get("SUM(peso_lotto)")), 2));
-						
-					al_qta_aperta.add(ppgProdottoApertura);
+					al_qta_aperta.add(pccSing.getScatoleAperteProd(codice_prod, codice_fornitore,
+							(max_ts != null ? dateFunction.localDateTime2String(max_ts, "yyyy-MM-dd HH:mm:ss") : "2000-01-01 00:00:00"),
+							getCurrentTS()));
 				}
 			
 			con.close();
@@ -611,7 +618,7 @@ public class PPG_ShowDataTableController implements Initializable
 		jt_view_data.getItems().clear();
 		
 		ArrayList<PPG_TableTRow> al_data = new ArrayList<>();
-		int current_year = getCurrentYear();
+		int current_year = Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem());
 		
 		for (PPG_ProdottoDati dato : tm_dati_prod.get(jcb_tipo.getSelectionModel().getSelectedItem()))
 		{
@@ -684,6 +691,7 @@ public class PPG_ShowDataTableController implements Initializable
 		ObservableList<PPG_TableTRow> data = FXCollections.observableArrayList(al_data);
 		
 		jt_view_data.setItems(data);
+		jt_view_data.refresh();
 	}
 	
 	@FXML
@@ -772,7 +780,9 @@ public class PPG_ShowDataTableController implements Initializable
 	@FXML
 	private void colMeseEditStart(TableColumn.CellEditEvent<PPG_TableTRow, String> event)
 	{
-		if (al_locked_col.contains(event.getTablePosition().getColumn()))
+		if (al_locked_col.contains(event.getTablePosition().getColumn()) ||
+				Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem()) != getCurrentYear() ||
+				jcb_tipo.getSelectionModel().getSelectedItem().equals("Prodotti silos"))
 			jt_view_data.edit(-1, null);
 	}
 	
@@ -824,14 +834,20 @@ public class PPG_ShowDataTableController implements Initializable
 	@FXML
 	private void jcbTipoItemStateChange(ActionEvent event)
 	{
-		initTableView();
-		insertDatiTable();
+		if (performChange)
+		{
+			initTableView();
+			insertDatiTable();
+		}
 	}
 	
 	@FXML
 	private void annoSelectionChange(ActionEvent event)
 	{
-		initTableView();
-		insertDatiTable();
+		if (performChange)
+		{
+			initTableView();
+			insertDatiTable();
+		}
 	}
 }

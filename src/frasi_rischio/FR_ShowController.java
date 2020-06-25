@@ -58,7 +58,12 @@ public class FR_ShowController implements Initializable
 		
 		UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
 		
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2 || utente.getIdGruppo() == 9)
+		if (utente.getIdGruppo() == 0 ||
+				utente.getIdGruppo() == 1 ||
+				utente.getIdGruppo() == 2 ||
+				utente.getIdGruppo() == 3 ||
+				utente.getIdGruppo() == 5 ||
+				utente.getIdGruppo() == 9)
 			jb_modifica.setVisible(false);
 		
 		initTable();

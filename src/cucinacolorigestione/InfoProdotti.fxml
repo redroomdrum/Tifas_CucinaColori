@@ -115,6 +115,14 @@
                   <Cursor fx:constant="HAND" />
                </cursor>
             </Label>
+            <Label fx:id="jl_quarantena" layoutX="16.0" layoutY="16.0" onMouseClicked="#quarantenaClick" text="Quarantena:" AnchorPane.leftAnchor="0.0" AnchorPane.topAnchor="300.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+            </Label>
 			
          </children>
       </AnchorPane>
@@ -166,7 +174,7 @@
                </cursor>
             </ImageView>
          </children></Pane>
-      <Button fx:id="jb_normative" layoutX="10.0" layoutY="574.0" mnemonicParsing="false" onMouseClicked="#normativeBtnClick" prefHeight="29.0" prefWidth="260.0" text="Normative" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="575.0">
+      <Button fx:id="jb_normative" layoutX="10.0" layoutY="574.0" mnemonicParsing="false" onMouseClicked="#normativeBtnClick" prefHeight="29.0" prefWidth="260.0" text="Normative" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="600.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
@@ -174,7 +182,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="jb_pericoli" layoutX="157.0" layoutY="567.0" mnemonicParsing="false" onMouseClicked="#pericoliBtnClick" text="Indicazioni di pericolo e consigli" AnchorPane.rightAnchor="450.0" AnchorPane.topAnchor="575.0">
+      <Button fx:id="jb_pericoli" layoutX="157.0" layoutY="567.0" mnemonicParsing="false" onMouseClicked="#pericoliBtnClick" text="Indicazioni di pericolo e consigli" AnchorPane.rightAnchor="450.0" AnchorPane.topAnchor="600.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
@@ -182,7 +190,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <TextArea fx:id="jta_ctw" editable="false" layoutX="9.0" layoutY="616.0" prefHeight="111.0" prefWidth="520.0" wrapText="true" AnchorPane.bottomAnchor="10.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="450.0">
+      <TextArea fx:id="jta_ctw" editable="false" layoutX="9.0" layoutY="616.0" prefHeight="86.0" prefWidth="520.0" wrapText="true" AnchorPane.bottomAnchor="10.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="450.0">
          <font>
             <Font name="Verdana" size="14.0" />
          </font>

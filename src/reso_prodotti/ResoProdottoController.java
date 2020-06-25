@@ -1,6 +1,5 @@
 package reso_prodotti;
 
-import arrivi.AutoCompleteComboBoxListener;
 import cucinacolorigestione.CucinaColoriGestione;
 import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
@@ -17,6 +16,8 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import jfx_table_row.StoricoResiTRow;
+import metodiFX.login.singleton.UserSing;
+import metodiFX.utils.AutoCompleteCBoxListener;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
@@ -82,6 +83,18 @@ public class ResoProdottoController implements Initializable
 		resetView();
 	}
 	
+	private void setPermessi()
+	{
+		UserSing userSing = UserSing.getInstance(false, "");
+		
+		if (userSing.getUtenteLoggato().getIdGruppo() == 1 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 3 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 5 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 6 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 9)
+			jb_new_reso.setVisible(false);
+	}
+	
 	private void resetView()
 	{
 		initCBox();
@@ -89,7 +102,9 @@ public class ResoProdottoController implements Initializable
 		loadData();
 		fillTable(al_data);
 		
-		new AutoCompleteComboBoxListener<>(jcb_fornitore);
+		new AutoCompleteCBoxListener(jcb_fornitore);
+		
+		setPermessi();
 	}
 	
 	private void initCBox()

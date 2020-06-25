@@ -1,6 +1,5 @@
 package cucinacolorigestione;
 
-import arrivi.AutoCompleteComboBoxListener;
 import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
 import fornitore.beans.Fornitore;
@@ -14,6 +13,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
+import metodiFX.utils.AutoCompleteCBoxListener;
 import metodiFX.utils.DialogCreator;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
@@ -190,7 +190,7 @@ public class NuovoProdottoController implements Initializable
 		for (String s : al_valori)
 			jcb.getItems().add(s);
 		
-		new AutoCompleteComboBoxListener<>(jcb);
+		new AutoCompleteCBoxListener(jcb);
 	}
 	
 	private void resetCBox(ComboBox<String> cbox)
@@ -399,24 +399,27 @@ public class NuovoProdottoController implements Initializable
 		note = getCampoCorretto(note);
 		num_silos = getCampoCorretto(num_silos);
 		
-		Boolean b_prod_presente = sing.isProdottoPresente(codice, nome, fornitoreSing.getFornitoreByNome(fornitore).getCodice());
-		
-		if (b_prod_presente == null)
+		if (!isModifica)
 		{
-			dialogCreator.showAlertDialog("Errore",
-					"Si è verificato un errore imprevisto",
-					"", Alert.AlertType.ERROR);
+			Boolean b_prod_presente = sing.isProdottoPresente(codice, nome, fornitoreSing.getFornitoreByNome(fornitore).getCodice());
 			
-			return;
-		}
-		
-		if (b_prod_presente)
-		{
-			dialogCreator.showAlertDialog("Attenzione",
-					"Esiste già un prodotto con lo stesso codice o lo stesso nome per il fornitore selezionato",
-					"", Alert.AlertType.WARNING);
+			if (b_prod_presente == null)
+			{
+				dialogCreator.showAlertDialog("Errore",
+						"Si è verificato un errore imprevisto",
+						"", Alert.AlertType.ERROR);
+				
+				return;
+			}
 			
-			return;
+			if (b_prod_presente)
+			{
+				dialogCreator.showAlertDialog("Attenzione",
+						"Esiste già un prodotto con lo stesso codice o lo stesso nome per il fornitore selezionato",
+						"", Alert.AlertType.WARNING);
+				
+				return;
+			}
 		}
 		
 		if (num_silos != null && !num_silos.isEmpty())

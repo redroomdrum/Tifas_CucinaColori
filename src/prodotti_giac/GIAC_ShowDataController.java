@@ -109,8 +109,10 @@ public class GIAC_ShowDataController implements Initializable
 				@Override
 				public void updateItem(Image item, boolean empty)
 				{
-					if (item != null)
+					if (!empty && item != null)
 						img.setImage(item);
+					else
+						img.setImage(null);
 				}
 			};
 			
@@ -416,7 +418,6 @@ public class GIAC_ShowDataController implements Initializable
 		{
 			String s_start_date = "";
 			String s_end_date = "";
-			
 			int month_number = getMonthNumberByName(sel_mese);
 			String s_mese = "";
 			
@@ -567,7 +568,11 @@ public class GIAC_ShowDataController implements Initializable
 					else
 						row.setImg(new Image(img_err_path));
 				}
+				else
+					row.setImg(null);
 			}
+			else
+				row.setImg(null);
 			
 			al_row.add(row);
 			

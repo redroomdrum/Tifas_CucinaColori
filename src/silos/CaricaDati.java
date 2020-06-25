@@ -12,7 +12,6 @@ import java.io.File;
 import java.sql.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.*;
 
 public class CaricaDati
@@ -46,6 +45,7 @@ public class CaricaDati
 		try
 		{
 			calendar.setTime(new SimpleDateFormat("dd-MM-yyyy").parse(metodi.getDataITACorrente(dbTifas)));
+			calendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH) - 1);
 		}
 		catch (ParseException e)
 		{
@@ -95,11 +95,15 @@ public class CaricaDati
 	
 	private String getCurrentDate()
 	{
+		Calendar calendar = Calendar.getInstance();
+		
 		try
 		{
-			Date date = new SimpleDateFormat("dd-MM-yyyy").parse(metodi.getDataITACorrente(dbTifas));
+			calendar.setTime(new SimpleDateFormat("dd-MM-yyyy").parse(metodi.getDataITACorrente(dbTifas)));
+			calendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH) - 1);
+			calendar.set(Calendar.DAY_OF_MONTH, 1);
 			
-			return new SimpleDateFormat("yyyy-MM-dd").format(date);
+			return new SimpleDateFormat("yyyy-MM-dd").format(calendar.getTime());
 		}
 		catch (ParseException e)
 		{
@@ -177,8 +181,7 @@ public class CaricaDati
 		try
 		{
 			ArrayList<TreeMap<String, String>> al_insert = new ArrayList<>();
-			String curr_date = getCurrentDate();
-			String data_giac = curr_date.split("-")[0] + "-" + curr_date.split("-")[1] + "-01";
+			String data_giac = getCurrentDate();
 			
 			for (SilosData silosData : al_dati)
 			{
@@ -194,7 +197,7 @@ public class CaricaDati
 						
 						tm_insert.put("codice_prodotto", codice_prodotto);
 						tm_insert.put("codice_fornitore", al_fornitore.get(0).getCodice());
-						tm_insert.put("qta", Double.toString(metodi.approssimaDouble(silosData.getQta(), 2)));
+						tm_insert.put("qta", Double.toString(metodi.approssimaDouble(silosData.getQta(), 2) + 2));
 						tm_insert.put("data_giacenza", data_giac);
 						
 						al_insert.add(tm_insert);

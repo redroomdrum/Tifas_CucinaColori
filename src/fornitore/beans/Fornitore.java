@@ -9,6 +9,7 @@ public class Fornitore
 	private String email = "";
 	private String emailMSDS = "";
 	private String codice = "";
+	private String telefono = "";
 	private boolean attivo = true;
 	
 	public String getNome()
@@ -59,5 +60,15 @@ public class Fornitore
 	public void setAttivo(boolean attivo)
 	{
 		this.attivo = attivo;
+	}
+	
+	public String getTelefono()
+	{
+		return telefono;
+	}
+	
+	public void setTelefono(String telefono)
+	{
+		this.telefono = telefono;
 	}
 }

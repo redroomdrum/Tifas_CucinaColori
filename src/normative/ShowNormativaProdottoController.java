@@ -1,17 +1,16 @@
-package cucinacolorigestione;
+package normative;
 
-import cucinacolorigestione.beans.ProdottiReqDati;
 import device.utils.CustomLogger;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.MouseEvent;
 import jfx_table_row.NormativaProdottoTRow;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import normative.beans.ProdottiReqDati;
 
 import java.net.URL;
 import java.sql.SQLException;
@@ -43,6 +42,8 @@ public class ShowNormativaProdottoController implements Initializable
 	private TableColumn<NormativaProdottoTRow, String> colConform;
 	@FXML
 	private TableColumn<NormativaProdottoTRow, String> colCommenti;
+	@FXML
+	private Button jb_modifica;
 	
 	@Override
 	public void initialize(URL url, ResourceBundle rb) { }
@@ -58,6 +59,8 @@ public class ShowNormativaProdottoController implements Initializable
 		
 		if (stayOpen)
 			insertDatiInTable();
+		
+		jb_modifica.setVisible(false);
 	}
 	
 	public boolean hasToStayOpen()
@@ -86,9 +89,9 @@ public class ShowNormativaProdottoController implements Initializable
 		{
 			ConnessionePG con = new my.metodi.ConnessionePG(dbTifas);
 			String s_sql_select = ""
-					+ "SELECT pnorm.nome, pnorm.anno, "
+					+ "SELECT pnorm.id, pnorm.nome, pnorm.anno, "
 					+ "pnorm.versione, pc.valore, pval.valore, pval.testo, "
-					+ " popz.valore, pval.id, pc.id  "
+					+ " popz.valore, pval.id, pc.id, pnorm.attivo  "
 					+ "FROM prodotti_req_ncv pncv "
 					+ "INNER JOIN prodotti_req_normativa pnorm ON pnorm.id = pncv.id_normativa "
 					+ "INNER JOIN prodotti_req_classe pc ON pncv.id_classe = pc.id "
@@ -100,8 +103,8 @@ public class ShowNormativaProdottoController implements Initializable
 					+ "WHERE pncv.codice_prodotto = '" + codice_prodotto
 					+ "' AND pncv.codice_fornitore = '" + codice_fornitore + "' "
 					+ "UNION ALL "
-					+ "SELECT pci.normativa, pci.data, pci.versione, NULL, NULL, pci.esito_text, pci.commenti, "
-					+ "NULL, NULL "
+					+ "SELECT NULL, pci.normativa, pci.data, pci.versione, NULL, NULL, pci.esito_text, pci.commenti, "
+					+ "NULL, NULL, TRUE "
 					+ "FROM prodotti2controllo_icea pci "
 					+ "WHERE pci.codice_prodotto = '" + codice_prodotto
 					+ "' AND pci.codice_fornitore = '" + codice_fornitore + "'";
@@ -134,6 +137,10 @@ public class ShowNormativaProdottoController implements Initializable
 						if (s_valoreOpz != null)
 							prd_temp.addValoreOpz(s_valoreOpz);
 						
+						if (ht.get("pnorm.id") != null)
+							prd_temp.setIdNormativa(Integer.parseInt(ht.get("pnorm.id")));
+							
+						prd_temp.setAttiva(ht.get("pnorm.attivo").equals("t"));
 						prd_temp.setAnno(s_anno);
 						prd_temp.setNormativa(s_normativa);
 						prd_temp.setTestoVal(s_testoVal);
@@ -169,6 +176,10 @@ public class ShowNormativaProdottoController implements Initializable
 							if (s_valoreOpz != null)
 								prd_temp.addValoreOpz(s_valoreOpz);
 							
+							if (ht.get("pnorm.id") != null)
+								prd_temp.setIdNormativa(Integer.parseInt(ht.get("pnorm.id")));
+							
+							prd_temp.setAttiva(ht.get("pnorm.attivo").equals("t"));
 							prd_temp.setAnno(s_anno);
 							prd_temp.setNormativa(s_normativa);
 							prd_temp.setTestoVal(s_testoVal);
@@ -201,6 +212,9 @@ public class ShowNormativaProdottoController implements Initializable
 		for (ProdottiReqDati prd : al_pr_req)
 		{
 			NormativaProdottoTRow row = new NormativaProdottoTRow();
+			
+			row.setIdNormativa(prd.getIdNormativa());
+			row.setAttiva(prd.isAttiva());
 			
 			if (!isElementPresent("norm", prd.getNormativa()))
 				row.setNormativa(prd.getNormativa());
@@ -269,5 +283,39 @@ public class ShowNormativaProdottoController implements Initializable
 			}
 		
 		return false;
+	}
+	
+	@FXML
+	private void modificaBtnClick(MouseEvent mouseEvent)
+	{
+		NormativaProdottoTRow row = jt_view.getSelectionModel().getSelectedItem();
+		
+		if (row == null)
+			return;
+		
+		String nome_norm = row.getNormativa();
+		
+		if (nome_norm.isEmpty())
+		{
+			int index_row = jt_view.getItems().indexOf(row);
+			
+			for (int i = index_row; i >= 0; i--)
+				if (!jt_view.getItems().get(i).getNormativa().isEmpty())
+				{
+					nome_norm = jt_view.getItems().get(i).getNormativa();
+					
+					break;
+				}
+		}
+		
+		if (!nome_norm.contains("Inditex"))
+		{
+			dialogCreator.showAlertDialog("Attenzione",
+					"La funzionalità a cui si sta tentando di accedre " +
+							"è supportata solo per C.T.W.",
+					"", Alert.AlertType.WARNING);
+			
+			return;
+		}
 	}
 }

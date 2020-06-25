@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-
 <?import javafx.scene.control.*?>
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<AnchorPane id="AnchorPane" prefHeight="680.0" prefWidth="1015.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/8.0.171" fx:controller="arrivi.ArriviController">
+<AnchorPane id="AnchorPane" prefHeight="700.0" prefWidth="1275.0" xmlns="http://javafx.com/javafx/10.0.2-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="arrivi.ArriviController">
    <children>
-      <Button fx:id="jb_cerca" layoutX="14.0" layoutY="641.0" mnemonicParsing="false" onMouseClicked="#cercaBtnClick" prefHeight="30.0" text="CERCA" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="670.0">
+      <Button fx:id="jb_cerca" layoutX="14.0" layoutY="641.0" mnemonicParsing="false" onMouseClicked="#cercaBtnClick" prefWidth="144.0" text="CERCA" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0">
          <font>
             <Font name="Verdana" size="16.0" />
          </font>
@@ -15,35 +14,55 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Label layoutX="14.0" layoutY="596.0" text="Data fine:" AnchorPane.bottomAnchor="65.0" AnchorPane.leftAnchor="14.0">
+      <Label alignment="CENTER_RIGHT" layoutX="14.0" layoutY="596.0" prefHeight="25.0" prefWidth="144.0" text="al" AnchorPane.bottomAnchor="75.0" AnchorPane.leftAnchor="14.0">
          <font>
             <Font name="Verdana" size="18.0" />
          </font>
       </Label>
-      <Label layoutX="24.0" layoutY="606.0" text="Data inizio:" AnchorPane.bottomAnchor="100.0" AnchorPane.leftAnchor="14.0">
+      <Label layoutX="24.0" layoutY="606.0" prefWidth="144.0" text="Data arrivo: dal" AnchorPane.bottomAnchor="107.0" AnchorPane.leftAnchor="14.0">
          <font>
             <Font name="Verdana" size="18.0" />
          </font>
       </Label>
-      <Label layoutX="34.0" layoutY="616.0" text="Fornitore:" AnchorPane.bottomAnchor="135.0" AnchorPane.leftAnchor="14.0">
+      <Label layoutX="34.0" layoutY="616.0" text="Fornitore:" AnchorPane.bottomAnchor="150.0" AnchorPane.leftAnchor="14.0">
          <font>
             <Font name="Verdana" size="18.0" />
          </font>
       </Label>
-      <Label layoutX="44.0" layoutY="626.0" text="Prodotto:" AnchorPane.bottomAnchor="170.0" AnchorPane.leftAnchor="14.0">
+      <Label layoutX="44.0" layoutY="626.0" text="Prodotto:" AnchorPane.bottomAnchor="190.0" AnchorPane.leftAnchor="14.0">
          <font>
             <Font name="Verdana" size="18.0" />
          </font>
       </Label>
-      <DatePicker fx:id="jdc_fine" layoutX="111.0" layoutY="591.0" prefWidth="220.0" AnchorPane.bottomAnchor="63.0" AnchorPane.leftAnchor="125.0" />
-      <DatePicker fx:id="jdc_inizio" layoutX="121.0" layoutY="601.0" prefWidth="220.0" AnchorPane.bottomAnchor="97.0" AnchorPane.leftAnchor="125.0" />
-      <ComboBox fx:id="jcb_fornitore" layoutX="125.0" layoutY="521.0" prefWidth="220.0" AnchorPane.bottomAnchor="133.0" AnchorPane.leftAnchor="125.0" />
-      <TextField fx:id="jtf_prodotto" layoutX="125.0" layoutY="486.0" prefWidth="220.0" AnchorPane.bottomAnchor="167.0" AnchorPane.leftAnchor="125.0" />
-      <TableView fx:id="jt_view" layoutX="18.0" layoutY="14.0" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="215.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+      <Label layoutX="44.0" layoutY="626.0" text="N° bolla arrivo:" AnchorPane.bottomAnchor="150.0" AnchorPane.leftAnchor="450.0">
+         <font>
+            <Font name="Verdana" size="18.0" />
+         </font>
+      </Label>
+      <DatePicker fx:id="jdc_fine" layoutX="111.0" layoutY="591.0" prefWidth="220.0" AnchorPane.bottomAnchor="75.0" AnchorPane.leftAnchor="170.0" />
+      <DatePicker fx:id="jdc_inizio" layoutX="121.0" layoutY="601.0" prefWidth="220.0" AnchorPane.bottomAnchor="105.0" AnchorPane.leftAnchor="170.0" />
+      <Label alignment="CENTER_RIGHT" layoutX="14.0" layoutY="596.0" prefHeight="25.0" prefWidth="134.0" text="al" AnchorPane.bottomAnchor="75.0" AnchorPane.leftAnchor="450.0">
+         <font>
+            <Font name="Verdana" size="18.0" />
+         </font>
+      </Label>
+      <Label layoutX="24.0" layoutY="606.0" text="Data bolla: dal" AnchorPane.bottomAnchor="107.0" AnchorPane.leftAnchor="450.0">
+         <font>
+            <Font name="Verdana" size="18.0" />
+         </font>
+      </Label>
+      <DatePicker fx:id="jdc_ddt_fine" layoutX="111.0" layoutY="591.0" prefWidth="220.0" AnchorPane.bottomAnchor="75.0" AnchorPane.leftAnchor="595.0" />
+      <DatePicker fx:id="jdc_ddt_inizio" layoutX="121.0" layoutY="601.0" prefWidth="220.0" AnchorPane.bottomAnchor="105.0" AnchorPane.leftAnchor="595.0" />
+      <ComboBox fx:id="jcb_fornitore" layoutX="125.0" layoutY="521.0" prefWidth="220.0" AnchorPane.bottomAnchor="147.0" AnchorPane.leftAnchor="170.0" />
+      <TextField fx:id="jtf_prodotto" layoutX="125.0" layoutY="486.0" prefWidth="220.0" AnchorPane.bottomAnchor="187.0" AnchorPane.leftAnchor="170.0" />
+      <TextField fx:id="jtf_ddt_num" layoutX="125.0" layoutY="486.0" prefWidth="220.0" AnchorPane.bottomAnchor="147.0" AnchorPane.leftAnchor="595.0" />
+      <TableView fx:id="jt_view" layoutX="18.0" layoutY="14.0" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="235.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
          <columns>
             <TableColumn fx:id="colCodice" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
             <TableColumn fx:id="colNome" editable="false" maxWidth="300.0" minWidth="300.0" prefWidth="300.0" resizable="false" sortable="false" text="Nome" />
             <TableColumn fx:id="colFornitore" editable="false" maxWidth="210.0" minWidth="210.0" prefWidth="210.0" resizable="false" sortable="false" text="Fornitore" />
+            <TableColumn fx:id="colNumBollaArrivo" editable="false" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" text="N° bolla" />
+            <TableColumn fx:id="colDataBollaArrivo" editable="false" maxWidth="100.0" minWidth="100.0" prefWidth="100.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Data bolla" />
             <TableColumn fx:id="colNumLotti" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="60.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="N° lotti" />
             <TableColumn fx:id="colPesoLotto" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Peso lotto" />
             <TableColumn fx:id="colTotQta" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Qta" />

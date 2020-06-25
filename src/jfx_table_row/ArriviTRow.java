@@ -16,6 +16,8 @@ public class ArriviTRow
 	private SimpleStringProperty lotto = new SimpleStringProperty("");
 	private SimpleStringProperty dataArrivo = new SimpleStringProperty("");
 	private SimpleStringProperty numOrdine = new SimpleStringProperty("");
+	private SimpleStringProperty numBollaArrivo = new SimpleStringProperty("");
+	private SimpleStringProperty dataBollaArrivo = new SimpleStringProperty("");
 	
 	public String getCodice()
 	{
@@ -105,5 +107,25 @@ public class ArriviTRow
 	public void setNumOrdine(String numOrdine)
 	{
 		this.numOrdine.set(numOrdine);
+	}
+	
+	public String getNumBollaArrivo()
+	{
+		return numBollaArrivo.get();
+	}
+	
+	public void setNumBollaArrivo(String numBollaArrivo)
+	{
+		this.numBollaArrivo.set(numBollaArrivo);
+	}
+	
+	public String getDataBollaArrivo()
+	{
+		return dataBollaArrivo.get();
+	}
+	
+	public void setDataBollaArrivo(String dataBollaArrivo)
+	{
+		this.dataBollaArrivo.set(dataBollaArrivo);
 	}
 }

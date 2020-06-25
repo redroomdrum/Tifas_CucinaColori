@@ -3,7 +3,6 @@ package reso_prodotti;
 import cucinacolorigestione.CucinaColoriGestione;
 import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
-import info_prod.InfoProdottiController;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -20,7 +19,9 @@ import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import reso_prodotti.beans.ResoProdottoLotti;
+import scarico_prodotti.ScaricoProdottoController;
 import sing.FornitoreSing;
+import sing.ListaProdottiSing;
 
 import java.io.IOException;
 import java.net.URL;
@@ -77,6 +78,7 @@ public class ResoProdottoInserisciController implements Initializable
 		paneDatiReso.setDisable(true);
 		jcb_lotto.getItems().clear();
 		jcb_num_scatole.getItems().clear();
+		jcb_num_scatole.setDisable(true);
 		jl_kg_scatola.setText("Peso per scatola:");
 		jtf_num_bolla.setText("");
 		jdc_data_bolla.setValue(null);
@@ -86,7 +88,21 @@ public class ResoProdottoInserisciController implements Initializable
 	private void setProdottoView()
 	{
 		paneDatiReso.setDisable(false);
-		getDatiMagazzino();
+		getDatiMagazzino(tm_prod.get("lotto"));
+		
+		jcb_lotto.getItems().clear();
+		
+		if (al_prod_mag.isEmpty())
+		{
+			dialogCreator.showAlertDialog("Attenzione",
+					"Il prodotto selezionato non ha lotti in giacenza in magazzino.\n" +
+							"Non è quindi possibile effettuare il reso del prodotto selezionato",
+					"", Alert.AlertType.WARNING);
+			
+			resetView();
+			tm_prod = null;
+			al_prod_mag = new ArrayList<>();
+		}
 		
 		ArrayList<String> al_lotti = new ArrayList<>();
 		
@@ -108,15 +124,16 @@ public class ResoProdottoInserisciController implements Initializable
 		}
 	}
 	
-	private void getDatiMagazzino()
+	private void getDatiMagazzino(String lotto)
 	{
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT lotto, numero_lotti, peso_lotto "
 					+ "FROM prodotti_magazzino "
-					+ "WHERE codice_prodotto = '" + tm_prod.get("prodotto").split(" - ")[0].trim() + "' "
-					+ "AND codice_fornitore = '" + tm_prod.get("fornitore") + "'";
+					+ "WHERE codice_prodotto = '" + tm_prod.get("codice_prodotto").split(" - ")[0].trim() + "' "
+					+ "AND codice_fornitore = '" + tm_prod.get("codice_fornitore") + "' "
+					+ "AND lotto = '" + lotto + "'";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -145,14 +162,15 @@ public class ResoProdottoInserisciController implements Initializable
 	{
 		resetView();
 		tm_prod = null;
+		al_prod_mag = new ArrayList<>();
 		
 		try
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("InfoProdotti.fxml"));
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ScaricoProdotto.fxml"));
 			Parent root = loader.load();
-			InfoProdottiController controller = loader.getController();
+			ScaricoProdottoController controller = loader.getController();
 			
-			controller.initView(null, null, 1);
+			controller.setForReso(true);
 			
 			Scene scene = new Scene(root);
 			Stage stage_new = new Stage();
@@ -175,7 +193,7 @@ public class ResoProdottoInserisciController implements Initializable
 			
 			stage_new.showAndWait();
 			
-			tm_prod = controller.getProdottoCopia();
+			tm_prod = controller.getDatiReso();
 		}
 		catch (IOException ex)
 		{
@@ -185,8 +203,9 @@ public class ResoProdottoInserisciController implements Initializable
 		
 		if (tm_prod != null)
 		{
-			jl_prodotto.setText("Prodotto: " + tm_prod.get("prodotto"));
-			jl_fornitore.setText("Fornitore: " + fornitoreSing.getFornitoreByCodice(tm_prod.get("fornitore")).getNome());
+			jl_prodotto.setText("Prodotto: " + tm_prod.get("codice_prodotto") + " - " +
+					ListaProdottiSing.getInstance().getProdottoByCodici(tm_prod.get("codice_prodotto"), tm_prod.get("codice_fornitore")).getNome());
+			jl_fornitore.setText("Fornitore: " + fornitoreSing.getFornitoreByCodice(tm_prod.get("codice_fornitore")).getNome());
 			setProdottoView();
 		}
 	}
@@ -208,6 +227,7 @@ public class ResoProdottoInserisciController implements Initializable
 			return;
 		
 		jl_kg_scatola.setText("Peso per scatola: " + rpl.getPesoLotto() + " Kg");
+		jcb_num_scatole.setDisable(false);
 		
 		if (rpl.getNumeroLotti() == 1)
 		{
@@ -287,12 +307,12 @@ public class ResoProdottoInserisciController implements Initializable
 		
 		TreeMap<String, String> tm_insert = new TreeMap<>();
 		
-		tm_insert.put("codice_prodotto", tm_prod.get("prodotto").split(" - ")[0].trim());
+		tm_insert.put("codice_prodotto", tm_prod.get("codice_prodotto").split(" - ")[0].trim());
 		tm_insert.put("peso", Double.toString(metodi.approssimaDouble(Double.parseDouble(s_peso_tot), 2)));
 		tm_insert.put("data_bolla", dateFunction.localDate2String(data_bolla_reso, "yyyy-MM-dd"));
 		tm_insert.put("motivazione", motivazione);
 		tm_insert.put("lotto", lotto);
-		tm_insert.put("codice_fornitore", tm_prod.get("fornitore"));
+		tm_insert.put("codice_fornitore", tm_prod.get("codice_fornitore"));
 		tm_insert.put("bolla_numero", num_bolla_reso);
 		
 		boolean updateMag = updateProdottiMagazzino(lotto,
@@ -334,8 +354,8 @@ public class ResoProdottoInserisciController implements Initializable
 				sql = "UPDATE prodotti_magazzino "
 						+ "SET numero_lotti = numero_lotti - " + num_scatole + " ";
 			
-			sql += "WHERE codice_prodotto = '" + tm_prod.get("prodotto").split(" - ")[0].trim() + "' "
-					+ "AND codice_fornitore = '" + tm_prod.get("fornitore") + "' "
+			sql += "WHERE codice_prodotto = '" + tm_prod.get("codice_prodotto").split(" - ")[0].trim() + "' "
+					+ "AND codice_fornitore = '" + tm_prod.get("codice_fornitore") + "' "
 					+ "AND lotto = '" + lotto + "' "
 					+ "AND peso_lotto = " + metodi.approssimaDouble(peso_lotto, 2) + " "
 					+ "AND numero_lotti = " + num_scatole;

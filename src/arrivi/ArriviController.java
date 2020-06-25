@@ -2,6 +2,7 @@ package arrivi;
 
 import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -11,11 +12,13 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import jfx_table_row.ArriviTRow;
 import metodiFX.utils.DateFunction;
+import metodiFX.utils.LoadingWindow;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
 
+import javax.swing.*;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.*;
@@ -29,13 +32,19 @@ public class ArriviController implements Initializable
 	@FXML
 	private Button jb_cerca;
 	@FXML
+	private DatePicker jdc_inizio;
+	@FXML
 	private DatePicker jdc_fine;
 	@FXML
-	private DatePicker jdc_inizio;
+	private DatePicker jdc_ddt_inizio;
+	@FXML
+	private DatePicker jdc_ddt_fine;
 	@FXML
 	private ComboBox<String> jcb_fornitore;
 	@FXML
 	private TextField jtf_prodotto;
+	@FXML
+	private TextField jtf_ddt_num;
 	@FXML
 	private TableView<ArriviTRow> jt_view;
 	@FXML
@@ -44,6 +53,10 @@ public class ArriviController implements Initializable
 	private TableColumn<ArriviTRow, String> colNome;
 	@FXML
 	private TableColumn<ArriviTRow, String> colFornitore;
+	@FXML
+	private TableColumn<ArriviTRow, String> colNumBollaArrivo;
+	@FXML
+	private TableColumn<ArriviTRow, String> colDataBollaArrivo;
 	@FXML
 	private TableColumn<ArriviTRow, String> colNumLotti;
 	@FXML
@@ -90,6 +103,8 @@ public class ArriviController implements Initializable
 		colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
 		colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
 		colFornitore.setCellValueFactory(new PropertyValueFactory<>("fornitore"));
+		colNumBollaArrivo.setCellValueFactory(new PropertyValueFactory<>("numBollaArrivo"));
+		colDataBollaArrivo.setCellValueFactory(new PropertyValueFactory<>("dataBollaArrivo"));
 		colNumLotti.setCellValueFactory(new PropertyValueFactory<>("numLotti"));
 		colPesoLotto.setCellValueFactory(new PropertyValueFactory<>("pesoLotto"));
 		colTotQta.setCellValueFactory(new PropertyValueFactory<>("totQta"));
@@ -118,36 +133,51 @@ public class ArriviController implements Initializable
 			v_par.add("peso tot");
 			v_par.add("data arrivo");
 			v_par.add("id ordine");
+			v_par.add("ddt arrivo");
+			v_par.add("ddt data arrivo");
 			
-			String s_sql = "SELECT ap.codice, ap.nome, f.nome,  "
-					+ " pi.lotto, pi.numero_lotti, pi.peso_lotto, "
-					+ " pi.numero_lotti * pi.peso_lotto as peso_tot, pi.data_arrivo, pi.id_ordine "
-					+ " FROM archivio_prodotti ap, prodotti_in pi, prodotti_ordine po, "
-					+ " archivio_prodotti2fornitore ap2f, fornitore f  "
-					+ " WHERE ap.codice = ap2f.codice_prodotto "
-					+ " AND ap2f.codice_fornitore = f.codice "
-					+ " AND ap2f.codice_prodotto = po.id_prodotto AND ap2f.codice_fornitore = po.codice_fornitore "
-					+ " AND pi.codice_prodotto = po.id_prodotto AND pi.codice_fornitore = po.codice_fornitore "
-					+ " AND po.id = pi.id_ordine";
+			String s_sql = "SELECT ap.codice, ap.nome, f.nome,  pi.lotto, pi.numero_lotti, pi.peso_lotto, " +
+					"pi.numero_lotti * pi.peso_lotto as peso_tot, pi.data_arrivo, pi.id_ordine, " +
+					"pa.ddt_numero, pa.ddt_data " +
+					"FROM archivio_prodotti ap " +
+					"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
+					"INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice " +
+					"INNER JOIN prodotti_ordine po ON ap2f.codice_prodotto = po.id_prodotto " +
+					"AND ap2f.codice_fornitore = po.codice_fornitore " +
+					"INNER JOIN prodotti_in pi ON pi.codice_prodotto = po.id_prodotto " +
+					"AND pi.codice_fornitore = po.codice_fornitore AND po.id = pi.id_ordine " +
+					"LEFT JOIN prodotti_arrivo pa ON pa.id = pi.id_arrivo " +
+					"WHERE ap.codice IS NOT NULL ";
 			
-			if (!jtf_prodotto.getText().equals(""))
-				s_sql = s_sql + " AND (ap.nome LIKE '%" + s_nome + "%' OR "
-						+ "ap.codice LIKE '%" + s_nome + "%')";
+			if (!jtf_prodotto.getText().isEmpty())
+				s_sql += "AND (ap.nome LIKE '%" + s_nome + "%' OR "
+						+ "ap.codice LIKE '%" + s_nome + "%') ";
 			
 			if (jcb_fornitore.getSelectionModel().getSelectedItem() != null &&
 					!jcb_fornitore.getSelectionModel().getSelectedItem().isEmpty())
-				s_sql = s_sql + " AND f.nome = '" +
-						jcb_fornitore.getSelectionModel().getSelectedItem() + "'";
+				s_sql += "AND f.nome = '" +
+						jcb_fornitore.getSelectionModel().getSelectedItem() + "' ";
 			
 			if (jdc_inizio.getValue() != null)
-				s_sql = s_sql + " AND pi.data_arrivo >= '" +
+				s_sql += "AND pi.data_arrivo >= '" +
 						dateFunction.localDate2String(jdc_inizio.getValue(), "yyyy-MM-dd") + " 00:00:00' ";
 			
 			if (jdc_fine.getValue() != null)
-				s_sql = s_sql + " AND pi.data_arrivo <= '" +
+				s_sql += "AND pi.data_arrivo <= '" +
 						dateFunction.localDate2String(jdc_fine.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
 			
-			s_sql = s_sql + " ORDER BY pi.data_arrivo DESC, po.data_ordine DESC, f.nome";
+			if (!jtf_ddt_num.getText().isEmpty())
+				s_sql += "AND pa.ddt_numero = '" + jtf_ddt_num.getText().trim() + "' ";
+			
+			if (jdc_ddt_inizio.getValue() != null)
+				s_sql += "AND pa.ddt_data >= '" +
+						dateFunction.localDate2String(jdc_ddt_inizio.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
+			
+			if (jdc_ddt_fine.getValue() != null)
+				s_sql += "AND pa.ddt_data <= '" +
+						dateFunction.localDate2String(jdc_ddt_fine.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
+			
+			s_sql += "ORDER BY pi.data_arrivo DESC, po.data_ordine DESC, f.nome";
 			
 			System.out.println(s_sql);
 			
@@ -180,6 +210,12 @@ public class ArriviController implements Initializable
 					row.setDataArrivo(ht_temp.get("data arrivo"));
 					row.setNumOrdine(ht_temp.get("id ordine"));
 					
+					if (ht_temp.get("ddt arrivo") != null)
+					{
+						row.setNumBollaArrivo(ht_temp.get("ddt arrivo"));
+						row.setDataBollaArrivo(ht_temp.get("ddt data arrivo"));
+					}
+					
 					al_data.add(row);
 				}
 			
@@ -197,6 +233,11 @@ public class ArriviController implements Initializable
 	@FXML
 	private void cercaBtnClick(MouseEvent event)
 	{
-		getListaOrdini();
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
+		{
+			getListaOrdini();
+			loadingWindow.dispose();
+		});
 	}
 }

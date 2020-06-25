@@ -1,9 +1,11 @@
-package cucinacolorigestione.beans;
+package normative.beans;
 
 import java.util.ArrayList;
 
 public class ProdottiReqDati
 {
+	private Integer idNormativa = null;
+	private boolean attiva = true;
 	private String normativa = "";
 	private String anno = "";
 	private String versione = "";
@@ -92,5 +94,25 @@ public class ProdottiReqDati
 	{
 		if (!valoreOpz.contains(s))
 			valoreOpz.add(s);
+	}
+	
+	public Integer getIdNormativa()
+	{
+		return idNormativa;
+	}
+	
+	public void setIdNormativa(Integer idNormativa)
+	{
+		this.idNormativa = idNormativa;
+	}
+	
+	public boolean isAttiva()
+	{
+		return attiva;
+	}
+	
+	public void setAttiva(boolean attiva)
+	{
+		this.attiva = attiva;
 	}
 }

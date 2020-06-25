@@ -15,6 +15,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import jfx_table_row.StoricoOrdiniTRow;
+import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
@@ -62,6 +63,22 @@ public class OrdineController implements Initializable
 	{
 		initTableStoricoOrdini();
 		getListaOrdini();
+		setPermessi();
+	}
+	
+	private void setPermessi()
+	{
+		UserSing userSing = UserSing.getInstance(false, "");
+		
+		if (userSing.getUtenteLoggato().getIdGruppo() == 1 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 3 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 5 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 6 ||
+				userSing.getUtenteLoggato().getIdGruppo() == 9)
+		{
+			jb_gestisci.setDisable(true);
+			jb_nuovo.setDisable(true);
+		}
 	}
 	
 	private void initTableStoricoOrdini()
@@ -150,6 +167,8 @@ public class OrdineController implements Initializable
 			ex.printStackTrace();
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
+		
+		setPermessi();
 	}
 	
 	@FXML

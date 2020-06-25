@@ -5,5 +5,5 @@ Class-Path: lib/poi-ooxml-3.10.1-20140818.jar lib/MetodiFX.jar lib/jcalendar-1.3
  ar lib/javax.mail.jar lib/dom4j-1.6.1.jar lib/poi-scratchpad-3.10.1-20140818.jar lib/xm
  lbeans-2.4.0.jar lib/commons-logging-1.2.jar lib/fontbox-1.8.9.jar lib/Metodi.jar lib/p
  ostgresql-42.2.2.jar lib/junit.jar lib/poi-3.10.1-20140818.jar lib/pdfbox-1.8.9.jar
-  lib/iText-5.0.2.jar
+  lib/iText-5.0.2.jar lib/paradoxdriver-1.4.1.jar
 

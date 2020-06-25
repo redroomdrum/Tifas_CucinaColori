@@ -782,7 +782,7 @@ public class OrdineCreaController implements Initializable
 			return;
 		}
 		
-		boolean b_res = dialogCreator.showConfirmDialog("",
+		boolean b_res = dialogCreator.showConfirmDialogV2("",
 				"Sei sicuro di voler eliminare tutto l'ordine selezionato?",
 				"",
 				"Si",

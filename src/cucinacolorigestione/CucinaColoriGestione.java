@@ -2,19 +2,18 @@ package cucinacolorigestione;
 
 import device.utils.CustomLogger;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.stage.Stage;
 import metodiFX.class_template.ControllerTemplate;
 import metodiFX.login.gui.Login;
 import metodiFX.login.singleton.UserSing;
+import metodiFX.utils.LoadingWindow;
 import my.metodi.MachineConfig;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import silos.CaricaDati;
-import sing.FR_Sing;
-import sing.FornitoreSing;
-import sing.ListaProdottiSing;
-import sing.SingADR;
+import sing.*;
 
 import javax.swing.*;
 
@@ -71,12 +70,19 @@ public class CucinaColoriGestione extends Application
 	
 	private void initDati()
 	{
-		FornitoreSing.getInstance(true);
-		MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
-		CustomLogger.getInstance("CucinaColoriGestione");
-		FR_Sing.getInstance();
-		SingADR.getInstance(true);
-		ListaProdottiSing.getInstance();
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
+		{
+			FornitoreSing.getInstance(true);
+			MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
+			CustomLogger.getInstance("CucinaColoriGestione");
+			FR_Sing.getInstance();
+			SingADR.getInstance(true);
+			ListaProdottiSing.getInstance();
+			ProdottiUsoCCSing.getInstance(true);
+			
+			loadingWindow.dispose();
+		});
 	}
 	
 	private void doLogin()
@@ -84,7 +90,7 @@ public class CucinaColoriGestione extends Application
 		ControllerTemplate controllerTemplate = new ControllerTemplate();
 		
 		controllerTemplate.setFxmlLocation(new FXMLLoader(CucinaColoriGestione.class.getResource("MainGui.fxml")));
-		controllerTemplate.setFormTitle("Cucina Colori Gestione - v. 2.0.6");
+		controllerTemplate.setFormTitle("Cucina Colori Gestione - v. 2.0.7");
 		
 		Login login = new Login();
 		

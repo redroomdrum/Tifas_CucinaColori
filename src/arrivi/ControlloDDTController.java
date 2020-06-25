@@ -21,6 +21,8 @@ import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import jfx_table_row.ControlloDDTListTRow;
 import jfx_table_row.ControlloDDTSpecTRow;
+import metodiFX.login.singleton.UserSing;
+import metodiFX.utils.AutoCompleteCBoxListener;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
 import my.metodi.Metodi;
@@ -119,6 +121,16 @@ public class ControlloDDTController implements Initializable
 		LocalDate ddt_data = jdc_ddt_data.getValue();
 		
 		fillListDDTTable(filtraDati(fornitore, ddt_numero, stato_fattura, ddt_data));
+		
+		UserSing userSing = UserSing.getInstance(false, "");
+		
+		if (userSing.getUtenteLoggato().getIdGruppo() == 3)
+		{
+			jb_conf_controllo.setDisable(true);
+			jb_edit_ddt.setDisable(true);
+			jb_insert_arrivi.setDisable(true);
+			jt_ddt_spec.setOnMouseClicked(null);
+		}
 	}
 	
 	private void setJCBFornitori()
@@ -138,7 +150,7 @@ public class ControlloDDTController implements Initializable
 		
 		jcb_fornitore.getSelectionModel().select("");
 		
-		new AutoCompleteComboBoxListener<>(jcb_fornitore);
+		new AutoCompleteCBoxListener(jcb_fornitore);
 	}
 	
 	private void setTableListDDT()

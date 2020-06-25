@@ -41,8 +41,9 @@ public class InserimentoArriviQuery
 					+ " INNER JOIN fornitore f  ON ap2f.codice_fornitore = f.codice "
 					+ " WHERE po.stato = 't' "
 					+ " AND po.codice_fornitore = '" + fornitore.getCodice() + "' "
+					+ " AND po.attivo = 't' "
 					+ " GROUP BY po.id, po.id_prodotto,po.qta_ordine,po.qta_arrivo,  "
-					+ "ap.nome,po.data_ordine,f.nome"
+					+ " ap.nome,po.data_ordine,f.nome"
 					+ " HAVING SUM(pi.numero_lotti * pi.peso_lotto) IS NULL OR "
 					+ " SUM(pi.numero_lotti * pi.peso_lotto) <> po.qta_ordine "
 					+ " ORDER BY po.id DESC";

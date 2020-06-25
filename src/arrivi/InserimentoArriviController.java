@@ -16,6 +16,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import jfx_table_row.OrdiniApertiTRow;
 import jfx_table_row.OrdiniInsProdTRow;
+import metodiFX.utils.AutoCompleteCBoxListener;
 import metodiFX.utils.DialogCreator;
 import my.metodi.Metodi;
 import my.utils.DateFunction;
@@ -131,7 +132,7 @@ public class InserimentoArriviController implements Initializable
 		for (Fornitore fornitore : al_fornitori)
 			jcb_fornitore.getItems().add(fornitore.getNome());
 		
-		new AutoCompleteComboBoxListener<>(jcb_fornitore);
+		new AutoCompleteCBoxListener(jcb_fornitore);
 	}
 	
 	private void setTableOrdiniAperti()

@@ -76,6 +76,8 @@ public class MainGuiController implements Initializable
 	@FXML
 	private Button jb_fornitori;
 	@FXML
+	private Button jb_normative;
+	@FXML
 	private TableView<ToDoOrdiniTRow> jt_todo_ordini;
 	@FXML
 	private TableColumn<ToDoOrdiniTRow, String> colCodice;
@@ -92,49 +94,70 @@ public class MainGuiController implements Initializable
 		setPermessiAccesso();
 		setTableToDoOrdini();
 		fillTableToDoOrdini();
+		
+		jb_normative.setVisible(false);
 	}
 	
 	private void setPermessiAccesso()
 	{
-		if (userSing.getUtenteLoggato().getIdGruppo() == 0 ||
-				userSing.getUtenteLoggato().getIdGruppo() == 2)
+		switch (userSing.getUtenteLoggato().getIdGruppo())
 		{
-			jb_gestione_ordini.setDisable(true);
-			jb_ins_arrivo.setDisable(true);
-			jb_storico_arrivi.setDisable(true);
-			jb_magazzino.setDisable(true);
-			jb_pesata_ricetta.setDisable(true);
-			jb_giac_mensile.setDisable(true);
-			jb_documentazione.setDisable(true);
-			jb_scarico_prod.setDisable(true);
-			jb_report.setDisable(true);
-			jb_ins_giac.setDisable(true);
-			jb_premio.setDisable(true);
-			jb_new_prod.setDisable(true);
-			jb_fornitori.setDisable(true);
-			jb_reso_prod.setDisable(true);
-		}
-		else if (userSing.getUtenteLoggato().getIdGruppo() == 1 ||
-				userSing.getUtenteLoggato().getIdGruppo() == 5 ||
-				userSing.getUtenteLoggato().getIdGruppo() == 6 ||
-				userSing.getUtenteLoggato().getIdGruppo() == 7)
-			jb_pesata_ricetta.setDisable(true);
-		else if (userSing.getUtenteLoggato().getIdGruppo() == 9)
-		{
-			jb_gestione_ordini.setDisable(true);
-			jb_ins_arrivo.setDisable(true);
-			jb_giac_mensile.setDisable(true);
-			jb_documentazione.setDisable(true);
-			jb_ins_giac.setDisable(true);
-			jb_premio.setDisable(true);
-			jb_new_prod.setDisable(true);
-			jb_fornitori.setDisable(true);
-			jb_reso_prod.setDisable(true);
-		}
-		else if (userSing.getUtenteLoggato().getIdGruppo() == 8)
-		{
-			jb_fornitori.setDisable(true);
-			jb_new_prod.setDisable(true);
+			case 0:
+			case 2:
+				jb_gestione_ordini.setDisable(true);
+				jb_ins_arrivo.setDisable(true);
+				jb_storico_arrivi.setDisable(true);
+				jb_magazzino.setDisable(true);
+				jb_reso_prod.setDisable(true);
+				jb_giac_mensile.setDisable(true);
+				jb_documentazione.setDisable(true);
+				jb_fornitori.setDisable(true);
+				jb_pesata_ricetta.setDisable(true);
+				jb_report.setDisable(true);
+				jb_ins_giac.setDisable(true);
+				jb_premio.setDisable(true);
+				jb_new_prod.setDisable(true);
+				jb_scarico_prod.setDisable(true);
+				break;
+			case 1:
+			case 5:
+				jb_ins_arrivo.setDisable(true);
+				jb_giac_mensile.setDisable(true);
+				jb_pesata_ricetta.setDisable(true);
+				jb_ins_giac.setDisable(true);
+				jb_new_prod.setDisable(true);
+				break;
+			case 3:
+				jb_giac_mensile.setDisable(true);
+				jb_pesata_ricetta.setDisable(true);
+				jb_new_prod.setDisable(true);
+				break;
+			case 6:
+				jb_ins_arrivo.setDisable(true);
+				jb_giac_mensile.setDisable(true);
+				jb_pesata_ricetta.setDisable(true);
+				jb_report.setDisable(true);
+				jb_ins_giac.setDisable(true);
+				jb_premio.setDisable(true);
+				jb_new_prod.setDisable(true);
+				break;
+			case 7:
+				jb_giac_mensile.setDisable(true);
+				jb_pesata_ricetta.setDisable(true);
+				jb_ins_giac.setDisable(true);
+				break;
+			case 8:
+				jb_new_prod.setDisable(true);
+				break;
+			case 9:
+				jb_ins_arrivo.setDisable(true);
+				jb_giac_mensile.setDisable(true);
+				jb_ins_giac.setDisable(true);
+				jb_premio.setDisable(true);
+				jb_new_prod.setDisable(true);
+				break;
+			default:
+				break;
 		}
 	}
 	
@@ -526,9 +549,9 @@ public class MainGuiController implements Initializable
 		al_opz.add("");
 		al_opz.add("Esistenza magazzino");
 		al_opz.add("Esistenza magazzino - lotti");
-		/*al_opz.add("Consumo");
+		al_opz.add("Consumo");
 		al_opz.add("Consumo per lotto");
-		al_opz.add("Costo totale");*/
+		//al_opz.add("Costo totale");
 		
 		if (userSing.getUtenteLoggato().getIdGruppo() == 3 ||
 						userSing.getUtenteLoggato().getIdGruppo() == 4 ||
@@ -671,48 +694,37 @@ public class MainGuiController implements Initializable
 	@FXML
 	private void inserimentoGiacenzaBtnClick(MouseEvent me)
 	{
-		JFrame loadingWindow = new LoadingWindow().getInitWindow();
-		
-		Platform.runLater(() ->
+		try
 		{
-			try
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PPG_ShowDataTable.fxml"));
+			Parent root = loader.load();
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			
+			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
 			{
-				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PPG_ShowDataTable.fxml"));
-				Parent root = loader.load();
+				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+						"La finestra che si sta per aprire risulta\n" +
+								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
+								"Vuoi procedere lo stesso?",
+						"", "Si", "No");
 				
-				Scene scene = new Scene(root);
-				Stage stage_new = new Stage();
-				
-				stage_new.setScene(scene);
-				stage_new.setResizable(false);
-				stage_new.centerOnScreen();
-				
-				if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-				{
-					loadingWindow.dispose();
-					
-					boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-							"La finestra che si sta per aprire risulta\n" +
-									"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-									"Vuoi procedere lo stesso?",
-							"", "Si", "No");
-					
-					if (!b_res)
-						return;
-				}
-				
-				stage_new.show();
-				
-				loadingWindow.dispose();
+				if (!b_res)
+					return;
 			}
-			catch (IOException ex)
-			{
-				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
-				
-				loadingWindow.dispose();
-			}
-		});
+			
+			stage_new.show();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+		}
 	}
 	
 	@FXML
@@ -805,6 +817,12 @@ public class MainGuiController implements Initializable
 				loadingWindow.dispose();
 			}
 		});
+	}
+	
+	@FXML
+	private void normativeBtnClick(MouseEvent mouseEvent)
+	{
+		//TODO: implementare normativeBtnClick
 	}
 	
 	@FXML

@@ -1,6 +1,5 @@
 package schede;
 
-import arrivi.AutoCompleteComboBoxListener;
 import cucinacolorigestione.CucinaColoriGestione;
 import device.utils.CustomLogger;
 import device.utils.ScreenUtils;
@@ -21,6 +20,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import jfx_table_row.DocumentiProdottiTRow;
+import metodiFX.utils.AutoCompleteCBoxListener;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
 import schede.beans.ProdottoScheda;
@@ -101,7 +101,7 @@ public class DocumentiProdottiController implements Initializable
 		for (String s : al_fornitori)
 			jcb_fornitore.getItems().add(s);
 		
-		new AutoCompleteComboBoxListener<>(jcb_fornitore);
+		new AutoCompleteCBoxListener(jcb_fornitore);
 	}
 	
 	private void initTableViewData()

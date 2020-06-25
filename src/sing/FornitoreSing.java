@@ -60,6 +60,7 @@ public class FornitoreSing
 				f.setEmailMSDS(tm.getOrDefault("email_msds", ""));
 				f.setCodice(tm.get("codice"));
 				f.setAttivo(tm.get("attivo").equals("t"));
+				f.setTelefono(tm.getOrDefault("telefono", ""));
 				
 				al_fornitori.add(f);
 			}
@@ -192,6 +193,11 @@ public class FornitoreSing
 			else
 				sql_update += ", email_msds = null ";
 			
+			if (fornitore.getTelefono() != null && !fornitore.getTelefono().isEmpty())
+				sql_update += ", telefono = '" + fornitore.getTelefono() + "' ";
+			else
+				sql_update += ", telefono = null ";
+			
 			sql_update += "WHERE codice = '" + fornitore.getCodice() + "'";
 			
 			con.update(sql_update);
@@ -222,6 +228,9 @@ public class FornitoreSing
 			
 			if (fornitore.getEmailMSDS() != null && !fornitore.getEmailMSDS().isEmpty())
 				tm_insert.put("email_msds", fornitore.getEmailMSDS());
+			
+			if (fornitore.getTelefono() != null && !fornitore.getTelefono().isEmpty())
+				tm_insert.put("telefono", fornitore.getTelefono());
 			
 			al_insert.add(tm_insert);
 			

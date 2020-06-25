@@ -8,6 +8,8 @@ import javafx.beans.property.SimpleStringProperty;
  */
 public class NormativaProdottoTRow 
 {
+	private Integer idNormativa = null;
+	private boolean attiva = true;
     private SimpleStringProperty normativa = new SimpleStringProperty("");
     private SimpleStringProperty anno = new SimpleStringProperty("");
     private SimpleStringProperty versione = new SimpleStringProperty("");
@@ -74,4 +76,24 @@ public class NormativaProdottoTRow
     {
 	this.commenti.set(commenti);
     }
+	
+	public Integer getIdNormativa()
+	{
+		return idNormativa;
+	}
+	
+	public void setIdNormativa(Integer idNormativa)
+	{
+		this.idNormativa = idNormativa;
+	}
+	
+	public boolean isAttiva()
+	{
+		return attiva;
+	}
+	
+	public void setAttiva(boolean attiva)
+	{
+		this.attiva = attiva;
+	}
 }

@@ -29,13 +29,12 @@ import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.*;
+import normative.ShowNormativaProdottoController;
 import schede.MSDS_SetiDatiController;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
 import sing.SingADR;
 
-import javax.swing.*;
-import javax.swing.filechooser.FileFilter;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
@@ -58,8 +57,8 @@ public class InfoProdottiController implements Initializable
 	private SingADR adr_sing = SingADR.getInstance(false);
 	private UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
 	private Metodi met = new Metodi();
-	private TreeMap<String, String> tm_prod_copia = null;
 	private Integer copyType = null;
+	private TreeMap<String, String> tm_prod_copia = null;
 	
 	@FXML
 	private TextField jtf_prodotto;
@@ -129,6 +128,8 @@ public class InfoProdottiController implements Initializable
 	private Button jb_storico_aperture;
 	@FXML
 	private Button jb_edit_prod;
+	@FXML
+	private Label jl_quarantena;
 	
 	@Override
 	public void initialize(URL url, ResourceBundle rb) { }
@@ -137,11 +138,6 @@ public class InfoProdottiController implements Initializable
 	{
 		initTableRicerca();
 		this.copyType = copyType;
-		jb_copia_prodotto.setVisible(copyType != null);
-		
-		if (copyType != null)
-			if (copyType == 1)
-				jb_copia_prodotto.setText("SELEZIONA PRODOTTO");
 		
 		paneMSDS.setVisible(false);
 		paneST.setVisible(false);
@@ -152,6 +148,14 @@ public class InfoProdottiController implements Initializable
 		
 		jb_edit_prod.setVisible(false);
 		jb_storico_aperture.setVisible(false);
+		
+		jb_copia_prodotto.setVisible(copyType != null);
+		jb_normative.setDisable(true);
+		jb_pericoli.setDisable(true);
+		jb_etichetta.setDisable(true);
+		jb_etichetta_campione.setDisable(true);
+		jb_foglio_cis.setDisable(true);
+		jb_etichetta_man.setDisable(true);
 	}
 	
 	private void setProdottoSel(String codice, String fornitore)
@@ -178,41 +182,73 @@ public class InfoProdottiController implements Initializable
 	
 	private void setPermessi()
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
+		switch (utente.getIdGruppo())
 		{
-			jb_load_msds.setVisible(false);
-			jb_load_st.setVisible(false);
-			jb_etichetta.setVisible(false);
-			jb_etichetta_campione.setVisible(false);
-			jb_foglio_cis.setVisible(false);
-			jb_etichetta_man.setVisible(false);
-			jb_storico_aperture.setVisible(false);
-			jb_edit_prod.setVisible(false);
+			case 0:
+			case 2:
+				jb_load_msds.setVisible(false);
+				jb_load_st.setVisible(false);
+				jb_copia_prodotto.setVisible(false);
+				jb_storico_aperture.setVisible(false);
+				jb_edit_prod.setVisible(false);
+				jb_etichetta_man.setVisible(false);
+				jb_etichetta.setVisible(false);
+				jb_etichetta_campione.setVisible(false);
+				jb_foglio_cis.setVisible(false);
+				jl_msds.setOnMouseClicked(null);
+				jl_prezzo.setOnMouseClicked(null);
+				jl_qta_ordine.setOnMouseClicked(null);
+				jl_adr_classe.setOnMouseClicked(null);
+				jl_adr_imballaggio.setOnMouseClicked(null);
+				jl_adr_trasporto.setOnMouseClicked(null);
+				jl_adr_onu.setOnMouseClicked(null);
+				jl_stato_utilizzo.setOnMouseClicked(null);
+				jl_quarantena.setOnMouseClicked(null);
+				break;
+			case 1:
+			case 3:
+			case 5:
+				jb_copia_prodotto.setVisible(false);
+				jb_edit_prod.setVisible(false);
+				jb_etichetta_man.setVisible(false);
+				jb_etichetta.setVisible(false);
+				jb_etichetta_campione.setVisible(false);
+				jb_foglio_cis.setVisible(false);
+				jl_prezzo.setOnMouseClicked(null);
+				break;
+			case 6:
+				jb_copia_prodotto.setVisible(false);
+				jb_edit_prod.setVisible(false);
+				jb_etichetta_man.setVisible(false);
+				jb_etichetta.setVisible(false);
+				jb_etichetta_campione.setVisible(false);
+				jb_foglio_cis.setVisible(false);
+				jl_prezzo.setOnMouseClicked(null);
+				jl_qta_ordine.setOnMouseClicked(null);
+				jl_stato_utilizzo.setOnMouseClicked(null);
+				jl_quarantena.setOnMouseClicked(null);
+				break;
+			case 7:
+				jb_etichetta_man.setVisible(false);
+				jb_etichetta.setVisible(false);
+				jb_etichetta_campione.setVisible(false);
+				jb_foglio_cis.setVisible(false);
+				break;
+			case 8:
+				jb_copia_prodotto.setVisible(false);
+				jb_edit_prod.setVisible(false);
+				jl_prezzo.setOnMouseClicked(null);
+				break;
+			case 9:
+				jb_copia_prodotto.setVisible(false);
+				jb_edit_prod.setVisible(false);
+				jb_load_msds.setVisible(false);
+				jb_load_st.setVisible(false);
+				jl_prezzo.setOnMouseClicked(null);
+				break;
+			default:
+				break;
 		}
-		else if (utente.getIdGruppo() == 9)
-		{
-			jb_load_msds.setVisible(false);
-			jb_load_st.setVisible(false);
-			jb_edit_prod.setVisible(false);
-		}
-		else if (utente.getIdGruppo() == 1 || utente.getIdGruppo() == 5 ||
-				utente.getIdGruppo() == 6)
-		{
-			jb_etichetta.setVisible(false);
-			jb_etichetta_campione.setVisible(false);
-			jb_foglio_cis.setVisible(false);
-			jb_etichetta_man.setVisible(false);
-			jb_edit_prod.setVisible(false);
-		}
-		else if (utente.getIdGruppo() == 7)
-		{
-			jb_etichetta.setVisible(false);
-			jb_etichetta_campione.setVisible(false);
-			jb_foglio_cis.setVisible(false);
-			jb_etichetta_man.setVisible(false);
-		}
-		else if (utente.getIdGruppo() == 8)
-			jb_edit_prod.setVisible(false);
 	}
 	
 	private void initTableRicerca()
@@ -270,9 +306,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void msdsClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -320,9 +353,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void prezzoClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -369,9 +399,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void qtaOrdineClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -418,9 +445,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void setADRClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -467,18 +491,18 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void statoUtilizzoClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
 			return;
 		
-		boolean b_res = dialogCreator.showConfirmDialog("",
+		Boolean b_res = dialogCreator.showConfirmDialogV2("",
 				"Selezione stato di utilizzo",
 				"Seleziona lo stato di utilizzo del prodotto",
 				"Produzione", "Prova");
+		
+		if (b_res == null)
+			return;
 		
 		try
 		{
@@ -489,6 +513,44 @@ public class InfoProdottiController implements Initializable
 			
 			con.update(sql_update);
 			String azione = "Modifca stato prodotto " + sel_row.getCodice() + " a in produzione = " + b_res;
+			inserisciLog(azione);
+			
+			con.close();
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+		}
+		
+		selColorante();
+	}
+	
+	@FXML
+	private void quarantenaClick(MouseEvent mouseEvent)
+	{
+		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
+		
+		if (sel_row == null)
+			return;
+		
+		Boolean b_res = dialogCreator.showConfirmDialogV2("",
+				"Selezione stato di quarantena",
+				"Il prodotto è in quarantena?",
+				"Si", "No");
+		
+		if (b_res == null)
+			return;
+		
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_update = "UPDATE archivio_prodotti "
+					+ "SET in_quarantena = " + b_res + " "
+					+ "WHERE codice = '" + sel_row.getCodice() + "'";
+			
+			con.update(sql_update);
+			String azione = "Modifca quarantena prodotto " + sel_row.getCodice() + " a in in_quarantena = " + b_res;
 			inserisciLog(azione);
 			
 			con.close();
@@ -515,9 +577,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void loadMSDSClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		File sel_file = loadFile();
 		
 		if (sel_file != null)
@@ -568,9 +627,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void loadSTClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		File sel_file = loadFile();
 		
 		if (sel_file != null)
@@ -719,9 +775,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void creaEtichettaCampBtnClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -760,9 +813,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void creaEtichettaBtnClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -799,9 +849,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void stampaFoglioCisBtnClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -815,9 +862,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void stampaEtichettaManBtnClick(MouseEvent event)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -942,18 +986,6 @@ public class InfoProdottiController implements Initializable
 		return f.exists();
 	}
 	
-	private JFileChooser setFileChooser()
-	{
-		JFileChooser jfc = new JFileChooser(System.getProperty("user.home") + "\\Desktop");
-		FileFilter pdfFilter = new FileTypeFilter(".pdf", "Documenti PDF");
-		
-		jfc.addChoosableFileFilter(pdfFilter);
-		jfc.setFileSelectionMode(JFileChooser.FILES_ONLY);
-		jfc.setAcceptAllFileFilterUsed(true);
-		
-		return jfc;
-	}
-	
 	private void openScheda(boolean sicurezza)
 	{
 		String prodotto = jl_nome.getText().replace("Nome:", "").trim();
@@ -997,7 +1029,7 @@ public class InfoProdottiController implements Initializable
 			String s_sql = "SELECT ap.nome, f.nome, ap.tipo, ap.classe, pz.data,"
 					+ " pz.prezzo,ap.color_index, ap.note, ap.note_l,"
 					+ " ap.qta_ordine_std, ap2f.msds_versione, ap2f.msds_data, ap2f.id_adr_classe, ap2f.id_adr_trasporto, "
-					+ " ap2f.id_adr_imballaggio, ap2f.numero_onu, ap.in_produzione "
+					+ " ap2f.id_adr_imballaggio, ap2f.numero_onu, ap.in_produzione, ap.in_quarantena "
 					+ " FROM archivio_prodotti ap INNER JOIN archivio_prodotti2fornitore ap2f "
 					+ " ON ap.codice = ap2f.codice_prodotto "
 					+ " INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice "
@@ -1011,7 +1043,7 @@ public class InfoProdottiController implements Initializable
 					+ " WHERE c.id_prodotto = a.codice and c.id_prodotto = '"
 					+ sel_row.getCodice() + "'";
 			Vector<Hashtable<String, String>> al_res = conPG.getResult(s_sql);
-			Vector<Hashtable<String, String>>  al_res_comp = conPG.getResult(s_sql_compl);
+			Vector<Hashtable<String, String>> al_res_comp = conPG.getResult(s_sql_compl);
 			
 			conPG.close();
 			
@@ -1042,7 +1074,9 @@ public class InfoProdottiController implements Initializable
 			{
 				d_prezzo = Double.parseDouble(s_prezzo);
 			}
-			catch (NullPointerException | NumberFormatException ignored) { }
+			catch (NullPointerException | NumberFormatException ignored)
+			{
+			}
 			
 			if (d_prezzo > 0)
 				jl_prezzo.setText("Prezzo: " + d_prezzo + " €"
@@ -1096,7 +1130,9 @@ public class InfoProdottiController implements Initializable
 						d_perc = Double.parseDouble(tm_comp.get("c.qta"));
 						d_perc = met.approssimaDouble(d_perc, 2);
 					}
-					catch (NumberFormatException ignored) { }
+					catch (NumberFormatException ignored)
+					{
+					}
 					
 					s_metallo = tm_comp.get("c.metallo") + " " + d_perc + "%";
 					
@@ -1192,6 +1228,7 @@ public class InfoProdottiController implements Initializable
 			
 			//IN PRODUZIONE
 			String s = "Stato utilizzo: ";
+			
 			if (tm.get("ap.in_produzione") != null)
 			{
 				String in_prod = tm.get("ap.in_produzione");
@@ -1204,11 +1241,35 @@ public class InfoProdottiController implements Initializable
 			else
 				jl_stato_utilizzo.setText(s + "n.d.");
 			
+			//IN QUARANTENA
+			String s_q = "Quarantena: ";
+			
+			if (tm.get("ap.in_quarantena") != null)
+			{
+				String in_quaran = tm.get("ap.in_quarantena");
+				
+				if (in_quaran.equals("t"))
+					jl_quarantena.setText(s_q + "Si");
+				else
+					jl_quarantena.setText(s_q + "No");
+			}
+			else
+				jl_quarantena.setText(s_q + "n.d.");
+			
 			if (utente.getIdGruppo() != 0 && utente.getIdGruppo() != 2)
 				jb_storico_aperture.setVisible(true);
 			
 			if (utente.getIdGruppo() == 3 || utente.getIdGruppo() == 4 || utente.getIdGruppo() == 7)
 				jb_edit_prod.setVisible(true);
+			
+			jb_normative.setDisable(false);
+			jb_pericoli.setDisable(false);
+			jb_etichetta.setDisable(false);
+			jb_etichetta_campione.setDisable(false);
+			jb_foglio_cis.setDisable(false);
+			jb_etichetta_man.setDisable(false);
+			
+			setPermessi();
 		}
 		catch (SQLException ex)
 		{
@@ -1375,9 +1436,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void storicoApertureBtnClick(MouseEvent me)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
@@ -1432,9 +1490,6 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private void editProdBtnClick(MouseEvent me)
 	{
-		if (utente.getIdGruppo() == 0 || utente.getIdGruppo() == 2)
-			return;
-		
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
 		
 		if (sel_row == null)
