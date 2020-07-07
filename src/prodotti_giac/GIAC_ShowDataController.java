@@ -45,7 +45,6 @@ public class GIAC_ShowDataController implements Initializable
 	private ArrayList<String> al_locked_cell = new ArrayList<>();
 	private String start_date = "";
 	private String end_date = "";
-	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private Metodi metodi = new Metodi();
 	
@@ -96,9 +95,7 @@ public class GIAC_ShowDataController implements Initializable
 		colGiacEffettiva.setCellValueFactory(new PropertyValueFactory<>("giacEffettiva"));
 		colGiacEffettiva.setCellFactory(TextFieldTableCell.forTableColumn());
 		colGiacEffettiva.setOnEditCommit((TableColumn.CellEditEvent<GIAC_TableTRow, String> event) ->
-		{
-			event.getTableView().getItems().get(event.getTablePosition().getRow()).setGiacEffettiva(event.getNewValue());
-		});
+				event.getTableView().getItems().get(event.getTablePosition().getRow()).setGiacEffettiva(event.getNewValue()));
 		
 		colCorretto.setCellFactory(param ->
 		{
@@ -132,18 +129,18 @@ public class GIAC_ShowDataController implements Initializable
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT DISTINCT mese, anno "
 					+ "FROM prodotti_controllo_giac "
+					+ "WHERE mese IS NOT NULL "
 					+ "ORDER BY anno, mese";
-			System.out.println(sql_select);
-			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
 			
-			if (!v_res.isEmpty())
+			if (!al_res.isEmpty())
 			{
-				for (Hashtable<String, String> ht : v_res)
+				for (TreeMap<String, String> tm_res : al_res)
 				{
-					int anno = Integer.parseInt(ht.get("anno"));
-					int mese = Integer.parseInt(ht.get("mese"));
+					int anno = Integer.parseInt(tm_res.get("anno"));
+					int mese = Integer.parseInt(tm_res.get("mese"));
 					ArrayList<String> al_mesi = tm_anno2mesi.getOrDefault(anno, new ArrayList<>());
 					
 					if (al_mesi.isEmpty())

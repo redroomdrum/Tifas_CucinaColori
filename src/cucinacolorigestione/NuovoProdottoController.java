@@ -15,7 +15,6 @@ import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import metodiFX.utils.AutoCompleteCBoxListener;
 import metodiFX.utils.DialogCreator;
-import my.metodi.SwitchDB;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
 import sing.NuovoProdottoSing;
@@ -29,10 +28,9 @@ import java.util.TreeMap;
 
 public class NuovoProdottoController implements Initializable
 {
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
-	private NuovoProdottoSing sing = NuovoProdottoSing.getInstance();
+	private NuovoProdottoSing sing = NuovoProdottoSing.getInstance(true);
 	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private boolean isModifica = false;
 	private TreeMap<String, String> tm_prod_edit = null;
@@ -502,6 +500,8 @@ public class NuovoProdottoController implements Initializable
 		
 		resetView();
 		lp.reload();
+		fornitoreSing = FornitoreSing.getInstance(true);
+		sing = NuovoProdottoSing.getInstance(true);
 		
 		try
 		{

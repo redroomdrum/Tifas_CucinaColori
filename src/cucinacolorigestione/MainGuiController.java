@@ -103,8 +103,22 @@ public class MainGuiController implements Initializable
 		switch (userSing.getUtenteLoggato().getIdGruppo())
 		{
 			case 0:
-			case 2:
 				jb_gestione_ordini.setDisable(true);
+				jb_ins_arrivo.setDisable(true);
+				jb_storico_arrivi.setDisable(true);
+				jb_magazzino.setDisable(true);
+				jb_reso_prod.setDisable(true);
+				jb_giac_mensile.setDisable(true);
+				jb_documentazione.setDisable(true);
+				jb_fornitori.setDisable(true);
+				jb_pesata_ricetta.setDisable(true);
+				jb_report.setDisable(true);
+				jb_ins_giac.setDisable(true);
+				jb_premio.setDisable(true);
+				jb_new_prod.setDisable(true);
+				jb_scarico_prod.setDisable(true);
+				break;
+			case 2:
 				jb_ins_arrivo.setDisable(true);
 				jb_storico_arrivi.setDisable(true);
 				jb_magazzino.setDisable(true);
@@ -551,7 +565,7 @@ public class MainGuiController implements Initializable
 		al_opz.add("Esistenza magazzino - lotti");
 		al_opz.add("Consumo");
 		al_opz.add("Consumo per lotto");
-		//al_opz.add("Costo totale");
+		al_opz.add("Costo totale");
 		
 		if (userSing.getUtenteLoggato().getIdGruppo() == 3 ||
 						userSing.getUtenteLoggato().getIdGruppo() == 4 ||

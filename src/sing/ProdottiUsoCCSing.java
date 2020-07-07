@@ -101,14 +101,21 @@ public class ProdottiUsoCCSing
 		}
 	}
 	
+	public boolean isLottoProdottoAperto(String codice_prodotto, String codice_fornitore, String collocazione)
+	{
+		for (PCC_Data pccData : al_dati)
+			if (pccData.getCodiceProdotto().equals(codice_prodotto) &&
+					pccData.getCodiceFornitore().equals(codice_fornitore) &&
+					pccData.getCollocazione().equals(collocazione) &&
+					pccData.getDataFine() == null)
+				return true;
+		
+		return false;
+	}
+	
 	public LocalDateTime getLastUpdate()
 	{
 		return lastUpdate;
-	}
-	
-	public ArrayList<PCC_Data> getListaUsoCC()
-	{
-		return al_dati;
 	}
 	
 	public ArrayList<PCC_Data> getUsoCCFiltered(String codice_prodotto, String codice_fornitore)
@@ -116,7 +123,7 @@ public class ProdottiUsoCCSing
 		ArrayList<PCC_Data> al_out = new ArrayList<>();
 		
 		for (PCC_Data data : al_dati)
-			if (data.getCodiceProdotto().equals(codice_fornitore) &&
+			if (data.getCodiceProdotto().equals(codice_prodotto) &&
 					data.getCodiceFornitore().equals(codice_fornitore))
 				al_out.add(data);
 			

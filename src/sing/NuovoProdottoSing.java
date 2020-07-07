@@ -36,9 +36,9 @@ public class NuovoProdottoSing
 		Collections.sort(al_funzioni_icea);
 	}
 	
-	public static NuovoProdottoSing getInstance()
+	public static NuovoProdottoSing getInstance(boolean reload)
 	{
-		if (instance == null)
+		if (instance == null || reload)
 			instance = new NuovoProdottoSing();
 		
 		return instance;

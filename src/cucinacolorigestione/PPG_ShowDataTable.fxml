@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.*?>
 <AnchorPane id="AnchorPane" prefHeight="640.0" prefWidth="1350.0" xmlns="http://javafx.com/javafx/10.0.2-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="prodotti_giac_premio.PPG_ShowDataTableController">
    <children>
       <Label text="Prodotti - Giacenze fine mese" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
@@ -37,6 +37,14 @@
          </columns>
       </TableView>
       <Button fx:id="jb_inserisci" layoutX="1106.0" layoutY="47.0" mnemonicParsing="false" onMouseClicked="#inserisciBtnClick" prefWidth="150.0" text="Inserisci" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="47.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="jb_update_cc" layoutX="1106.0" layoutY="47.0" mnemonicParsing="false" onMouseClicked="#updateCCBtnClick" prefWidth="150.0" text="Aggiorna giacenze" AnchorPane.rightAnchor="200.0" AnchorPane.topAnchor="47.0">
          <font>
             <Font name="Verdana" size="14.0" />
          </font>

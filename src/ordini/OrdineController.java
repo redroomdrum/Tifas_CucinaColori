@@ -70,10 +70,7 @@ public class OrdineController implements Initializable
 	{
 		UserSing userSing = UserSing.getInstance(false, "");
 		
-		if (userSing.getUtenteLoggato().getIdGruppo() == 1 ||
-				userSing.getUtenteLoggato().getIdGruppo() == 3 ||
-				userSing.getUtenteLoggato().getIdGruppo() == 5 ||
-				userSing.getUtenteLoggato().getIdGruppo() == 6 ||
+		if (userSing.getUtenteLoggato().getIdGruppo() == 6 ||
 				userSing.getUtenteLoggato().getIdGruppo() == 9)
 		{
 			jb_gestisci.setDisable(true);

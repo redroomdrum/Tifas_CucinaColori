@@ -288,6 +288,20 @@ public class InfoProdottiController implements Initializable
 		jb_storico_aperture.setVisible(false);
 		
 		setPermessi();
+		
+		paneMSDS.setVisible(false);
+		paneST.setVisible(false);
+		setPermessi();
+		jb_edit_prod.setVisible(false);
+		jb_storico_aperture.setVisible(false);
+		
+		jb_copia_prodotto.setVisible(copyType != null);
+		jb_normative.setDisable(true);
+		jb_pericoli.setDisable(true);
+		jb_etichetta.setDisable(true);
+		jb_etichetta_campione.setDisable(true);
+		jb_foglio_cis.setDisable(true);
+		jb_etichetta_man.setDisable(true);
 	}
 	
 	@FXML
@@ -1127,31 +1141,19 @@ public class InfoProdottiController implements Initializable
 					
 					try
 					{
-						d_perc = Double.parseDouble(tm_comp.get("c.qta"));
-						d_perc = met.approssimaDouble(d_perc, 2);
+						if (tm_comp.get("c.qta") != null)
+						{
+							d_perc = Double.parseDouble(tm_comp.get("c.qta"));
+							d_perc = met.approssimaDouble(d_perc, 2);
+						}
 					}
-					catch (NumberFormatException ignored)
-					{
-					}
+					catch (NumberFormatException ignored) { }
 					
 					s_metallo = tm_comp.get("c.metallo") + " " + d_perc + "%";
 					
 					if (tm_comp.get("c.note") != null && !tm_comp.get("c.note").isEmpty())
 						s_metallo += " (" + tm_comp.get("c.note") + ")";
 				}
-			}
-			
-			String s_ctw = "";
-			
-			if (tm.get("ap.note") != null)
-				s_ctw = tm.get("ap.note");
-			
-			if (tm.get("ap.note_1") != null)
-			{
-				if (s_ctw.isEmpty())
-					s_ctw = tm.get("ap.note_1");
-				else
-					s_ctw += "\n" + tm.get("ap.note_1");
 			}
 			
 			String s_tot = "";

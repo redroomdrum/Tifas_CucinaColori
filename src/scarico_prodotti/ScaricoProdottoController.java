@@ -182,8 +182,11 @@ public class ScaricoProdottoController implements Initializable
 	@FXML
 	private void jtfProdKeyReleased(KeyEvent event)
 	{
-		if (!jtf_prod.getText().equals(""))
+		if (!jtf_prod.getText().isEmpty())
+		{
 			ricercaColorante(jtf_prod.getText().toUpperCase());
+			initView();
+		}
 	}
 	
 	@FXML

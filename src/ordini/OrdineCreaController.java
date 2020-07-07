@@ -417,7 +417,7 @@ public class OrdineCreaController implements Initializable
 			mail.setOggetto(oggetto);
 			mail.setTesto(getTestoMail(new ArrayList<>(jt_prod_ins.getItems()), note_mail));
 			mail.setDestinatari(getListaDestinatari(fornitore));
-			mail.setDestCopia(getListaCC());
+			mail.setDestCopia(getListaCC(new ArrayList<>(jt_prod_ins.getItems()), fornitore));
 			
 			if (!mailSender.sendHTMLMail(mail, "CucinaColori", "tifas"))
 			{
@@ -429,6 +429,10 @@ public class OrdineCreaController implements Initializable
 				return;
 			}
 		}
+		
+		dialogCreator.showAlertDialog("",
+				"Ordine inserito correttamente",
+				"", Alert.AlertType.INFORMATION);
 		
 		Stage stage = (Stage) jb_insert_ordine.getScene().getWindow();
 		
@@ -483,6 +487,10 @@ public class OrdineCreaController implements Initializable
 			
 			return;
 		}
+		
+		dialogCreator.showAlertDialog("",
+				"Ordine modificato correttamente",
+				"", Alert.AlertType.INFORMATION);
 		
 		Stage stage = (Stage) jb_insert_ordine.getScene().getWindow();
 		
@@ -758,7 +766,7 @@ public class OrdineCreaController implements Initializable
 		return al_out;
 	}
 	
-	private ArrayList<String> getListaCC()
+	private ArrayList<String> getListaCC(ArrayList<OrdineCreaOrdineTRow> al_prod, Fornitore fornitore)
 	{
 		ArrayList<String> al_out = new ArrayList<>();
 		
@@ -766,8 +774,28 @@ public class OrdineCreaController implements Initializable
 		al_out.add("g.madeo@tifas.it");
 		al_out.add("c.roselli@tifas.it");
 		al_out.add("tifas@tifas.it");
+		al_out.add("a.barca@tifas.it");
+		
+		if (hasProdottoManutenzione(al_prod, fornitore))
+		{
+			al_out.add("officina@tifas.it");
+			al_out.add("martinelli@tifas.it");
+		}
 		
 		return al_out;
+	}
+	
+	private boolean hasProdottoManutenzione(ArrayList<OrdineCreaOrdineTRow> al_prod, Fornitore fornitore)
+	{
+		for (OrdineCreaOrdineTRow row : al_prod)
+		{
+			Prodotto prodotto = lp.getProdottoByCodici(row.getCodice(), fornitore.getCodice());
+			
+			if (prodotto != null && prodotto.getTipo().equals("manutenzione"))
+				return true;
+		}
+		
+		return false;
 	}
 	
 	@FXML

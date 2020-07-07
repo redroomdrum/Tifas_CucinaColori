@@ -84,6 +84,8 @@ public class PPG_ShowDataTableController implements Initializable
 	private TableColumn<PPG_TableTRow, String> colDicembre;
 	@FXML
 	private Button jb_inserisci;
+	@FXML
+	private Button jb_update_cc;
 	
 	@Override
 	public void initialize(URL url, ResourceBundle rb)
@@ -467,7 +469,7 @@ public class PPG_ShowDataTableController implements Initializable
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.nome, ap.codice, f.nome " +
+			String sql_select = "SELECT ap.nome, ap.codice, f.nome, f.codice " +
 					"FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f " +
 					"WHERE ap.codice = ap2f.codice_prodotto " +
 					"AND ap2f.codice_fornitore = f.codice " +
@@ -480,15 +482,17 @@ public class PPG_ShowDataTableController implements Initializable
 			con.close();
 			
 			for (TreeMap<String, String> tm : al_res)
-			{
-				PPG_ProdottoDati ppg_pd = new PPG_ProdottoDati();
-				
-				ppg_pd.setCodice(tm.get("ap.codice"));
-				ppg_pd.setNome(tm.get("ap.nome"));
-				ppg_pd.setFornitore(tm.get("f.nome"));
-				
-				al_dati_prod.add(ppg_pd);
-			}
+				if (pccSing.isLottoProdottoAperto(tm.get("ap.codice"),
+						tm.get("f.codice"), "Manuale"))
+				{
+					PPG_ProdottoDati ppg_pd = new PPG_ProdottoDati();
+					
+					ppg_pd.setCodice(tm.get("ap.codice"));
+					ppg_pd.setNome(tm.get("ap.nome"));
+					ppg_pd.setFornitore(tm.get("f.nome"));
+					
+					al_dati_prod.add(ppg_pd);
+				}
 		}
 		catch (SQLException e)
 		{
@@ -742,6 +746,7 @@ public class PPG_ShowDataTableController implements Initializable
 				getGiacenzeProdotto();
 				getScatoleAperteProdotti();
 				insertDatiTable();
+				pccSing = ProdottiUsoCCSing.getInstance(true);
 				
 				loadingWindow.dispose();
 				
@@ -849,5 +854,11 @@ public class PPG_ShowDataTableController implements Initializable
 			initTableView();
 			insertDatiTable();
 		}
+	}
+	
+	@FXML
+	private void updateCCBtnClick(MouseEvent mouseEvent)
+	{
+		inserisciBtnClick(null);
 	}
 }

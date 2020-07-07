@@ -230,14 +230,12 @@ public class EXP_CostoColoranti
 					+ "WHERE t.tintura_numero = l.id_tintura "
 					+ "AND l.data_pesatura_ricetta >= '" + getData6() + "' "
 					+ "GROUP BY l.reparto, t.prodotto_codice ";
-			//+ "ORDER BY t.prodotto_codice";
 			
 			String sql_select_aus_jet = "SELECT l.reparto, t.prodotto_codice, SUM(t.qta) "
 					+ "FROM lavorazione_tintura l, tint2prod_aus t "
 					+ "WHERE t.tintura_numero = l.id_tintura "
 					+ "AND l.data_pesatura_ricetta >= '" + getData6() + "' "
 					+ "GROUP BY l.reparto, t.prodotto_codice ";
-			// + "ORDER BY t.prodotto_codice";
 			
 			String sql_select_tot = sql_select + " UNION " + sql_select_aus_jet;
 			System.out.println(sql_select_tot);
@@ -432,7 +430,6 @@ public class EXP_CostoColoranti
 						hm_prodottoPerc2reparto.put(entry.getKey(), p2rp);
 					else
 						hm_prodottoPerc2reparto.replace(entry.getKey(), p2rp);
-					
 				}
 				
 				System.err.println("no data: " + entry.getKey());
