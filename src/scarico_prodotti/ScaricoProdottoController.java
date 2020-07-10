@@ -138,8 +138,7 @@ public class ScaricoProdottoController implements Initializable
 	{
 		UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
 		
-		if (utente.getIdGruppo() == 1 || utente.getIdGruppo() == 3 || utente.getIdGruppo() == 5 ||
-				utente.getIdGruppo() == 6 || utente.getIdGruppo() == 7)
+		if (utente.getIdGruppo() == 6 || utente.getIdGruppo() == 7)
 		{
 			jb_fine_lotto_silos.setVisible(false);
 			jb_fine_lotto_man.setVisible(false);

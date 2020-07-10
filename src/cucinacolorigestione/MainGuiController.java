@@ -135,7 +135,6 @@ public class MainGuiController implements Initializable
 				break;
 			case 1:
 			case 5:
-				jb_ins_arrivo.setDisable(true);
 				jb_giac_mensile.setDisable(true);
 				jb_pesata_ricetta.setDisable(true);
 				jb_ins_giac.setDisable(true);
@@ -164,7 +163,6 @@ public class MainGuiController implements Initializable
 				jb_new_prod.setDisable(true);
 				break;
 			case 9:
-				jb_ins_arrivo.setDisable(true);
 				jb_giac_mensile.setDisable(true);
 				jb_ins_giac.setDisable(true);
 				jb_premio.setDisable(true);
@@ -231,7 +229,10 @@ public class MainGuiController implements Initializable
 			{
 				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ControlloDDT.fxml"));
 				
-				if (userSing.getUtenteLoggato().getIdGruppo() == 8)
+				if (userSing.getUtenteLoggato().getIdGruppo() == 8 ||
+						userSing.getUtenteLoggato().getIdGruppo() == 1 ||
+						userSing.getUtenteLoggato().getIdGruppo() == 5 ||
+						userSing.getUtenteLoggato().getIdGruppo() == 9)
 					loader = new FXMLLoader(CucinaColoriGestione.class.getResource("InserimentoArrivi.fxml"));
 				
 				Parent root = loader.load();
