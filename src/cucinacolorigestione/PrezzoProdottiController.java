@@ -11,13 +11,12 @@ import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
-import my.metodi.ConnessionePG_1;
+import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
 
 import java.net.URL;
 import java.sql.SQLException;
-import java.text.ParseException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.ResourceBundle;
@@ -51,7 +50,7 @@ public class PrezzoProdottiController implements Initializable
 	{
 		try
 		{
-			ConnessionePG_1 con = new ConnessionePG_1(dbTifas);
+			ConnessionePG con = new ConnessionePG(dbTifas);
 			
 			String sql_delete = "DELETE FROM archivio_prezzi "
 					+ "WHERE codice = '" + codice_prodotto + "' "
@@ -76,7 +75,7 @@ public class PrezzoProdottiController implements Initializable
 			
 			stage.close();
 		}
-		catch (SQLException | ParseException ex)
+		catch (SQLException ex)
 		{
 			ex.printStackTrace();
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) ex,"");

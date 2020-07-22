@@ -51,8 +51,8 @@ public class InfoProdottiController implements Initializable
 	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private String path_sicurezza = "\\\\TIFAS-NAS-1\\Schede\\SCHEDE DI SICUREZZA\\";
-	private String path_tecnica = "\\\\TIFAS-NAS-1\\Schede\\SCHEDE TECNICHE\\";
+	private String path_sicurezza = "\\\\192.168.1.5\\Schede\\SCHEDE DI SICUREZZA\\";
+	private String path_tecnica = "\\\\192.168.1.5\\Schede\\SCHEDE TECNICHE\\";
 	private MachineConfig mc = MachineConfig.getInstanceData();
 	private SingADR adr_sing = SingADR.getInstance(false);
 	private UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
@@ -595,7 +595,7 @@ public class InfoProdottiController implements Initializable
 		
 		if (sel_file != null)
 		{
-			if (!sel_file.getName().endsWith(".pdf"))
+			if (!sel_file.getName().endsWith(".pdf") && !sel_file.getName().endsWith(".PDF"))
 				dialogCreator.showAlertDialog("Attenzione",
 						"Tipo file errato",
 						"Il file deve essere necessariamente un documento PDF",
@@ -645,7 +645,7 @@ public class InfoProdottiController implements Initializable
 		
 		if (sel_file != null)
 		{
-			if (!sel_file.getName().endsWith(".pdf"))
+			if (!sel_file.getName().endsWith(".pdf") && !sel_file.getName().endsWith(".PDF"))
 				dialogCreator.showAlertDialog("Attenzione",
 						"Tipo file errato",
 						"Il file deve essere necessariamente un documento PDF",
