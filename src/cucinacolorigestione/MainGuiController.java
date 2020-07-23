@@ -149,7 +149,6 @@ public class MainGuiController implements Initializable
 				jb_ins_arrivo.setDisable(true);
 				jb_giac_mensile.setDisable(true);
 				jb_pesata_ricetta.setDisable(true);
-				jb_report.setDisable(true);
 				jb_ins_giac.setDisable(true);
 				jb_premio.setDisable(true);
 				jb_new_prod.setDisable(true);
