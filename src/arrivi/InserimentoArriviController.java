@@ -28,11 +28,11 @@ import java.util.*;
 
 public class InserimentoArriviController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private DateFunction dateFunction = DateFunction.getInstance();
-	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
+	private final Metodi metodi = new Metodi();
 	private TreeMap<Integer, InserimentoArriviData> tm_ordini = new TreeMap<>(Collections.reverseOrder());
-	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private ComboBox<String> jcb_fornitore;

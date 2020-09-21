@@ -48,15 +48,15 @@ import java.util.*;
 
 public class InfoProdottiController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private String path_sicurezza = "\\\\192.168.1.5\\Schede\\SCHEDE DI SICUREZZA\\";
-	private String path_tecnica = "\\\\192.168.1.5\\Schede\\SCHEDE TECNICHE\\";
-	private MachineConfig mc = MachineConfig.getInstanceData();
-	private SingADR adr_sing = SingADR.getInstance(false);
-	private UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
-	private Metodi met = new Metodi();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final String path_sicurezza = "\\\\192.168.1.5\\Schede\\SCHEDE DI SICUREZZA\\";
+	private final String path_tecnica = "\\\\192.168.1.5\\Schede\\SCHEDE TECNICHE\\";
+	private final MachineConfig mc = MachineConfig.getInstanceData();
+	private final SingADR adr_sing = SingADR.getInstance(false);
+	private final UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
+	private final Metodi met = new Metodi();
 	private Integer copyType = null;
 	private TreeMap<String, String> tm_prod_copia = null;
 	
@@ -374,11 +374,11 @@ public class InfoProdottiController implements Initializable
 		
 		try
 		{
-			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("PrezzoProdotti.fxml"));
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("StoricoPrezzi.fxml"));
 			Parent root = loader.load();
-			PrezzoProdottiController controller = loader.getController();
+			StoricoPrezziController controller = loader.getController();
 			
-			controller.initView(sel_row.getCodice(), sel_row.getFornitore());
+			controller.initController(sel_row.getCodice(), sel_row.getFornitore());
 			
 			Scene scene = new Scene(root);
 			Stage stage_new = new Stage();

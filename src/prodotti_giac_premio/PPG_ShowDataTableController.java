@@ -84,8 +84,6 @@ public class PPG_ShowDataTableController implements Initializable
 	private TableColumn<PPG_TableTRow, String> colDicembre;
 	@FXML
 	private Button jb_inserisci;
-	@FXML
-	private Button jb_update_cc;
 	
 	@Override
 	public void initialize(URL url, ResourceBundle rb)
@@ -96,18 +94,10 @@ public class PPG_ShowDataTableController implements Initializable
 		if (user.getIdGruppo() == 8 || user.getIdGruppo() == 4)
 			jb_inserisci.setVisible(true);
 		
-		Boolean b_res = dialogCreator.showConfirmDialogV2("",
-				"I dati delle giacenze sono aggiornati alla data " +
-						dateFunction.localDateTime2String(pccSing.getLastUpdate(), "yyyy-MM-dd HH:mm:ss") +
-				"\nVuoi aggiornarli ora?",
-				"", "Si", "No");
-		
 		JFrame loadingWindow = new LoadingWindow().getInitWindow();
 		Platform.runLater(() ->
 		{
-			if (b_res != null && b_res)
-				pccSing = ProdottiUsoCCSing.getInstance(true);
-			
+			pccSing = ProdottiUsoCCSing.getInstance(true);
 			setJCBAnno();
 			setJCBTipo();
 			setLockedCol();
@@ -741,12 +731,16 @@ public class PPG_ShowDataTableController implements Initializable
 				
 				con.close();
 				
+				pccSing = ProdottiUsoCCSing.getInstance(true);
 				initTableView();
 				getDatiProdotti();
 				getGiacenzeProdotto();
 				getScatoleAperteProdotti();
-				insertDatiTable();
-				pccSing = ProdottiUsoCCSing.getInstance(true);
+				
+				if (tm_dati_prod != null)
+					insertDatiTable();
+				
+				performChange = true;
 				
 				loadingWindow.dispose();
 				
@@ -854,11 +848,5 @@ public class PPG_ShowDataTableController implements Initializable
 			initTableView();
 			insertDatiTable();
 		}
-	}
-	
-	@FXML
-	private void updateCCBtnClick(MouseEvent mouseEvent)
-	{
-		inserisciBtnClick(null);
 	}
 }

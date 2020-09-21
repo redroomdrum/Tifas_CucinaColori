@@ -3,8 +3,8 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
-<AnchorPane id="AnchorPane" prefHeight="640.0" prefWidth="1350.0" xmlns="http://javafx.com/javafx/10.0.2-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="prodotti_giac_premio.PPG_ShowDataTableController">
+<?import javafx.scene.text.Font?>
+<AnchorPane id="AnchorPane" prefHeight="640.0" prefWidth="1350.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="prodotti_giac_premio.PPG_ShowDataTableController">
    <children>
       <Label text="Prodotti - Giacenze fine mese" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
          <font>
@@ -19,9 +19,9 @@
       <ComboBox fx:id="jcb_anno" onAction="#annoSelectionChange" prefWidth="100.0" AnchorPane.leftAnchor="345.0" AnchorPane.topAnchor="47.0" />
       <TableView fx:id="jt_view_data" editable="true" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 13px;" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="100.0">
          <columns>
-            <TableColumn fx:id="colCodice" editable="false" maxWidth="70.0" minWidth="70.0" prefWidth="70.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
-            <TableColumn fx:id="colNome" editable="false" maxWidth="235.0" minWidth="235.0" prefWidth="235.0" resizable="false" sortable="false" text="Nome" />
-            <TableColumn fx:id="colFornitore" editable="false" maxWidth="160.0" minWidth="160.0" prefWidth="160.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Fornitore" />
+            <TableColumn fx:id="colCodice" editable="false" maxWidth="70.0" minWidth="70.0" prefWidth="70.0" resizable="false" style="-fx-alignment: CENTER;" text="Codice" />
+            <TableColumn fx:id="colNome" editable="false" maxWidth="235.0" minWidth="235.0" prefWidth="235.0" resizable="false" text="Nome" />
+            <TableColumn fx:id="colFornitore" editable="false" maxWidth="160.0" minWidth="160.0" prefWidth="160.0" resizable="false" style="-fx-alignment: CENTER;" text="Fornitore" />
             <TableColumn fx:id="colGennaio" maxWidth="70.0" minWidth="70.0" onEditStart="#colMeseEditStart" prefWidth="70.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Gennaio" />
             <TableColumn fx:id="colFebbraio" maxWidth="70.0" minWidth="70.0" onEditStart="#colMeseEditStart" prefWidth="70.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Febbraio" />
             <TableColumn fx:id="colMarzo" maxWidth="70.0" minWidth="70.0" onEditStart="#colMeseEditStart" prefWidth="70.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Marzo" />
@@ -37,14 +37,6 @@
          </columns>
       </TableView>
       <Button fx:id="jb_inserisci" layoutX="1106.0" layoutY="47.0" mnemonicParsing="false" onMouseClicked="#inserisciBtnClick" prefWidth="150.0" text="Inserisci" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="47.0">
-         <font>
-            <Font name="Verdana" size="14.0" />
-         </font>
-         <cursor>
-            <Cursor fx:constant="HAND" />
-         </cursor>
-      </Button>
-      <Button fx:id="jb_update_cc" layoutX="1106.0" layoutY="47.0" mnemonicParsing="false" onMouseClicked="#updateCCBtnClick" prefWidth="150.0" text="Aggiorna giacenze" AnchorPane.rightAnchor="200.0" AnchorPane.topAnchor="47.0">
          <font>
             <Font name="Verdana" size="14.0" />
          </font>
