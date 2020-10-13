@@ -49,7 +49,7 @@ public class ControlloDDTSing
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT pa.ddt_numero, pa.ddt_data, pa.ts_inserimento, pa.data_arrivo, "
+			String sql_select = "SELECT pa.ddt_numero, pa.ddt_data, pa.ts_inserimento, pa.data_arrivo, pa.rif_fornitore, "
 					+ "pa.codice_fornitore, pa.id, pa.check_fattura, pa.utente_inserimento, po.id, "
 					+ "po.data_ordine, po.qta_ordine, pi.codice_prodotto, ap.nome, pi.lotto, pi.numero_lotti, "
 					+ "pi.peso_lotto, pi.prezzo, pi.id "
@@ -91,6 +91,7 @@ public class ControlloDDTSing
 					ddt.setId(id_arrivo);
 					ddt.setTsInserimento(dateFunction.string2LocalDateTime(tm_res.get("pa.ts_inserimento").split("\\.")[0], "yyyy-MM-dd HH:mm:ss"));
 					ddt.setUtenteInserimento(tm_res.get("pa.utente_inserimento"));
+					ddt.setRifFornitore(tm_res.get("pa.rif_fornitore"));
 				}
 				
 				ControlloDDTOrdine cddt = new ControlloDDTOrdine();

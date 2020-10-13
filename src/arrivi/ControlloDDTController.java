@@ -70,6 +70,8 @@ public class ControlloDDTController implements Initializable
 	@FXML
 	private TableColumn<ControlloDDTListTRow, Boolean> colDDTControllato;
 	@FXML
+	private TableColumn<ControlloDDTListTRow, Boolean> colRifFornitore;
+	@FXML
 	private TableView<ControlloDDTSpecTRow> jt_ddt_spec;
 	@FXML
 	private TableColumn<ControlloDDTSpecTRow, String> colSpecOrdine;
@@ -160,6 +162,7 @@ public class ControlloDDTController implements Initializable
 		
 		colDDTFornitore.setCellValueFactory(new PropertyValueFactory<>("fornitore"));
 		colDDTNumero.setCellValueFactory(new PropertyValueFactory<>("numeroDDT"));
+		colRifFornitore.setCellValueFactory(new PropertyValueFactory<>("rifEsterno"));
 		colDDTData.setCellValueFactory(new PropertyValueFactory<>("dataDDT"));
 		colDDTArrivoData.setCellValueFactory(new PropertyValueFactory<>("dataArrivo"));
 		colDDTControllato.setCellFactory(column -> new CheckBoxTableCell<>());
@@ -270,7 +273,7 @@ public class ControlloDDTController implements Initializable
 			row.setDataDDT(dateFunction.localDate2String(ddt.getDdtData(), "yyyy-MM-dd"));
 			row.setDataArrivo(dateFunction.localDate2String(ddt.getDataArrivo(), "yyyy-MM-dd"));
 			row.setControllato(new SimpleBooleanProperty(ddt.isChecked()));
-			
+			row.setRifEsterno(ddt.getRifFornitore());
 			al_data.add(row);
 		}
 		

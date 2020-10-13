@@ -226,7 +226,8 @@ public class PPG_ShowDataTableController implements Initializable
 		String codice_prodotto = jt_view_data.getItems().get(event.getTablePosition().getRow()).getCodice();
 		String codice_fornitore = fornitoreSing.getFornitoreByNome(jt_view_data.getItems().get(event.getTablePosition().getRow()).getTotale()).getCodice();
 		double max_giac = getQtaAperta(codice_prodotto, codice_fornitore) + getGiacPrecedente(codice_prodotto, codice_fornitore);
-		
+
+		/*
 		if (!isValoreOk(event.getNewValue()))
 		{
 			dialogCreator.showAlertDialog("Attenzione",
@@ -244,7 +245,7 @@ public class PPG_ShowDataTableController implements Initializable
 							"La giacenza inserita supera la giacenza massima di " + max_giac, "", Alert.AlertType.WARNING);
 			
 			return "";
-		}
+		}*/
 		
 		return event.getNewValue();
 	}

@@ -88,7 +88,8 @@ public class InserimentoArriviQuery
 		return tm_ordini;
 	}
 	
-	public Integer insertProdottiArrivo(String ddt, String data_ddt, String data_arrivo, String codice_fornitore)
+	public Integer insertProdottiArrivo(String ddt, String data_ddt, String data_arrivo,
+										String codice_fornitore, String rif_fornitore)
 	{
 		try
 		{
@@ -100,7 +101,10 @@ public class InserimentoArriviQuery
 			tm_insert.put("data_arrivo", data_arrivo);
 			tm_insert.put("codice_fornitore", codice_fornitore);
 			tm_insert.put("utente_inserimento", UserSing.getInstance(false, "").getUtenteLoggato().getUsername());
-			
+
+			if (tm_insert.isEmpty() == false)
+				tm_insert.put("rif_fornitore", rif_fornitore);
+
 			int id_arrivo = con.insertAlSequence(tm_insert, "prodotti_arrivo", "prodotti_arrivo_id_seq");
 			
 			con.close();

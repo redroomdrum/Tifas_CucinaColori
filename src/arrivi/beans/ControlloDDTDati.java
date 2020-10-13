@@ -21,6 +21,7 @@ public class ControlloDDTDati
 	private boolean checked = false;
 	private ArrayList<ControlloDDTOrdine> al_dati_ordini = new ArrayList<>();
 	private String utenteInserimento = "";
+	private String rifFornitore = "";
 	
 	public int getId()
 	{
@@ -120,5 +121,13 @@ public class ControlloDDTDati
 	public void sortListaDatiOrdini()
 	{
 		al_dati_ordini.sort(Comparator.comparing(ControlloDDTOrdine::getIdProdottiIn));
+	}
+
+	public String getRifFornitore() {
+		return rifFornitore;
+	}
+
+	public void setRifFornitore(String rifFornitore) {
+		this.rifFornitore = rifFornitore;
 	}
 }

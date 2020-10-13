@@ -734,7 +734,7 @@ public class OrdineCreaController implements Initializable
 				+ "Nel caso in cui abbiate evidenze della non conformit&agrave; (palese o sospetta) della merce ai requisiti "
 				+ "richiesti siete pregati di scrivere a "
 				+ "<a href=\"mailto:tifasspa@virgilio.it\">tifasspa@virgilio.it</a>, "
-				+ "<a href=\"mailto:c.roselli@tifas.it\">c.roselli@tifas.it</a>, "
+				+ "<a href=\"mailto:domenico@tifas.it\">domenico@tifas.it</a>, "
 				+ "<a href=\"mailto:e.scudella@elleaciti.com\">e.scudella@elleaciti.com</a><br/>"
 				+ "</p><br/>"
 				+ "<b>CONDIZIONI DI FORNITURA - CODIFICA E NUMERO DEI LOTTI</b><br/>"
@@ -749,9 +749,9 @@ public class OrdineCreaController implements Initializable
 				+ "</p>"
 				+ "<p>Questa e-mail &egrave; stata generata automaticamente ed inviata da un indirizzo di posta elettronica 'No Reply', <br>"
 				+ " non &egrave; quindi possibile rispondere direttamente, per qualsiasi richiesta non relativa alla conformit&agrave; del prodotto <br>"
-				+ " utilizzare gentilmente l'indirizzo: <a href=\"mailto:c.roselli@tifas.it\">c.roselli@tifas.it</a></p> "
+				+ " utilizzare gentilmente l'indirizzo: <a href=\"mailto:domenico@tifas.it\">domenico@tifas.it</a></p> "
 				+ "<p>Ringraziandovi anticipatamente per la vostra cortese collaborazione, porgiamo i nostri pi&ugrave; cordiali saluti<br><br>"
-				+ "Claudio Roselli<br>x Ti.F.A.S. spa</p>";
+				+ "Domenico De Blasio<br/>x Ti.F.A.S. spa</p>";
 		
 		return testo;
 	}
@@ -772,7 +772,7 @@ public class OrdineCreaController implements Initializable
 		
 		al_out.add("paolo@tifas.it");
 		al_out.add("g.madeo@tifas.it");
-		al_out.add("c.roselli@tifas.it");
+		al_out.add("domenico@tifas.it");
 		al_out.add("tifas@tifas.it");
 		al_out.add("a.barca@tifas.it");
 		

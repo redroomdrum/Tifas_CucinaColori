@@ -88,6 +88,8 @@ public class InserimentoArriviController implements Initializable
 	private Button jb_annulla;
 	@FXML
 	private Button jb_rimuovi_arrivo;
+	@FXML
+	private TextField jtf_rif_fornitore;
 	
 	@Override
 	public void initialize(URL location, ResourceBundle resources)
@@ -459,6 +461,7 @@ public class InserimentoArriviController implements Initializable
 	private void confermaInserimentoBtnClick(MouseEvent me)
 	{
 		String num_ddt = jtf_ddt_num.getText().trim();
+		String rif_fornitore = jtf_rif_fornitore.getText().trim();
 		LocalDate ld_data_ddt = jdc_ddt_data.getValue();
 		LocalDate ld_data_ins = jdc_prod_data.getValue();
 		ObservableList<OrdiniInsProdTRow> al_prod = jt_ordini_inseriti.getItems();
@@ -471,7 +474,8 @@ public class InserimentoArriviController implements Initializable
 		Integer id_arrivo = ordiniQuery.insertProdottiArrivo(num_ddt,
 				dateFunction.localDate2String(ld_data_ddt, "yyyy-MM-dd"),
 				dateFunction.localDate2String(ld_data_ins, "yyyy-MM-dd"),
-				fornitore.getCodice());
+				fornitore.getCodice(),
+				rif_fornitore);
 		
 		if (id_arrivo == null)
 		{

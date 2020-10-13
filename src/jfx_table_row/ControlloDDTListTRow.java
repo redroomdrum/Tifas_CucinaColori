@@ -12,6 +12,7 @@ public class ControlloDDTListTRow
     private int idDDT = -1;
     private SimpleStringProperty fornitore = new SimpleStringProperty("");
     private SimpleStringProperty numeroDDT = new SimpleStringProperty("");
+    private SimpleStringProperty rifEsterno = new SimpleStringProperty("");
     private SimpleStringProperty dataDDT = new SimpleStringProperty("");
     private SimpleStringProperty dataArrivo = new SimpleStringProperty("");
     private SimpleBooleanProperty controllato = new SimpleBooleanProperty(false);
@@ -74,5 +75,17 @@ public class ControlloDDTListTRow
     public void setControllato(SimpleBooleanProperty controllato)
     {
 	this.controllato = controllato;
+    }
+
+    public String getRifEsterno() {
+        return rifEsterno.get();
+    }
+
+    public SimpleStringProperty rifEsternoProperty() {
+        return rifEsterno;
+    }
+
+    public void setRifEsterno(String rifEsterno) {
+        this.rifEsterno.set(rifEsterno);
     }
 }

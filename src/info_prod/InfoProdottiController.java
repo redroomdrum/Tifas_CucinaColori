@@ -1368,7 +1368,6 @@ public class InfoProdottiController implements Initializable
 		else if (al_lotti.size() == 2)
 		{
 			al_lotti.remove("");
-			
 			return al_lotti.get(0);
 		}
 		else

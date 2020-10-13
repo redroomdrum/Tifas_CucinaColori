@@ -44,7 +44,6 @@ public class CucinaColoriGestione extends Application
 			
 			System.exit(0);
 		}
-		
 		launch(args);
 	}
 	
