@@ -30,6 +30,11 @@ public class StoricoApertureDati
 		this.kgAperti = kgAperti;
 	}
 	
+	public void addKgAperti(double kgAperti)
+	{
+		this.kgAperti += kgAperti;
+	}
+	
 	public LocalDateTime getDataApertura()
 	{
 		return dataApertura;
@@ -59,4 +64,6 @@ public class StoricoApertureDati
 	{
 		this.collocazione = collocazione;
 	}
+	
+	
 }
