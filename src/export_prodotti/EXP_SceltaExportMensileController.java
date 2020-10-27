@@ -75,7 +75,9 @@ public class EXP_SceltaExportMensileController implements Initializable
 		
 		jcb_tipo.getItems().add("Coloranti");
 		jcb_tipo.getItems().add("Prodotti");
+		jcb_tipo.getItems().add("Manutenzione");
 		jcb_tipo.getItems().add("Coloranti e prodotti");
+		jcb_tipo.getItems().add("Totale");
 		
 		jcb_mese.getItems().add("");
 		
@@ -167,12 +169,25 @@ public class EXP_SceltaExportMensileController implements Initializable
 					+ "WHERE ap.codice = ap2f.codice_prodotto "
 					+ "AND ap2f.codice_fornitore = f.codice "
 					+ "AND ap.codice != 'temp' "
-					+ "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
+					+ "AND ap.tipo != 'generale' ";
 			
-			if (s_tipo.trim().equals("Prodotti"))
-				sql_select_all += "AND ap.tipo = 'prodotto' ";
-			else if (s_tipo.trim().equals("Coloranti"))
-				sql_select_all += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
+			switch (s_tipo.trim())
+			{
+				case "Prodotti":
+					sql_select_all += "AND ap.tipo = 'prodotto' ";
+					break;
+				case "Coloranti":
+					sql_select_all += "AND ap.tipo IN ('colorante', 'ottico') ";
+					break;
+				case "Manutenzione":
+					sql_select_all += "AND ap.tipo = 'manutenzione' ";
+					break;
+				case "Coloranti e prodotti":
+					sql_select_all += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
+					break;
+				default:
+					break;
+			}
 			
 			sql_select_all += "ORDER BY f.nome, ap.nome";
 			
@@ -709,10 +724,10 @@ public class EXP_SceltaExportMensileController implements Initializable
 		sheet.setColumnWidth(1, 10000);
 		sheet.setColumnWidth(2, 6500);
 		sheet.setColumnWidth(3, 4500);
-		sheet.setColumnWidth(4, 3500);
-		sheet.setColumnWidth(5, 5500);
-		sheet.setColumnWidth(6, 5500);
-		sheet.setColumnWidth(7, 5500);
+		sheet.setColumnWidth(4, 4500);
+		sheet.setColumnWidth(5, 2500);
+		sheet.setColumnWidth(6, 2500);
+		sheet.setColumnWidth(7, 2500);
 		
 		try
 		{

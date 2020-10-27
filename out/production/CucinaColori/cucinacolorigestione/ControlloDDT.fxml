@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
 <?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<AnchorPane id="AnchorPane" prefHeight="768.0" prefWidth="1615.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="arrivi.ControlloDDTController">
+
+<AnchorPane id="AnchorPane" prefHeight="768.0" prefWidth="1615.0" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="arrivi.ControlloDDTController">
    <children>
       <Label layoutX="14.0" layoutY="14.0" text="Controllo bolle">
          <font>
@@ -60,22 +61,23 @@
             <ComboBox fx:id="jcb_stato_fattura" layoutX="456.0" layoutY="98.0" prefWidth="150.0" AnchorPane.leftAnchor="455.0" AnchorPane.topAnchor="97.0" />
          </children>
       </AnchorPane>
-      <TableView fx:id="jt_ddt_view" layoutX="14.0" layoutY="221.0" onMouseClicked="#jtDDTMouseClick" prefHeight="539.0" prefWidth="564.0" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="215.0">
+      <TableView fx:id="jt_ddt_view" layoutX="14.0" layoutY="221.0" onMouseClicked="#jtDDTMouseClick" prefHeight="539.0" prefWidth="652.0" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="215.0">
          <columns>
-            <TableColumn fx:id="colDDTFornitore" editable="false" maxWidth="180.0" minWidth="180.0" prefWidth="180.0" resizable="false" text="Fornitore" />
-            <TableColumn fx:id="colDDTNumero" editable="false" maxWidth="130.0" minWidth="130.0" prefWidth="130.0" resizable="false" text="N° DDT" />
+            <TableColumn fx:id="colDDTFornitore" editable="false" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" text="Fornitore" />
+            <TableColumn fx:id="colDDTNumero" editable="false" maxWidth="120.0" minWidth="120.0" prefWidth="120.0" resizable="false" text="N° DDT" />
+            <TableColumn fx:id="colRifFornitore" editable="false" maxWidth="130.0" minWidth="80.0" prefWidth="130.0" resizable="false" text="Riferimento fornitore" />
             <TableColumn fx:id="colDDTData" editable="false" maxWidth="80.0" minWidth="80.0" resizable="false" style="-fx-alignment: CENTER;" text="Data DDT" />
             <TableColumn fx:id="colDDTArrivoData" editable="false" maxWidth="80.0" minWidth="80.0" resizable="false" style="-fx-alignment: CENTER;" text="Data arrivo" />
             <TableColumn fx:id="colDDTControllato" editable="false" prefWidth="75.0" resizable="false" text="Controllato" />
          </columns>
       </TableView>
-      <TableView fx:id="jt_ddt_spec" layoutX="553.0" layoutY="215.0" onMouseClicked="#jtDDTSpecMouseClick" prefHeight="445.0" prefWidth="1001.0" AnchorPane.leftAnchor="600.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="215.0">
+      <TableView fx:id="jt_ddt_spec" layoutX="553.0" layoutY="215.0" onMouseClicked="#jtDDTSpecMouseClick" prefHeight="445.0" prefWidth="1001.0" AnchorPane.leftAnchor="675.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="215.0">
          <columns>
             <TableColumn fx:id="colSpecOrdine" editable="false" maxWidth="60.0" minWidth="60.0" prefWidth="60.0" resizable="false" style="-fx-alignment: CENTER;" text="N° ordine" />
-            <TableColumn fx:id="colSpecCodice" editable="false" maxWidth="70.0" minWidth="70.0" prefWidth="70.0" resizable="false" style="-fx-alignment: CENTER;" text="Codice" />
-            <TableColumn fx:id="colSpecNome" editable="false" maxWidth="280.0" minWidth="280.0" prefWidth="280.0" resizable="false" text="Nome" />
+            <TableColumn fx:id="colSpecCodice" editable="false" maxWidth="65.0" minWidth="65.0" prefWidth="65.0" resizable="false" style="-fx-alignment: CENTER;" text="Codice" />
+            <TableColumn fx:id="colSpecNome" editable="false" maxWidth="245.0" minWidth="245.0" prefWidth="245.0" resizable="false" text="Nome" />
             <TableColumn fx:id="colSpecQtaOrdine" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" style="-fx-alignment: CENTER;" text="Qta ordine" />
-            <TableColumn fx:id="colSpecLotto" editable="false" maxWidth="160.0" minWidth="160.0" prefWidth="160.0" resizable="false" text="Lotto" />
+            <TableColumn fx:id="colSpecLotto" editable="false" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" text="Lotto" />
             <TableColumn fx:id="colSpecNumLotti" editable="false" maxWidth="60.0" minWidth="60.0" prefWidth="60.0" resizable="false" style="-fx-alignment: CENTER;" text="N° lotti" />
             <TableColumn fx:id="colSpecPesoLotto" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" style="-fx-alignment: CENTER;" text="Peso lotto" />
             <TableColumn fx:id="colSpecQtaArrivo" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" style="-fx-alignment: CENTER;" text="Qta arrivata" />

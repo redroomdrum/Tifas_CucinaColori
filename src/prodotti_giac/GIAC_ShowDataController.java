@@ -31,6 +31,8 @@ import java.sql.SQLException;
 import java.text.DateFormatSymbols;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public class GIAC_ShowDataController implements Initializable
@@ -258,7 +260,7 @@ public class GIAC_ShowDataController implements Initializable
 		}
 	}
 	
-	private int loadPreviousData(String inizio, String fine)
+	private int loadPreviousData()
 	{
 		tm_prodotti = new TreeMap<>();
 		int i_out = 0;
@@ -270,38 +272,30 @@ public class GIAC_ShowDataController implements Initializable
 			String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
 			int month_number = getMonthNumberByName(sel_mese);
 			int year_number = Integer.parseInt(sel_anno);
-			String sql_select = "SELECT pcc.id_prodotto, ap.nome, f.nome, SUM(pcc.peso_lotto), pcg.ordine "
-					+ "FROM prodotti_uso_cc pcc, archivio_prodotti ap, prodotti_controllo_giac pcg, fornitore f  "
-					+ "WHERE pcc.id_prodotto = ap.codice "
-					+ "AND pcg.codice_prodotto = ap.codice "
-					+ "AND pcg.codice_fornitore = pcc.codice_fornitore "
-					+ "AND f.codice = pcg.codice_fornitore "
-					+ "AND f.codice = pcc.codice_fornitore "
-					+ "AND pcg.mese = " + month_number + " "
-					+ "AND pcg.anno = " + year_number + " "
-					+ "AND pcc.data_inserimento >= '" + inizio + "' "
-					+ "AND pcc.data_inserimento <= '" + fine + "' "
-					+ "AND ap.tipo = 'colorante' "
-					+ "AND ap.in_produzione = true "
-					+ "GROUP BY pcc.id_prodotto, ap.nome, f.nome, pcg.ordine "
-					+ "ORDER BY pcg.ordine";
-			System.out.println(sql_select);
-			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
+			String sql_select = "SELECT pcg.codice_prodotto, ap.nome, f.nome, pcg.ordine " +
+					"FROM archivio_prodotti ap, prodotti_controllo_giac pcg, fornitore f " +
+					"WHERE pcg.codice_prodotto = ap.codice " +
+					"AND f.codice = pcg.codice_fornitore " +
+					"AND pcg.mese = " + month_number + " " +
+					"AND pcg.anno = " + year_number + " " +
+					"AND ap.tipo = 'colorante' " +
+					"AND ap.in_produzione = true " +
+					"ORDER BY pcg.ordine";
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
 			
-			i_out = v_res.size();
+			i_out = al_res.size();
 			
-			if (!v_res.isEmpty())
-				for (int i = 0; i < v_res.size(); i++)
+			if (!al_res.isEmpty())
+				for (int i = 0; i < al_res.size(); i++)
 				{
-					Hashtable<String, String> ht = v_res.get(i);
+					TreeMap<String, String> ht = al_res.get(i);
 					GIAC_DatiProdotto dp = new GIAC_DatiProdotto();
 					
-					dp.setCodice(ht.get("pcc.id_prodotto"));
+					dp.setCodice(ht.get("pcg.codice_prodotto"));
 					dp.setNome(ht.get("ap.nome"));
 					dp.setFornitore(ht.get("f.nome"));
-					dp.setQtaUsata(metodi.approssimaDouble(Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", ".")), 2));
 					
 					tm_prodotti.put(i, dp);
 				}
@@ -320,12 +314,11 @@ public class GIAC_ShowDataController implements Initializable
 		GIAC_DatiProdotto dp = new GIAC_DatiProdotto();
 		
 		for (Hashtable<String, String> ht : v)
-			if ((ht.get("pcc.id_prodotto") + ";" + ht.get("f.nome")).equals(cod))
+			if ((ht.get("codice") + ";" + ht.get("nome_for")).equals(cod))
 			{
-				dp.setCodice(ht.get("pcc.id_prodotto"));
-				dp.setFornitore(ht.get("f.nome"));
-				dp.setNome(ht.get("ap.nome"));
-				dp.setQtaUsata(metodi.approssimaDouble(Double.parseDouble(ht.get("SUM(pcc.peso_lotto)").replace(",", ".")), 2));
+				dp.setCodice(ht.get("codice"));
+				dp.setFornitore(ht.get("nome_for"));
+				dp.setNome(ht.get("nome_prod"));
 			}
 		
 		return dp;
@@ -333,7 +326,7 @@ public class GIAC_ShowDataController implements Initializable
 	
 	private void getDatiProdotti(String inizio, String fine)
 	{
-		int dati_load_count = loadPreviousData(inizio, fine);
+		int dati_load_count = loadPreviousData();
 		
 		if (dati_load_count == 0)
 		{
@@ -342,24 +335,39 @@ public class GIAC_ShowDataController implements Initializable
 			try
 			{
 				ConnessionePG con = new ConnessionePG(dbTifas);
-				String sql_select_totale = "SELECT pcc.id_prodotto, ap.nome, f.nome, SUM(pcc.peso_lotto) "
-						+ "FROM prodotti_uso_cc pcc, archivio_prodotti ap, fornitore f "
-						+ "WHERE pcc.id_prodotto = ap.codice "
-						+ "AND pcc.codice_fornitore = f.codice "
-						+ "AND pcc.data_inserimento >= '" + inizio + "' "
-						+ "AND pcc.data_inserimento <= '" + fine + "' "
-						+ "AND ap.tipo = 'colorante' "
-						+ "AND ap.in_produzione = true "
-						+ "GROUP BY pcc.id_prodotto, ap.nome, f.nome "
-						+ "ORDER BY sum(pcc.peso_lotto) DESC";
-				ArrayList<GIAC_DatiProdotto> al_prodotti_controllo = new ArrayList<>();
-				Vector<Hashtable<String, String>> v_prodotti_totale = con.getResult(sql_select_totale);
+				String sql_select_totale = "SELECT ap.codice, ap.nome AS nome_prod, f.nome " +
+						"FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f, " +
+						"prodotti_magazzino pm " +
+						"WHERE ap.codice = ap2f.codice_prodotto " +
+						"AND ap2f.codice_fornitore = f.codice " +
+						"AND ap2f.codice_prodotto = pm.codice_prodotto " +
+						"AND ap2f.codice_fornitore = pm.codice_fornitore " +
+						"UNION " +
+						"SELECT ap.codice, ap.nome AS nome_prod, f.nome " +
+						"FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f, " +
+						"prodotti_uso_cc pcc " +
+						"WHERE ap.codice = ap2f.codice_prodotto " +
+						"AND ap2f.codice_fornitore = f.codice " +
+						"AND ap2f.codice_prodotto = pcc.id_prodotto " +
+						"AND ap2f.codice_fornitore = pcc.codice_fornitore " +
+						"AND pcc.data_inserimento >= '" + LocalDate.now().minusMonths(3).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 00:00:00' " +
+						"AND pcc.data_inserimento <= '" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 23:59:59' " +
+						"ORDER BY codice, nome_prod, nome";
 				System.out.println(sql_select_totale);
+				
+				Vector<String> v_par = new Vector<>();
+				
+				v_par.add("codice");
+				v_par.add("nome_prod");
+				v_par.add("nome_for");
+				
+				Vector<Hashtable<String, String>> v_prodotti_totale = con.getResult(sql_select_totale, v_par);
+				ArrayList<GIAC_DatiProdotto> al_prodotti_controllo = new ArrayList<>();
 				
 				for (int i = 0; i < v_prodotti_totale.size(); i++)
 				{
 					Hashtable<String, String> ht_temp =v_prodotti_totale.get(i);
-					String codice =  ht_temp.get("pcc.id_prodotto") + ";" + ht_temp.get("f.nome");
+					String codice =  ht_temp.get("codice") + ";" + ht_temp.get("nome_for");
 					
 					al_prodotti_controllo.add(getGiacFromCodice(codice, v_prodotti_totale));
 				}
