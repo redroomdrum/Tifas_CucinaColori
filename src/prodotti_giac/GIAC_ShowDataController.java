@@ -224,6 +224,7 @@ public class GIAC_ShowDataController implements Initializable
 					+ "AND pcg.codice_prodotto = ap2f.codice_prodotto "
 					+ "AND ap.codice = ap2f.codice_prodotto "
 					+ "AND pcg.codice_fornitore = ap2f.codice_fornitore "
+					+ "AND ap2f.codice_fornitore = f.codice "
 					+ "AND pcg.giac_controllo IS NOT NULL "
 					+ "AND pcg.giac_db IS NOT NULL "
 					+ "AND ap.in_produzione = true ";
