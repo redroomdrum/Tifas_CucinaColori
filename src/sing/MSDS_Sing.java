@@ -36,8 +36,8 @@ public class MSDS_Sing
 	{
 		al_schede_prod = new ArrayList<>();
 		
-		String s_path_sched_sic = "\\\\TIFAS-NAS-1\\Schede\\SCHEDE DI SICUREZZA\\";
-		String s_path_sched_tec = "\\\\TIFAS-NAS-1\\Schede\\SCHEDE TECNICHE\\";
+		String s_path_sched_sic = "\\\\192.168.1.5\\Schede\\SCHEDE DI SICUREZZA\\";
+		String s_path_sched_tec = "\\\\192.168.1.5\\Schede\\SCHEDE TECNICHE\\";
 		
 		try
 		{

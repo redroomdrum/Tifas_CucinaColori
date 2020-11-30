@@ -24,8 +24,8 @@ public class CucinaColoriGestione extends Application
 {
 	public static void main(String[] args)
 	{
-		SwitchDB.getIstance().setDbTifas("tifas");
-		SwitchDB.getIstance().setDbLab("laboratorio");
+		SwitchDB.getIstance().setDbTifas("test-tifas");
+		SwitchDB.getIstance().setDbLab("test-lab");
 		
 		if (args != null && args.length > 0) //path del db: solo path della cartella in cui c'è il db, non il file del db
 		{
@@ -69,19 +69,13 @@ public class CucinaColoriGestione extends Application
 	
 	private void initDati()
 	{
-		JFrame loadingWindow = new LoadingWindow().getInitWindow();
-		Platform.runLater(() ->
-		{
-			FornitoreSing.getInstance(true);
-			MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
-			CustomLogger.getInstance("CucinaColoriGestione");
-			FR_Sing.getInstance();
-			SingADR.getInstance(true);
-			ListaProdottiSing.getInstance();
-			ProdottiUsoCCSing.getInstance(true);
-			
-			loadingWindow.dispose();
-		});
+		FornitoreSing.getInstance(true);
+		MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
+		CustomLogger.getInstance("CucinaColoriGestione");
+		FR_Sing.getInstance();
+		SingADR.getInstance(true);
+		ListaProdottiSing.getInstance();
+		ProdottiUsoCCSing.getInstance(true);
 	}
 	
 	private void doLogin()

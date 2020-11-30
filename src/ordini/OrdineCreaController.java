@@ -690,26 +690,31 @@ public class OrdineCreaController implements Initializable
 	
 	private String getTestoMail(ArrayList<OrdineCreaOrdineTRow> al_prod, String note)
 	{
-		String testo = "<p>Alla cortese attenzione dell'ufficio vendite.\n" +
-				"vogliate inviarci i seguenti prodotti:<br><br>";
+		String testo = "<p>Alla cortese attenzione dell'ufficio vendite.<br/>" +
+				"Vogliate inviarci i seguenti prodotti:<br><br>";
 		
 		for (OrdineCreaOrdineTRow row : al_prod)
-			testo += "<b> - " + row.getNome() + ": " + row.getQta() + " Kg.</b><br/>";
+			testo += "<b> - " + row.getNome() + ": " + row.getQta() + " kg</b><br/>";
 		
 		if (note != null && !note.isEmpty())
 			testo += "<br/>" + note + "<br/>";
 		
 		testo += "</p><br/>"
+				+ "<b>ATTENZIONE:</b> Si richiede cortesemente, fino a nuove disposizioni, di non consegnare la merce il venerd&igrave; "
+				+ "in quanto l'azienda rimarr&agrave; chiusa."
+				+ "<br/>"
+				+ "<br/>"
 				+ "<b>CONDIZIONI DI FORNITURA - CONFORMIT&Agrave; DEI PRODOTTI</b><br/>"
 				+ "<p>Con la consegna dei prodotti oggetto del presente ordine, confermate che gli stessi "
-				+ "non contengono intenzionalmente le sostanze elencate nella MRSL ZDHC Version 1.1 2015 "
-				+ "(<a href=\"http://www.roadmaptozero.com/fileadmin/pdf/MRSL_v1_1.pdf\">"
-				+ "http://www.roadmaptozero.com/fileadmin/pdf/MRSL_v1_1.pdf</a>).<br/><br/>"
+				+ "non contengono intenzionalmente le sostanze elencate nella MRSL ZDHC Version 2.0 2020 "
+				+ "(<a href=\"https://mrsl.roadmaptozero.com/mrsl/MRSL2_0/export_pdf.php?complex=1&lang=1\">"
+				+ "https://mrsl.roadmaptozero.com/mrsl/MRSL2_0/export_pdf.php?complex=1&lang=1</a>).<br/><br/>"
 				+ "Confermate inoltre che ove le stesse siano presenti come impurezze esse "
 				+ "sono al di sotto dei seguenti limiti:"
 				+ "<ul>"
 				+ "<li>"
-				+ "<b>PFC (short and long chains) < 2 mg/kg,</b> come richiesto dal marchio Burberry;"
+				+ "<b>PFC (short and long chains) < 2 mg/kg,</b> come richiesto dal marchio Burberry e "
+				+ "dal marchio Kering nelle rispettive MRSL;"
 				+ "</li>"
 				+ "<li>"
 				+ "<b>Clorofenoli < 10 mg/kg,</b> come da nostra specifica richiesta in deroga alla MRSL di ZDHC;"
@@ -718,19 +723,25 @@ public class OrdineCreaController implements Initializable
 				+ "<b>APEO <50 mg/kg,</b> come da nostra specifica richiesta in deroga alla MRSL di ZDHC;"
 				+ "</li>"
 				+ "<li>"
-				+ "<b>Sostanze aggiuntive,</b> come richiesto dalla MRSL marchio Kering;"
+				+ "<b>Chinolina <500 mg/kg,</b> come da nostra specifica richiesta in deroga alla MRSL di ZDHC;"
+				+ "</li>"
+				+ "<li>"
+				+ "<b>Somma di Anilina libera e per scissione riduttiva <500 mg/kg,</b> "
+				+ "come da nostra specifica richiesta in deroga alla MRSL di ZDHC;"
+				+ "</li>"
+				+ "<li>"
+				+ "<b>Somma di p-fenilendiammina libera e per scissione riduttiva <500 mg/kg,</b> "
+				+ "come da nostra specifica richiesta in deroga alla MRSL di ZDHC;"
 				+ "</li>"
 				+ "</ul>"
 				+ "In adempimento alle richieste del marchio Inditex, i prodotti ricevuti devono rispettare i requisiti del "
-				+ "documento RTM (acronimo di Ready to Manufacturing) e saranno accompagnati, se pertinenti, dalle "
-				+ "evidenze di adempimento al punto 10.3. Confermate inoltre che le condizioni applicative riportate "
-				+ "nelle Schede Tecniche, consentono di rispettare i limiti previsti sull’articolo finito dal documento CTW "
+				+ "documento GTW (acronimo di Green to Wear) e saranno accompagnati, se pertinenti, dalle "
+				+ "evidenze di adempimento richieste in Tabella 1. Confermate inoltre che le condizioni applicative riportate "
+				+ "nelle Schede Tecniche, consentono di rispettare i limiti previsti sull'articolo finito dal documento CTW "
 				+ "(acronimo di Clear to Wear).<br/><br/>"
-				+ "In caso di prodotti presenti nella The List, siete pregati di informarci immediatamente nel caso in cui "
-				+ "l'ordine contenga prodotti classificati come C (non conformi al CTW).<br/><br/>"
 				+ "Rispettano, inoltre, i requisiti del Regolamento Reach in particolare agli allegati XIV, XV, XVII in merito "
-				+ "al contenuto di sostanze ristrette; qualsiasi sostanza indicata nella lista SVHC, aggiornata a Giugno 2019, &egrave; al di sotto "
-				+ "dello 0.1% in peso.<br/>"
+				+ "al contenuto di sostanze ristrette; qualsiasi sostanza indicata nella lista SVHC &egrave; al di sotto dello 0.1% in peso e "
+				+ "tale indicazione &egrave; coerente con quanto riportato nelle relative schede di sicurezza.<br/>"
 				+ "Nel caso in cui abbiate evidenze della non conformit&agrave; (palese o sospetta) della merce ai requisiti "
 				+ "richiesti siete pregati di scrivere a "
 				+ "<a href=\"mailto:tifasspa@virgilio.it\">tifasspa@virgilio.it</a>, "
