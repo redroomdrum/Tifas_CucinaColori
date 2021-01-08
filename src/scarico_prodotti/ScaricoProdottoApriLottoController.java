@@ -188,7 +188,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 						+ ",'" + FornitoreSing.getInstance(false).getFornitoreByNome(s_nome_fornitore).getCodice() + "')";
 				
 				conPG.update(s_sql);
-				Logging.getInstance("cuc_col").addLogString(s_sql);
+				CustomLogger.getInstance("CucinaColoriGestione").addLogString(s_sql);
 			}
 			
 			conPG.close();
@@ -203,7 +203,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		}
 		catch (SQLException ex)
 		{
-			Logging.getInstance("cuc_col").addLogString(
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString(
 					"Errore apertura scatole prodotto: " + s_nome.split("-")[0].trim() + " lotto: " + s_info.split("->")[0].trim() + " " + ex.getMessage());
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			ex.printStackTrace();
@@ -236,7 +236,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 					+ "AND pcc2.collocazione = '" + collocazione + "' "
 					+ ")"
 					+ ")";
-			Logging.getInstance("cuc_col").addLogString(sql);
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString(sql);
 			
 			con.update(sql);
 			con.close();

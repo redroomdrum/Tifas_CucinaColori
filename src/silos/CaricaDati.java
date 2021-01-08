@@ -61,7 +61,7 @@ public class CaricaDati
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT MAX(pg.data_giacenza) " +
-					"FROM prodotti_giacenza pg, archivio_prodotti ap, archivio_prodotti2fornitore ap2f " +
+					"FROM prodotti_giacenza_new pg, archivio_prodotti ap, archivio_prodotti2fornitore ap2f " +
 					"WHERE pg.codice_prodotto = ap2f.codice_prodotto " +
 					"AND pg.codice_fornitore = ap2f.codice_fornitore " +
 					"AND pg.codice_prodotto = ap.codice " +
@@ -83,7 +83,7 @@ public class CaricaDati
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			Logging.getInstance("CucinaColori").addLogString("Errore controllo ultima data aggiornamento dati: " + ex.getMessage());
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore controllo ultima data aggiornamento dati: " + ex.getMessage());
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
@@ -130,7 +130,7 @@ public class CaricaDati
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
-			Logging.getInstance("CucinaColori").addLogString("Errore scarico dati db Tifas: " + e.getMessage());
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore scarico dati db Tifas: " + e.getMessage());
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 	}
@@ -166,7 +166,7 @@ public class CaricaDati
 		catch (ClassNotFoundException | SQLException e)
 		{
 			e.printStackTrace();
-			Logging.getInstance("CucinaColori").addLogString("Errore lettura db Paradox: " + e.getMessage());
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore lettura db Paradox: " + e.getMessage());
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) e,"");
 			
 			return null;
@@ -207,13 +207,13 @@ public class CaricaDati
 			
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			
-			con.insertAl(al_insert, "prodotti_giacenza");
+			con.insertAl(al_insert, "prodotti_giacenza_new");
 			con.close();
 		}
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			Logging.getInstance("CucinaColori").addLogString("Errore caricamento dati db Paradox in db Tifas: " + ex.getMessage());
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore caricamento dati db Paradox in db Tifas: " + ex.getMessage());
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}

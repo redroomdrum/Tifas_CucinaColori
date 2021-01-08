@@ -24,8 +24,8 @@ public class CucinaColoriGestione extends Application
 {
 	public static void main(String[] args)
 	{
-		SwitchDB.getIstance().setDbTifas("test-tifas");
-		SwitchDB.getIstance().setDbLab("test-lab");
+		SwitchDB.getIstance().setDbTifas("tifas");
+		SwitchDB.getIstance().setDbLab("laboratorio");
 		
 		if (args != null && args.length > 0) //path del db: solo path della cartella in cui c'è il db, non il file del db
 		{
@@ -44,6 +44,7 @@ public class CucinaColoriGestione extends Application
 			
 			System.exit(0);
 		}
+		
 		launch(args);
 	}
 	
