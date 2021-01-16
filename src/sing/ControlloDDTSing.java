@@ -146,13 +146,13 @@ public class ControlloDDTSing
 		return null;
 	}
 	
-	public boolean updateControllo(int idArrivo)
+	public boolean updateControllo(int idArrivo, String check_fattura_val)
 	{
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_update = "UPDATE prodotti_arrivo "
-					+ "SET check_fattura = 't' "
+					+ "SET check_fattura = '" + check_fattura_val + "' "
 					+ "WHERE id = " + idArrivo;
 			
 			con.update(sql_update);
@@ -169,7 +169,7 @@ public class ControlloDDTSing
 		}
 	}
 	
-	public boolean changeQtaOrdinata(String codice, String fornitore, String id_ordine, String new_qta, String id_arrivo)
+	/*public boolean changeQtaOrdinata(String codice, String fornitore, String id_ordine, String new_qta, String id_arrivo)
 	{
 		try
 		{
@@ -193,7 +193,7 @@ public class ControlloDDTSing
 			
 			return false;
 		}
-	}
+	}*/
 	
 	public boolean insertArchivioPrezzi(String codice, String prezzo, String data, String fornitore)
 	{

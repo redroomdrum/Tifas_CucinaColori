@@ -82,7 +82,7 @@ public class ControlloDDTProdottoController implements Initializable
 		String qta_ordine = jta_qta_ordine.getText().trim().replace(",", ".");
 		String prezzo = jtf_prezzo.getText().trim().replace(",", ".");
 		
-		if (!qta_ordine.equals(dataView.getQtaOrdine()))
+		/*if (!qta_ordine.equals(dataView.getQtaOrdine()))
 		{
 			try
 			{
@@ -107,7 +107,7 @@ public class ControlloDDTProdottoController implements Initializable
 				
 				return;
 			}
-		}
+		}*/
 		
 		if (!prezzo.equals(dataView.getPrezzoKg()))
 		{

@@ -42,10 +42,10 @@ import java.util.ResourceBundle;
 
 public class ControlloDDTController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private DateFunction dateFunction = DateFunction.getInstance();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final DateFunction dateFunction = DateFunction.getInstance();
 	private ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(true);
-	private Metodi metodi = new Metodi();
+	private final Metodi metodi = new Metodi();
 	
 	@FXML
 	private ComboBox<String> jcb_fornitore;
@@ -112,6 +112,7 @@ public class ControlloDDTController implements Initializable
 		jcb_stato_fattura.getItems().add("Controllata");
 		
 		jcb_stato_fattura.getSelectionModel().select("Non controllata");
+		jb_conf_controllo.setVisible(false);
 		
 		setJCBFornitori();
 		setTableListDDT();
@@ -293,7 +294,10 @@ public class ControlloDDTController implements Initializable
 		if (ddt_dati != null)
 			fillTableSpecDDT(ddt_dati);
 		else
+		{
 			jt_ddt_spec.getItems().clear();
+			jb_conf_controllo.setVisible(false);
+		}
 	}
 	
 	private void fillTableSpecDDT(ControlloDDTDati ddt_dati)
@@ -345,6 +349,19 @@ public class ControlloDDTController implements Initializable
 			jl_tot_fattura.setText("Totale fattura: n.d.");
 		else
 			jl_tot_fattura.setText("Totale fattura: " + formatter.format(d_tot_prezzo));
+		
+		if (ddt_dati.isChecked())
+		{
+			jb_conf_controllo.setText("Annulla fattura");
+			jb_conf_controllo.setStyle("-fx-background-color: #FF3129;");
+		}
+		else
+		{
+			jb_conf_controllo.setText("Conferma fattura");
+			jb_conf_controllo.setStyle("-fx-background-color: #00BA65;");
+		}
+		
+		jb_conf_controllo.setVisible(true);
 	}
 	
 	@FXML
@@ -355,7 +372,14 @@ public class ControlloDDTController implements Initializable
 		if (sel_item == null)
 			return;
 		
-		if (!controlloDDTSing.updateControllo(sel_item.getIdDDT()))
+		String check_fattura_val = "";
+		
+		if (jb_conf_controllo.getText().equals("Annulla fattura"))
+			check_fattura_val = "f";
+		else
+			check_fattura_val = "t";
+		
+		if (!controlloDDTSing.updateControllo(sel_item.getIdDDT(), check_fattura_val))
 		{
 			dialogCreator.showAlertDialog("Errore",
 					"Errore aggiornamento stato fatture",
