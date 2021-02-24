@@ -22,6 +22,7 @@ import my.metodi.SwitchDB;
 import prodotti_giac_premio.beans.PPG_GiacData;
 import prodotti_giac_premio.beans.PPG_ProdottoDati;
 import sing.FornitoreSing;
+import sing.ListaProdottiSing;
 
 import javax.swing.*;
 import java.net.URL;
@@ -296,24 +297,6 @@ public class PPG_ShowDataTableController implements Initializable
 		return Calendar.getInstance().get(Calendar.MONTH);
 	}
 	
-	private LocalDateTime getCurrentTS()
-	{
-		try
-		{
-			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql = "SELECT now()";
-			Vector<Hashtable<String, String>> v_res = con.getResult(sql);
-			
-			con.close();
-			
-			return dateFunction.string2LocalDateTime(v_res.get(0).get("now()").split("\\.")[0], "yyyy-MM-dd HH:mm:ss");
-		}
-		catch (SQLException e)
-		{
-			return null;
-		}
-	}
-	
 	private void getDatiProdotti()
 	{
 		tm_dati_prod = new TreeMap<>();
@@ -413,14 +396,14 @@ public class PPG_ShowDataTableController implements Initializable
 					
 					for (Map.Entry<String, ArrayList<PPG_ProdottoDati>> entry : tm_dati_prod.entrySet())
 						for (PPG_ProdottoDati dato : entry.getValue())
-							if (dato.getCodice().equals(codice) && dato.getFornitore().equals(fornitore) && dato.getLotto().equals(lotto))
+							if (dato.getCodice().equals(codice) && dato.getFornitore().equals(fornitore))
 							{
 								LocalDate data_giac = dateFunction.string2LocalDate(tm.get("pg.data_giacenza"));
 								LocalDateTime ts_inserimento = dateFunction.string2LocalDateTime(
 										tm.get("pg.ts_inserimento").split("\\.")[0], "yyyy-MM-dd HH:mm:ss");
 								double giac = Double.parseDouble(tm.get("pg.qta").replace(",", "."));
 								
-								dato.addGiacenza(data_giac, ts_inserimento, met.approssimaDouble(giac, 2));
+								dato.addGiacenza(data_giac, ts_inserimento, met.approssimaDouble(giac, 2), lotto);
 							}
 				}
 		}
@@ -440,18 +423,26 @@ public class PPG_ShowDataTableController implements Initializable
 		
 		for (PPG_ProdottoDati dato : tm_dati_prod.get("dati"))
 		{
-			PPG_TableTRow row = new PPG_TableTRow();
-			
-			row.setCodice(dato.getCodice());
-			row.setNome(dato.getNome());
-			row.setTotale(dato.getFornitore());
-			row.setLotto(dato.getLotto());
-			
+			boolean add_row_main = true;
 			TreeMap<LocalDate, PPG_GiacData> tm_giac = dato.getTmGiacenzaMese();
+			
+			PPG_TableTRow row_main = new PPG_TableTRow();
+			
+			row_main.setCodice(dato.getCodice());
+			row_main.setNome(dato.getNome());
+			row_main.setTotale(dato.getFornitore());
+			row_main.setLotto(dato.getLotto());
 			
 			if (!tm_giac.isEmpty())
 				for (Map.Entry<LocalDate, PPG_GiacData> entry : tm_giac.entrySet())
 				{
+					PPG_GiacData ppgGiacData = entry.getValue();
+					PPG_TableTRow row = new PPG_TableTRow();
+					
+					row.setCodice(dato.getCodice());
+					row.setNome(dato.getNome());
+					row.setTotale(dato.getFornitore());
+					
 					int mese = getMeseByData(dateFunction.localDate2String(entry.getKey(), "yyyy-MM-dd"));
 					int anno = getAnnoByData(dateFunction.localDate2String(entry.getKey(), "yyyy-MM-dd"));
 					String valore = Double.toString(met.approssimaDouble(entry.getValue().getGiacenza(), 2));
@@ -500,9 +491,17 @@ public class PPG_ShowDataTableController implements Initializable
 						default:
 							break;
 					}
+					
+					row.setLotto(ppgGiacData.getLotto());
+					
+					al_data.add(row);
+					
+					if (!ppgGiacData.getLotto().isEmpty())
+						add_row_main = false;
 				}
 			
-			al_data.add(row);
+			if (add_row_main)
+				al_data.add(row_main);
 		}
 		
 		ObservableList<PPG_TableTRow> data = FXCollections.observableArrayList(al_data);

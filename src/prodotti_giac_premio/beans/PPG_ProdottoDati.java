@@ -40,12 +40,13 @@ public class PPG_ProdottoDati
 		return tmGiacenzaMese;
 	}
 	
-	public void addGiacenza(LocalDate data, LocalDateTime ts_inserimento, Double giac)
+	public void addGiacenza(LocalDate data, LocalDateTime ts_inserimento, Double giac, String lotto)
 	{
 		PPG_GiacData ppgGiacData = new PPG_GiacData();
 		
 		ppgGiacData.setTsInserimento(ts_inserimento);
 		ppgGiacData.setGiacenza(giac);
+		ppgGiacData.setLotto(lotto);
 		
 		tmGiacenzaMese.put(data, ppgGiacData);
 	}
