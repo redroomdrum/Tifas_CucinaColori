@@ -16,10 +16,10 @@ import java.util.*;
 
 public class CaricaDati
 {
-	private Metodi metodi = new Metodi();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final Metodi metodi = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final TreeMap<Integer, String> tm_silos2prod = new TreeMap<>();
 	private String databasePath = "";
-	private TreeMap<Integer, String> tm_silos2prod = new TreeMap<>();
 	
 	public CaricaDati(String db_path)
 	{
@@ -197,17 +197,26 @@ public class CaricaDati
 						
 						tm_insert.put("codice_prodotto", codice_prodotto);
 						tm_insert.put("codice_fornitore", al_fornitore.get(0).getCodice());
-						tm_insert.put("qta", Double.toString(metodi.approssimaDouble(silosData.getQta(), 2) + 2));
+						
+						double d_val = metodi.approssimaDouble(silosData.getQta(), 2);
+						
+						if (d_val != 0)
+							d_val += 2;
+						
+						tm_insert.put("qta", Double.toString( d_val));
 						tm_insert.put("data_giacenza", data_giac);
 						
-						al_insert.add(tm_insert);
+						if (d_val != 0)
+							al_insert.add(tm_insert);
 					}
 				}
 			}
 			
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			
-			con.insertAl(al_insert, "prodotti_giacenza_new");
+			if (!al_insert.isEmpty())
+				con.insertAl(al_insert, "prodotti_giacenza_new");
+			
 			con.close();
 		}
 		catch (SQLException ex)

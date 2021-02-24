@@ -19,11 +19,11 @@ import java.util.TreeMap;
 public class ControlloDDTSing
 {
 	private static ControlloDDTSing instance = null;
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private Metodi metodi = new Metodi();
-	private DateFunction dateFunction = DateFunction.getInstance();
-	private ArrayList<ControlloDDTDati> al_ddt = new ArrayList<>();
-	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final Metodi metodi = new Metodi();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final ArrayList<ControlloDDTDati> al_ddt;
+	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	
 	private ControlloDDTSing()
 	{
@@ -233,9 +233,11 @@ public class ControlloDDTSing
 					+ "SET prezzo = " + prezzo + " "
 					+ "WHERE codice_prodotto = '" + codice + "' "
 					+ "AND codice_fornitore = '" + fornitore + "' "
-					+ "AND id_arrivo = '" + id_ddt + "' "
-					+ "AND lotto = '" + lotto + "' "
-					+ "AND prezzo = " + old_prezzo;
+					+ "AND id_arrivo = " + id_ddt + " "
+					+ "AND lotto = '" + lotto + "' ";
+			
+			if (old_prezzo != null && !old_prezzo.isEmpty())
+				sql_update += "AND prezzo = " + old_prezzo;
 			
 			con.update(sql_update);
 			con.close();

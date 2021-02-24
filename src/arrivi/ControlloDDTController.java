@@ -44,8 +44,8 @@ public class ControlloDDTController implements Initializable
 {
 	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final DateFunction dateFunction = DateFunction.getInstance();
-	private ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(true);
 	private final Metodi metodi = new Metodi();
+	private ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(true);
 	
 	@FXML
 	private ComboBox<String> jcb_fornitore;

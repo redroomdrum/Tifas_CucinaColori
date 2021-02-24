@@ -12,7 +12,8 @@ public class PPG_ProdottoDati
 	private String codice = "";
 	private String nome = "";
 	private String fornitore = "";
-	private TreeMap<LocalDate, PPG_GiacData> tmGiacenzaMese = new TreeMap<>();
+	private String lotto = "";
+	private final TreeMap<LocalDate, PPG_GiacData> tmGiacenzaMese = new TreeMap<>();
 	
 	public String getCodice()
 	{
@@ -57,5 +58,15 @@ public class PPG_ProdottoDati
 	public void setFornitore(String fornitore)
 	{
 		this.fornitore = fornitore;
+	}
+	
+	public String getLotto()
+	{
+		return lotto;
+	}
+	
+	public void setLotto(String lotto)
+	{
+		this.lotto = lotto;
 	}
 }

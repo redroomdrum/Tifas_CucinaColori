@@ -16,7 +16,7 @@ import java.util.TreeMap;
 public class MSDS_Sing
 {
 	private static MSDS_Sing instance = null;
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private ArrayList<ProdottoScheda> al_schede_prod = new ArrayList<>();
 	
 	private MSDS_Sing()
@@ -48,8 +48,6 @@ public class MSDS_Sing
 					+ "AND ap2f.codice_fornitore = f.codice "
 					+ "AND ap.uso = 't' "
 					+ "AND ap.codice != 'temp' "
-					+ "AND (ap.classe != 'base' OR ap.classe IS NULL) "
-					+ "AND ap.nome NOT LIKE '%ALLUME%'"
 					+ "ORDER BY ap.codice";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			

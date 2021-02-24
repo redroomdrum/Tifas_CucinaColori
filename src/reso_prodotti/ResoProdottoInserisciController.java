@@ -33,13 +33,13 @@ import java.util.TreeMap;
 
 public class ResoProdottoInserisciController implements Initializable
 {
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
-	private DateFunction dateFunction = DateFunction.getInstance();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final Metodi metodi = new Metodi();
 	private TreeMap<String, String> tm_prod = new TreeMap<>();
 	private ArrayList<ResoProdottoLotti> al_prod_mag = new ArrayList<>();
-	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private Button jb_prodotto_sel;

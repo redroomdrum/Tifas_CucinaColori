@@ -11,6 +11,7 @@ public class PPG_TableTRow
 {
 	private SimpleStringProperty codice = new SimpleStringProperty("");
 	private SimpleStringProperty nome = new SimpleStringProperty("");
+	private SimpleStringProperty lotto = new SimpleStringProperty("");
 	private SimpleStringProperty gennaio = new SimpleStringProperty("");
 	private SimpleStringProperty febbraio = new SimpleStringProperty("");
 	private SimpleStringProperty marzo = new SimpleStringProperty("");
@@ -30,74 +31,9 @@ public class PPG_TableTRow
 		return codice.get();
 	}
 	
-	public String getNome()
+	public SimpleStringProperty codiceProperty()
 	{
-		return nome.get();
-	}
-	
-	public String getGennaio()
-	{
-		return gennaio.get();
-	}
-	
-	public String getFebbraio()
-	{
-		return febbraio.get();
-	}
-	
-	public String getMarzo()
-	{
-		return marzo.get();
-	}
-	
-	public String getAprile()
-	{
-		return aprile.get();
-	}
-	
-	public String getMaggio()
-	{
-		return maggio.get();
-	}
-	
-	public String getGiugno()
-	{
-		return giugno.get();
-	}
-	
-	public String getLuglio()
-	{
-		return luglio.get();
-	}
-	
-	public String getAgosto()
-	{
-		return agosto.get();
-	}
-	
-	public String getSettembre()
-	{
-		return settembre.get();
-	}
-	
-	public String getOttobre()
-	{
-		return ottobre.get();
-	}
-	
-	public String getNovembre()
-	{
-		return novembre.get();
-	}
-	
-	public String getDicembre()
-	{
-		return dicembre.get();
-	}
-	
-	public String getTotale()
-	{
-		return totale.get();
+		return codice;
 	}
 	
 	public void setCodice(String codice)
@@ -105,9 +41,29 @@ public class PPG_TableTRow
 		this.codice.set(codice);
 	}
 	
+	public String getNome()
+	{
+		return nome.get();
+	}
+	
+	public SimpleStringProperty nomeProperty()
+	{
+		return nome;
+	}
+	
 	public void setNome(String nome)
 	{
 		this.nome.set(nome);
+	}
+	
+	public String getGennaio()
+	{
+		return gennaio.get();
+	}
+	
+	public SimpleStringProperty gennaioProperty()
+	{
+		return gennaio;
 	}
 	
 	public void setGennaio(String gennaio)
@@ -115,9 +71,29 @@ public class PPG_TableTRow
 		this.gennaio.set(gennaio);
 	}
 	
+	public String getFebbraio()
+	{
+		return febbraio.get();
+	}
+	
+	public SimpleStringProperty febbraioProperty()
+	{
+		return febbraio;
+	}
+	
 	public void setFebbraio(String febbraio)
 	{
 		this.febbraio.set(febbraio);
+	}
+	
+	public String getMarzo()
+	{
+		return marzo.get();
+	}
+	
+	public SimpleStringProperty marzoProperty()
+	{
+		return marzo;
 	}
 	
 	public void setMarzo(String marzo)
@@ -125,9 +101,29 @@ public class PPG_TableTRow
 		this.marzo.set(marzo);
 	}
 	
+	public String getAprile()
+	{
+		return aprile.get();
+	}
+	
+	public SimpleStringProperty aprileProperty()
+	{
+		return aprile;
+	}
+	
 	public void setAprile(String aprile)
 	{
 		this.aprile.set(aprile);
+	}
+	
+	public String getMaggio()
+	{
+		return maggio.get();
+	}
+	
+	public SimpleStringProperty maggioProperty()
+	{
+		return maggio;
 	}
 	
 	public void setMaggio(String maggio)
@@ -135,9 +131,29 @@ public class PPG_TableTRow
 		this.maggio.set(maggio);
 	}
 	
+	public String getGiugno()
+	{
+		return giugno.get();
+	}
+	
+	public SimpleStringProperty giugnoProperty()
+	{
+		return giugno;
+	}
+	
 	public void setGiugno(String giugno)
 	{
 		this.giugno.set(giugno);
+	}
+	
+	public String getLuglio()
+	{
+		return luglio.get();
+	}
+	
+	public SimpleStringProperty luglioProperty()
+	{
+		return luglio;
 	}
 	
 	public void setLuglio(String luglio)
@@ -145,9 +161,29 @@ public class PPG_TableTRow
 		this.luglio.set(luglio);
 	}
 	
+	public String getAgosto()
+	{
+		return agosto.get();
+	}
+	
+	public SimpleStringProperty agostoProperty()
+	{
+		return agosto;
+	}
+	
 	public void setAgosto(String agosto)
 	{
 		this.agosto.set(agosto);
+	}
+	
+	public String getSettembre()
+	{
+		return settembre.get();
+	}
+	
+	public SimpleStringProperty settembreProperty()
+	{
+		return settembre;
 	}
 	
 	public void setSettembre(String settembre)
@@ -155,9 +191,29 @@ public class PPG_TableTRow
 		this.settembre.set(settembre);
 	}
 	
+	public String getOttobre()
+	{
+		return ottobre.get();
+	}
+	
+	public SimpleStringProperty ottobreProperty()
+	{
+		return ottobre;
+	}
+	
 	public void setOttobre(String ottobre)
 	{
 		this.ottobre.set(ottobre);
+	}
+	
+	public String getNovembre()
+	{
+		return novembre.get();
+	}
+	
+	public SimpleStringProperty novembreProperty()
+	{
+		return novembre;
 	}
 	
 	public void setNovembre(String novembre)
@@ -165,9 +221,29 @@ public class PPG_TableTRow
 		this.novembre.set(novembre);
 	}
 	
+	public String getDicembre()
+	{
+		return dicembre.get();
+	}
+	
+	public SimpleStringProperty dicembreProperty()
+	{
+		return dicembre;
+	}
+	
 	public void setDicembre(String dicembre)
 	{
 		this.dicembre.set(dicembre);
+	}
+	
+	public String getTotale()
+	{
+		return totale.get();
+	}
+	
+	public SimpleStringProperty totaleProperty()
+	{
+		return totale;
 	}
 	
 	public void setTotale(String totale)
@@ -193,5 +269,20 @@ public class PPG_TableTRow
 		al_out.add(getDicembre());
 		
 		return al_out;
+	}
+	
+	public String getLotto()
+	{
+		return lotto.get();
+	}
+	
+	public SimpleStringProperty lottoProperty()
+	{
+		return lotto;
+	}
+	
+	public void setLotto(String lotto)
+	{
+		this.lotto.set(lotto);
 	}
 }

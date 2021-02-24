@@ -16,9 +16,9 @@ import java.util.TreeMap;
 public class ProdottiUsoCCSing
 {
 	private static ProdottiUsoCCSing instance = null;
-	private LocalDateTime lastUpdate = null;
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private DateFunction dateFunction = DateFunction.getInstance();
+	private final LocalDateTime lastUpdate;
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DateFunction dateFunction = DateFunction.getInstance();
 	private ArrayList<PCC_Data> al_dati = new ArrayList<>();
 	
 	private ProdottiUsoCCSing()

@@ -13,8 +13,8 @@ public class EXP_Prodotto
 	private String classeSpec = "";
 	private String lotto = "";
 	private double sommaQtaLotto = 0;
-	private HashMap<String, Double> hmDataBolla2Prezzo = new HashMap<>();
-	private Metodi met = new Metodi();
+	private final HashMap<String, Double> hmDataBolla2Prezzo = new HashMap<>();
+	private final Metodi met = new Metodi();
 	private String tipo = "";
 	
 	public String getCodice()

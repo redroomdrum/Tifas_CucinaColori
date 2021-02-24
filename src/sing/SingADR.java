@@ -18,10 +18,10 @@ import java.util.TreeMap;
 public class SingADR
 {
 	private static SingADR instance = null;
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private ArrayList<ADR_Classi> al_classi = new ArrayList<>();
-	private ArrayList<ADR_Trasporto> al_trasporto = new ArrayList<>();
-	private ArrayList<ADR_Imballaggio> al_imballaggio = new ArrayList<>();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final ArrayList<ADR_Classi> al_classi = new ArrayList<>();
+	private final ArrayList<ADR_Trasporto> al_trasporto = new ArrayList<>();
+	private final ArrayList<ADR_Imballaggio> al_imballaggio = new ArrayList<>();
 	
 	private SingADR()
 	{

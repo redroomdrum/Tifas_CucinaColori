@@ -24,14 +24,14 @@ import java.util.*;
 
 public class EXP_CostoColoranti
 {
-	private Metodi met = new Metodi();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final Metodi met = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final HashMap<String, EXP_Prodotto> hm_prodotti = new HashMap<>();
+	private final HashMap<String, Double> hm_prodotti_somma = new HashMap<>();
+	private final HashMap<String, EXP_Prodotto2RepartoPerc> hm_prodottoPerc2reparto = new HashMap<>();
+	private final HashMap<String, Hashtable<String, Double>> hm_totale2classe = new HashMap<>();
 	private String data_inizio = "";
 	private String data_fine = "";
-	private HashMap<String, EXP_Prodotto> hm_prodotti = new HashMap<>();
-	private HashMap<String, Double> hm_prodotti_somma = new HashMap<>();
-	private HashMap<String, EXP_Prodotto2RepartoPerc> hm_prodottoPerc2reparto = new HashMap<>();
-	private HashMap<String, Hashtable<String, Double>> hm_totale2classe = new HashMap<>();
 	
 	public EXP_CostoColoranti(String data_inizio, String data_fine)
 	{

@@ -13,10 +13,10 @@ public class ControllaGiac
 	private final String dataStartCheck = "2019-12-01";
 	private final String dataEndCheck = "2020-01-01";
 	private final String dataEndCheck_scatole = "2020-01-31 23:59:59";
-	private TreeMap<String, Double> tm_prod2giac = new TreeMap<>();
-	private TreeMap<String, Double> tm_prod2giac_start = new TreeMap<>();
-	private TreeMap<String, Double> tm_prod2scatole_chiuse_start = new TreeMap<>();
-	private TreeMap<String, Double> tm_prod2scatole_aperte = new TreeMap<>();
+	private final TreeMap<String, Double> tm_prod2giac = new TreeMap<>();
+	private final TreeMap<String, Double> tm_prod2giac_start = new TreeMap<>();
+	private final TreeMap<String, Double> tm_prod2scatole_chiuse_start = new TreeMap<>();
+	private final TreeMap<String, Double> tm_prod2scatole_aperte = new TreeMap<>();
 	
 	public static void main(String[] args)
 	{

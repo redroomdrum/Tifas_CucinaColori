@@ -21,11 +21,11 @@ import java.util.ResourceBundle;
 
 public class MSDS_SetiDatiController implements Initializable
 {
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final DateFunction dateFunction = DateFunction.getInstance();
 	private String codice_prodotto = "";
 	private String codice_fornitore = "";
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private DateFunction dateFunction = DateFunction.getInstance();
 	
 	@FXML
 	private DatePicker jdc_data;

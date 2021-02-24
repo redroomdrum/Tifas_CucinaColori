@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="600.0" prefWidth="1250.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frasi_rischio.FR_ShowController">
+<AnchorPane id="AnchorPane" prefHeight="600.0" prefWidth="1250.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="frasi_rischio.FR_ShowController">
    <children>
       <Button fx:id="jb_modifica" layoutX="14.0" layoutY="561.0" mnemonicParsing="false" onMouseClicked="#modificaBtnClick" prefWidth="150.0" text="Modifica" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0">
          <font>

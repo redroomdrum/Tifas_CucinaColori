@@ -24,6 +24,12 @@ import java.util.Vector;
  */
 public class EXP_LottiProdotti
 {
+	private final Metodi met = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final TreeMap<String, EXP_Prodotto2Lotto> hm_dati = new TreeMap<>();
+	private String s_nome_file = "";
+	private boolean kg = false;
+	
 	public String run(boolean kg)
 	{
 		this.kg = kg;
@@ -281,10 +287,4 @@ public class EXP_LottiProdotti
 		
 		return cs;
 	}
-	
-	private Metodi met = new Metodi();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private String s_nome_file = "";
-	private TreeMap<String, EXP_Prodotto2Lotto> hm_dati = new TreeMap<>();
-	private boolean kg = false;
 }

@@ -36,10 +36,10 @@ import java.util.ResourceBundle;
 
 public class DocumentiProdottiController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private DateFunction dateFunction = DateFunction.getInstance();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final MSDS_Sing sing = MSDS_Sing.getInstance(false);
 	private ArrayList<ProdottoScheda> al_schede = new ArrayList<>();
-	private MSDS_Sing sing = MSDS_Sing.getInstance(false);
 	
 	@FXML
 	private ComboBox<String> jcb_fornitore;
@@ -291,8 +291,13 @@ public class DocumentiProdottiController implements Initializable
 			}
 			
 			if (d_max_ver != null)
-				if (ps.getData().isAfter(ps.getData()))
+			{
+				if (ps.getData() == null)
 					continue;
+				
+				if (ps.getData().isAfter(d_max_ver))
+					continue;
+			}
 			
 			al_out.add(ps);
 		}

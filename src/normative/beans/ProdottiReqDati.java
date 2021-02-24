@@ -12,7 +12,7 @@ public class ProdottiReqDati
 	private String valoreClasse = "";
 	private String valoreVal = "";
 	private String testoVal = "";
-	private ArrayList<String> valoreOpz = new ArrayList<>();
+	private final ArrayList<String> valoreOpz = new ArrayList<>();
 	private int valId = 0;
 	
 	public String getNormativa()

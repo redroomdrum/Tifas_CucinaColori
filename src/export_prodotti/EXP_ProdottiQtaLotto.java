@@ -21,9 +21,9 @@ import java.util.*;
  */
 public class EXP_ProdottiQtaLotto
 {
-	private TreeMap<String, EXP_ProdottoInfoLotto> hm_dati = new TreeMap<>();
-	private Metodi met = new Metodi();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final TreeMap<String, EXP_ProdottoInfoLotto> hm_dati = new TreeMap<>();
+	private final Metodi met = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private String data_inizio = "";
 	private String data_fine = "";
 	private String s_tipo = "";

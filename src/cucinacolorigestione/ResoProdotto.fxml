@@ -4,7 +4,7 @@
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<AnchorPane id="AnchorPane" prefHeight="800.0" prefWidth="1700.0" xmlns="http://javafx.com/javafx/8.0.261" xmlns:fx="http://javafx.com/fxml/1" fx:controller="reso_prodotti.ResoProdottoController">
+<AnchorPane id="AnchorPane" prefHeight="800.0" prefWidth="1700.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="reso_prodotti.ResoProdottoController">
    <children>
       <Label layoutX="229.0" layoutY="187.0" text="Storico resi" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
          <font>

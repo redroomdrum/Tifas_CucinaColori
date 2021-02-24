@@ -25,9 +25,9 @@ import java.util.*;
 
 public class ArriviController implements Initializable
 {
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private DateFunction dateFunction = DateFunction.getInstance();
-	private Metodi metodi = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final Metodi metodi = new Metodi();
 	
 	@FXML
 	private Button jb_cerca;

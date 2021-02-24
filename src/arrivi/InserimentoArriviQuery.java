@@ -16,9 +16,9 @@ import java.util.*;
 
 public class InserimentoArriviQuery
 {
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private DateFunction dateFunction = DateFunction.getInstance();
-	private Metodi metodi = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final Metodi metodi = new Metodi();
 	
 	public TreeMap<Integer, InserimentoArriviData> getListaOrdiniAperti(Fornitore fornitore)
 	{

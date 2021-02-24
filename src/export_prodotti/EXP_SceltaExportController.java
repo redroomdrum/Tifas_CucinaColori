@@ -27,13 +27,12 @@ import java.util.*;
 
 public class EXP_SceltaExportController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private DateFunction dateFunction = DateFunction.getInstance();
-	private Metodi met = new Metodi();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final Metodi met = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private TreeMap<String, EXP_ProdottoInfo> hm_dati = new TreeMap<>();
 	private String s_file_dest = "";
-	private double d_divisione = 10.5;
 	private String tipo = "";
 	
 	@FXML

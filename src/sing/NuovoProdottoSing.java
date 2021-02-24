@@ -17,13 +17,13 @@ import java.util.TreeMap;
 public class NuovoProdottoSing
 {
 	private static NuovoProdottoSing instance = null;
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private ListaProdottiSing listaProdottiSing = ListaProdottiSing.getInstance();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final ListaProdottiSing listaProdottiSing = ListaProdottiSing.getInstance();
+	private final TreeMap<String, ArrayList<AP_Codifica>> tm_ap_codifica = new TreeMap<>();
 	private ArrayList<String> al_classi_chimiche = new ArrayList<>();
 	private ArrayList<String> al_stati_fisici = new ArrayList<>();
 	private ArrayList<String> al_processi_utilizzo = new ArrayList<>();
 	private ArrayList<String> al_funzioni_icea = new ArrayList<>();
-	private TreeMap<String, ArrayList<AP_Codifica>> tm_ap_codifica = new TreeMap<>();
 	
 	private NuovoProdottoSing()
 	{

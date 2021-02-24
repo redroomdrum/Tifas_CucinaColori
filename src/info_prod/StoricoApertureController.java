@@ -25,13 +25,12 @@ import java.util.*;
 
 public class StoricoApertureController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private DateFunction dateFunction = DateFunction.getInstance();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final Metodi metodi = new Metodi();
 	private String codiceProdotto = "";
 	private String codiceFornitore = "";
 	private ArrayList<StoricoApertureDati> al_dati = new ArrayList<>();
-	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private TableView<StoricoApertureTRow> jt_storico;

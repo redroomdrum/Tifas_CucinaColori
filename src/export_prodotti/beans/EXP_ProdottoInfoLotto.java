@@ -12,7 +12,7 @@ public class EXP_ProdottoInfoLotto
 	private String fornitore = "";
 	private String tipo = "";
 	private String classe = "";
-	private TreeMap<String, Double> tmLotto2qta = new TreeMap<>();
+	private final TreeMap<String, Double> tmLotto2qta = new TreeMap<>();
 	
 	public String getCodice()
 	{

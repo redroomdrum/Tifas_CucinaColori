@@ -16,9 +16,9 @@ import java.util.ResourceBundle;
 
 public class ControlloDDTEditController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private DateFunction dateFunction = DateFunction.getInstance();
-	private ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(false);
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(false);
 	private ControlloDDTListTRow dataView = null;
 	
 	@FXML

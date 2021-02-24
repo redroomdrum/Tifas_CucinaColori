@@ -12,8 +12,8 @@ public class PPG_ProdottoDatiPremio
 	private String fornitore = "";
 	private String statoFisico = "";
 	private int premio = -1;
-	private TreeMap<String, Double> tmGiacenzaMese = new TreeMap<>();
-	private TreeMap<String, Double> tmArriviMese = new TreeMap<>();
+	private final TreeMap<String, Double> tmGiacenzaMese = new TreeMap<>();
+	private final TreeMap<String, Double> tmArriviMese = new TreeMap<>();
 	
 	public String getCodice()
 	{

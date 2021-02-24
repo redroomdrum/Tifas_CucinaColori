@@ -33,13 +33,13 @@ import java.util.*;
 
 public class OrdineCreaController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
-	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
+	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
+	private final Metodi metodi = new Metodi();
 	private String id_ordine_del = null;
-	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private TextField jtf_prodotto;

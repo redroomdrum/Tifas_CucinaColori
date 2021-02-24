@@ -17,7 +17,7 @@ public class ListaProdottiSing
 	private ArrayList<Prodotto> prodotti_in_uso = new ArrayList<>();
 	private ArrayList<Prodotto> prodotti_totale = new ArrayList<>();
 	private ArrayList<Prodotto> prodotti_archivio = new ArrayList<>();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	
 	private ListaProdottiSing()
 	{

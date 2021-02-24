@@ -17,9 +17,9 @@ public class FornitoreSing
 {
 	
 	private static FornitoreSing instance = null;
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private ArrayList<Fornitore> al_fornitori = new ArrayList<>();
-	private ArrayList<FornitoreProdotto> al_prodotti = new ArrayList<>();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final ArrayList<Fornitore> al_fornitori = new ArrayList<>();
+	private final ArrayList<FornitoreProdotto> al_prodotti = new ArrayList<>();
 	
 	private FornitoreSing()
 	{

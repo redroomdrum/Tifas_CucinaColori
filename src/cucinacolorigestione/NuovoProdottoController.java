@@ -28,10 +28,10 @@ import java.util.TreeMap;
 
 public class NuovoProdottoController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private NuovoProdottoSing sing = NuovoProdottoSing.getInstance(true);
-	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private boolean isModifica = false;
 	private TreeMap<String, String> tm_prod_edit = null;
 	

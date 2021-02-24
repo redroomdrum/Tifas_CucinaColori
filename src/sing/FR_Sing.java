@@ -15,9 +15,9 @@ import java.util.TreeMap;
 public class FR_Sing
 {
 	private static FR_Sing instance = null;
-	private TreeMap<String, ArrayList<FR_Frasi>> tm_dati = new TreeMap<>();
-	private TreeMap<String, ArrayList<FR_Frasi>> tm_lista_frasi = new TreeMap<>();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final TreeMap<String, ArrayList<FR_Frasi>> tm_dati = new TreeMap<>();
+	private final TreeMap<String, ArrayList<FR_Frasi>> tm_lista_frasi = new TreeMap<>();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	
 	private FR_Sing()
 	{

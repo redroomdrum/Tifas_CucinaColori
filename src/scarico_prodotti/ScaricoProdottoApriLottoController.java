@@ -26,9 +26,9 @@ import java.util.TreeMap;
 
 public class ScaricoProdottoApriLottoController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private Metodi metodi = new Metodi();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final Metodi metodi = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private String s_collocazione = "";
 	private String s_tipo = "";
 	private String s_info = "";

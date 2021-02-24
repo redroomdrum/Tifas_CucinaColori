@@ -29,10 +29,10 @@ import java.util.*;
 
 public class EXP_ArriviFattureDDTController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private DateFunction dateFunction = DateFunction.getInstance();
-	private Metodi met = new Metodi();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final Metodi met = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	
 	@FXML
 	private ComboBox<String> jcb_tipo;

@@ -40,15 +40,15 @@ public class GIAC_ShowDataController implements Initializable
 	private ArrayList<Integer> al_row_compiled = new ArrayList<>();
 	private String img_ok_path = "img/giac_ok.png";
 	private String img_err_path = "img/giac_no.png";
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private TreeMap<String, ArrayList<GIAC_DatiControllo>> tm_dati_controllo = new TreeMap<>();
 	private TreeMap<Integer, GIAC_DatiProdotto> tm_prodotti = new TreeMap<>();
-	private TreeMap<Integer, ArrayList<String>> tm_anno2mesi = new TreeMap<>();
+	private final TreeMap<Integer, ArrayList<String>> tm_anno2mesi = new TreeMap<>();
 	private ArrayList<String> al_locked_cell = new ArrayList<>();
 	private String start_date = "";
 	private String end_date = "";
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private Metodi metodi = new Metodi();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final Metodi metodi = new Metodi();
 	
 	@FXML
 	private ComboBox<String> jcb_anno;
@@ -377,16 +377,16 @@ public class GIAC_ShowDataController implements Initializable
 				String table = "prodotti_controllo_giac";
 				String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
 				String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-				Integer year_number = Integer.parseInt(sel_anno);
-				Integer month_number = getMonthNumberByName(sel_mese);
+				int year_number = Integer.parseInt(sel_anno);
+				int month_number = getMonthNumberByName(sel_mese);
 				Integer count = 0;
 				
 				for (GIAC_DatiProdotto item : al_prodotti_controllo)
 				{
 					TreeMap<String, String> tm = new TreeMap<>();
 					tm.put("codice_prodotto", item.getCodice());
-					tm.put("anno", year_number.toString());
-					tm.put("mese", month_number.toString());
+					tm.put("anno", Integer.toString(year_number));
+					tm.put("mese", Integer.toString(month_number));
 					tm.put("ordine", count.toString());
 					
 					try

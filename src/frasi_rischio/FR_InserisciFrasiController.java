@@ -31,13 +31,13 @@ import java.util.TreeMap;
 
 public class FR_InserisciFrasiController implements Initializable
 {
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private FR_Sing fr_sing = FR_Sing.getInstance();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final FR_Sing fr_sing = FR_Sing.getInstance();
+	private final Metodi met = new Metodi();
+	private final TreeMap<String, ArrayList<FrasiRischioInsertTRow>> tm_frasi_sel = new TreeMap<>();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private String codice_prodotto = "";
 	private String codice_fornitore = "";
-	private Metodi met = new Metodi();
-	private TreeMap<String, ArrayList<FrasiRischioInsertTRow>> tm_frasi_sel = new TreeMap<>();
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	
 	@FXML
 	private Label jl_prodotto;

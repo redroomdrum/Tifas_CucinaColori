@@ -38,11 +38,11 @@ import java.util.TreeMap;
 
 public class ScaricoProdottoController implements Initializable
 {
-	private ListaProdottiSing lp = ListaProdottiSing.getInstance();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private ArrayList<Button> al_btn_lotti = new ArrayList<>();
-	private Metodi metodi = new Metodi();
+	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final ArrayList<Button> al_btn_lotti = new ArrayList<>();
+	private final Metodi metodi = new Metodi();
 	private final String BK_GREEN = "#00BA65";
 	private boolean isForReso = false;
 	private TreeMap<String, String> tm_dati_reso = null;

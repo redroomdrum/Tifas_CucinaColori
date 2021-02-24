@@ -31,9 +31,9 @@ import java.util.Vector;
 
 public class OrdineController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private Metodi metodi = new Metodi();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final Metodi metodi = new Metodi();
 	
 	@FXML
 	private Button jb_aggiorna;

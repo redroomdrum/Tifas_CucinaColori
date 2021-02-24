@@ -22,8 +22,8 @@ import java.util.*;
 
 public class MagazzinoController implements Initializable
 {
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private Metodi met = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final Metodi met = new Metodi();
 	
 	@FXML
 	private Button jb_cerca;

@@ -33,9 +33,8 @@ public class FR_ShowController implements Initializable
 	private FR_Sing sing = FR_Sing.getInstance();
 	private String codice_prodotto = "";
 	private String codice_fornitore = "";
-	private Metodi met = new Metodi();
-	private MachineConfig mc = MachineConfig.getInstanceData();
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final Metodi met = new Metodi();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	
 	@FXML
 	private Button jb_modifica;

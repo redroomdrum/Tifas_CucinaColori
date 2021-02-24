@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 
 public class AnagraficaFornitoriController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	
 	@FXML

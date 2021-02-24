@@ -24,13 +24,13 @@ import java.util.TreeMap;
 
 public class ADR_SetDatiController implements Initializable
 {
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final SingADR adr_sing = SingADR.getInstance(false);
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private String codice_prodotto = "";
 	private String nome_prodotto = "";
 	private String fornitore_prodotto = "";
 	private String codice_fornitore = "";
-	private SingADR adr_sing = SingADR.getInstance(false);
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	
 	@FXML
 	private Label jl_prod;

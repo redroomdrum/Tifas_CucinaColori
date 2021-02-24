@@ -37,11 +37,11 @@ import java.util.TreeMap;
 
 public class ResoProdottoController implements Initializable
 {
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private DateFunction dateFunction = DateFunction.getInstance();
-	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private Metodi met = new Metodi();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final Metodi met = new Metodi();
 	private ArrayList<StoricoResiTRow> al_data = new ArrayList<>();
 	
 	@FXML

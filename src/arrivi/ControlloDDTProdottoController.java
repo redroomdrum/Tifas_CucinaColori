@@ -21,13 +21,12 @@ import java.util.ResourceBundle;
 
 public class ControlloDDTProdottoController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private DateFunction dateFunction = DateFunction.getInstance();
-	private ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(false);
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(false);
 	private ControlloDDTSpecTRow dataView = null;
 	private Fornitore fornitore = null;
 	private String id_arrivo = "";
-	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private Label jl_prodotto;

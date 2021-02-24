@@ -21,11 +21,11 @@ import java.util.Vector;
 
 public class ShowNormativaProdottoController implements Initializable
 {
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final ArrayList<ProdottiReqDati> al_pr_req = new ArrayList<>();
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private String codice_prodotto = "";
 	private String codice_fornitore = "";
-	private ArrayList<ProdottiReqDati> al_pr_req = new ArrayList<>();
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
 	private boolean stayOpen = false;
 	
 	@FXML

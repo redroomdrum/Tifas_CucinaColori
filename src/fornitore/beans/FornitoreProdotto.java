@@ -9,7 +9,7 @@ public class FornitoreProdotto
 {
 	private String codice_prodotto = "";
 	private String nome_prodotto = "";
-	private ArrayList<Fornitore> al_fornitori = new ArrayList<>();
+	private final ArrayList<Fornitore> al_fornitori = new ArrayList<>();
 	
 	public String getCodiceProdotto()
 	{

@@ -39,11 +39,11 @@ import java.util.Vector;
 
 public class MainGuiController implements Initializable
 {
-	private DialogCreator dialogCreator = DialogCreator.getInstance();
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private MachineConfig mc = MachineConfig.getInstanceData();
-	private Metodi met = new Metodi();
-	private UserSing userSing = UserSing.getInstance(false, "");
+	private final DialogCreator dialogCreator = DialogCreator.getInstance();
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final MachineConfig mc = MachineConfig.getInstanceData();
+	private final Metodi met = new Metodi();
+	private final UserSing userSing = UserSing.getInstance(false, "");
 	
 	@FXML
 	private Button jb_gestione_ordini;
@@ -157,9 +157,6 @@ public class MainGuiController implements Initializable
 				jb_giac_mensile.setDisable(true);
 				jb_pesata_ricetta.setDisable(true);
 				jb_ins_giac.setDisable(true);
-				break;
-			case 8:
-				jb_new_prod.setDisable(true);
 				break;
 			case 9:
 				jb_giac_mensile.setDisable(true);

@@ -22,20 +22,6 @@ import java.util.TreeMap;
 
 public class CreatePDFEtichettaS
 {
-	public static void main(String args[])
-	{
-		TreeMap<String, String> tm_colorante = new TreeMap<>();
-		tm_colorante.put("codice", "402030");
-		tm_colorante.put("nome", "NERO DISCOLOR frt 56");
-		tm_colorante.put("fornitore", "GOOGLE COLOUR");
-		tm_colorante.put("classe", "REATTIVI");
-		tm_colorante.put("lotto", "5849035789340GN");
-		tm_colorante.put("barcode", "12345");
-		CreatePDFEtichettaS c = new CreatePDFEtichettaS(tm_colorante);
-		
-		PrintEtichetta p = new PrintEtichetta();
-		p.run();
-	}
 	
 	public String run(ArrayList<String> al)
 	{
@@ -231,6 +217,5 @@ public class CreatePDFEtichettaS
 	Date d = new Date();
 	Metodi met = new Metodi();
 	
-	MetodiAS metAS = new MetodiAS();
 	private String s_pathFileEtichetta = "";
 }

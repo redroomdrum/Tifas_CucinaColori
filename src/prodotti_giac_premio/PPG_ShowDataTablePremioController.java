@@ -28,10 +28,10 @@ import java.util.*;
 
 public class PPG_ShowDataTablePremioController implements Initializable
 {
+	private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final Metodi metodi = new Metodi();
 	private ArrayList<PPG_ProdottoDatiPremio> al_dati_prod = new ArrayList<>();
-	private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-	private String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private Metodi metodi = new Metodi();
 	
 	@FXML
 	private ComboBox<String> jcb_anno;
