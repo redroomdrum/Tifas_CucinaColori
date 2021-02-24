@@ -454,9 +454,7 @@ public class PPG_ShowDataTableController implements Initializable
 				{
 					int mese = getMeseByData(dateFunction.localDate2String(entry.getKey(), "yyyy-MM-dd"));
 					int anno = getAnnoByData(dateFunction.localDate2String(entry.getKey(), "yyyy-MM-dd"));
-					String valore = Double.toString(met.approssimaDouble(entry.getValue().getGiacenza(), 2))
-							.replace(".0", "")
-							.replace(".00", "");
+					String valore = Double.toString(met.approssimaDouble(entry.getValue().getGiacenza(), 2));
 					
 					if (anno != current_year)
 						continue;
