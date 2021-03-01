@@ -422,9 +422,7 @@ public class PPG_ShowDataTableController implements Initializable
 		
 		for (PPG_ProdottoDati dato : tm_dati_prod.get("dati"))
 		{
-			boolean add_row_main = true;
 			TreeMap<LocalDate, PPG_GiacData> tm_giac = dato.getTmGiacenzaMese();
-			
 			PPG_TableTRow row_main = new PPG_TableTRow();
 			
 			row_main.setCodice(dato.getCodice());
@@ -432,18 +430,17 @@ public class PPG_ShowDataTableController implements Initializable
 			row_main.setTotale(dato.getFornitore());
 			row_main.setLotto(dato.getLotto());
 			
+			al_data.add(row_main);
+			
 			if (!tm_giac.isEmpty())
 				for (Map.Entry<LocalDate, PPG_GiacData> entry : tm_giac.entrySet())
 				{
 					PPG_GiacData ppgGiacData = entry.getValue();
 					PPG_TableTRow row = new PPG_TableTRow();
 					
-					if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-					{
-						row.setCodice(dato.getCodice());
-						row.setNome(dato.getNome());
-						row.setTotale(dato.getFornitore());
-					}
+					row.setCodice(dato.getCodice());
+					row.setNome(dato.getNome());
+					row.setTotale(dato.getFornitore());
 					
 					int mese = getMeseByData(dateFunction.localDate2String(entry.getKey(), "yyyy-MM-dd"));
 					int anno = getAnnoByData(dateFunction.localDate2String(entry.getKey(), "yyyy-MM-dd"));
@@ -454,101 +451,130 @@ public class PPG_ShowDataTableController implements Initializable
 					
 					switch (mese)
 					{
-						case 1:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setGennaio(valore);
-							else
-								row_main.setGennaio(valore);
+						case 1:row.setGennaio(valore);
 							break;
 						case 2:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setFebbraio(valore);
-							else
-								row_main.setFebbraio(valore);
+							row.setFebbraio(valore);
 							break;
 						case 3:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setMarzo(valore);
-							else
-								row_main.setMarzo(valore);
+							row.setMarzo(valore);
 							break;
 						case 4:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setAprile(valore);
-							else
-								row_main.setAprile(valore);
+							row.setAprile(valore);
 							break;
 						case 5:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setMaggio(valore);
-							else
-								row_main.setMaggio(valore);
+							row.setMaggio(valore);
 							break;
 						case 6:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setGiugno(valore);
-							else
-								row_main.setGiugno(valore);
+							row.setGiugno(valore);
 							break;
 						case 7:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setLuglio(valore);
-							else
-								row_main.setLuglio(valore);
+							row.setLuglio(valore);
 							break;
 						case 8:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setAgosto(valore);
-							else
-								row_main.setAgosto(valore);
+							row.setAgosto(valore);
 							break;
 						case 9:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setSettembre(valore);
-							else
-								row_main.setSettembre(valore);
+							row.setSettembre(valore);
 							break;
 						case 10:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setOttobre(valore);
-							else
-								row_main.setOttobre(valore);
+							row.setOttobre(valore);
 							break;
 						case 11:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setNovembre(valore);
-							else
-								row_main.setNovembre(valore);
+							row.setNovembre(valore);
 							break;
 						case 12:
-							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-								row.setDicembre(valore);
-							else
-								row_main.setDicembre(valore);
+							row.setDicembre(valore);
 							break;
 						default:
 							break;
 					}
 					
-					if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
-					{
-						row.setLotto(ppgGiacData.getLotto());
-						
-						al_data.add(row);
-						
-						if (!ppgGiacData.getLotto().isEmpty())
-							add_row_main = false;
-					}
+					row.setLotto(ppgGiacData.getLotto());
+					
+					al_data.add(row);
 				}
-			
-			if (add_row_main)
-				al_data.add(row_main);
 		}
+		
+		al_data = refactorData(al_data);
 		
 		ObservableList<PPG_TableTRow> data = FXCollections.observableArrayList(al_data);
 		
 		jt_view_data.setItems(data);
 		jt_view_data.refresh();
+	}
+	
+	private ArrayList<PPG_TableTRow> refactorData(ArrayList<PPG_TableTRow> al_data)
+	{
+		ArrayList<PPG_TableTRow> al_out = new ArrayList<>();
+		
+		for (PPG_TableTRow data : al_data)
+			addOrReplace(al_out, data);
+		
+		return al_out;
+	}
+	
+	private void addOrReplace(ArrayList<PPG_TableTRow> al_out, PPG_TableTRow data)
+	{
+		PPG_TableTRow item2edit = null;
+		int index_item = -1;
+		
+		for (int i = 0; i < al_out.size(); i++)
+		{
+			PPG_TableTRow row = al_out.get(i);
+			
+			if (row.getCodice().equals(data.getCodice()) && row.getTotale().equals(data.getTotale()) && row.getLotto().equals(data.getLotto()))
+			{
+				index_item = i;
+				item2edit = row;
+				
+				break;
+			}
+		}
+		
+		if (item2edit != null)
+		{
+			if (item2edit.getGennaio().isEmpty() && !data.getGennaio().isEmpty())
+				item2edit.setGennaio(data.getGennaio());
+			
+			if (item2edit.getFebbraio().isEmpty() && !data.getFebbraio().isEmpty())
+				item2edit.setFebbraio(data.getFebbraio());
+			
+			if (item2edit.getMarzo().isEmpty() && !data.getMarzo().isEmpty())
+				item2edit.setMarzo(data.getMarzo());
+			
+			if (item2edit.getAprile().isEmpty() && !data.getAprile().isEmpty())
+				item2edit.setAprile(data.getAprile());
+			
+			if (item2edit.getMaggio().isEmpty() && !data.getMaggio().isEmpty())
+				item2edit.setMaggio(data.getMaggio());
+			
+			if (item2edit.getGiugno().isEmpty() && !data.getGiugno().isEmpty())
+				item2edit.setGiugno(data.getGiugno());
+			
+			if (item2edit.getLuglio().isEmpty() && !data.getLuglio().isEmpty())
+				item2edit.setLuglio(data.getLuglio());
+			
+			if (item2edit.getAgosto().isEmpty() && !data.getAgosto().isEmpty())
+				item2edit.setAgosto(data.getAgosto());
+			
+			if (item2edit.getSettembre().isEmpty() && !data.getSettembre().isEmpty())
+				item2edit.setSettembre(data.getSettembre());
+			
+			if (item2edit.getOttobre().isEmpty() && !data.getOttobre().isEmpty())
+				item2edit.setOttobre(data.getOttobre());
+			
+			if (item2edit.getNovembre().isEmpty() && !data.getNovembre().isEmpty())
+				item2edit.setNovembre(data.getNovembre());
+			
+			if (item2edit.getDicembre().isEmpty() && !data.getDicembre().isEmpty())
+				item2edit.setDicembre(data.getDicembre());
+			
+			al_out.remove(index_item);
+			al_out.add(index_item, item2edit);
+		}
+		else
+			al_out.add(data);
 	}
 	
 	@FXML
