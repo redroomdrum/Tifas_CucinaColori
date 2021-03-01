@@ -22,7 +22,6 @@ import my.metodi.SwitchDB;
 import prodotti_giac_premio.beans.PPG_GiacData;
 import prodotti_giac_premio.beans.PPG_ProdottoDati;
 import sing.FornitoreSing;
-import sing.ListaProdottiSing;
 
 import javax.swing.*;
 import java.net.URL;
@@ -439,9 +438,12 @@ public class PPG_ShowDataTableController implements Initializable
 					PPG_GiacData ppgGiacData = entry.getValue();
 					PPG_TableTRow row = new PPG_TableTRow();
 					
-					row.setCodice(dato.getCodice());
-					row.setNome(dato.getNome());
-					row.setTotale(dato.getFornitore());
+					if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+					{
+						row.setCodice(dato.getCodice());
+						row.setNome(dato.getNome());
+						row.setTotale(dato.getFornitore());
+					}
 					
 					int mese = getMeseByData(dateFunction.localDate2String(entry.getKey(), "yyyy-MM-dd"));
 					int anno = getAnnoByData(dateFunction.localDate2String(entry.getKey(), "yyyy-MM-dd"));
@@ -453,51 +455,90 @@ public class PPG_ShowDataTableController implements Initializable
 					switch (mese)
 					{
 						case 1:
-							row.setGennaio(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setGennaio(valore);
+							else
+								row_main.setGennaio(valore);
 							break;
 						case 2:
-							row.setFebbraio(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setFebbraio(valore);
+							else
+								row_main.setFebbraio(valore);
 							break;
 						case 3:
-							row.setMarzo(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setMarzo(valore);
+							else
+								row_main.setMarzo(valore);
 							break;
 						case 4:
-							row.setAprile(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setAprile(valore);
+							else
+								row_main.setAprile(valore);
 							break;
 						case 5:
-							row.setMaggio(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setMaggio(valore);
+							else
+								row_main.setMaggio(valore);
 							break;
 						case 6:
-							row.setGiugno(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setGiugno(valore);
+							else
+								row_main.setGiugno(valore);
 							break;
 						case 7:
-							row.setLuglio(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setLuglio(valore);
+							else
+								row_main.setLuglio(valore);
 							break;
 						case 8:
-							row.setAgosto(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setAgosto(valore);
+							else
+								row_main.setAgosto(valore);
 							break;
 						case 9:
-							row.setSettembre(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setSettembre(valore);
+							else
+								row_main.setSettembre(valore);
 							break;
 						case 10:
-							row.setOttobre(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setOttobre(valore);
+							else
+								row_main.setOttobre(valore);
 							break;
 						case 11:
-							row.setNovembre(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setNovembre(valore);
+							else
+								row_main.setNovembre(valore);
 							break;
 						case 12:
-							row.setDicembre(valore);
+							if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+								row.setDicembre(valore);
+							else
+								row_main.setDicembre(valore);
 							break;
 						default:
 							break;
 					}
 					
-					row.setLotto(ppgGiacData.getLotto());
-					
-					al_data.add(row);
-					
-					if (!ppgGiacData.getLotto().isEmpty())
-						add_row_main = false;
+					if (!ppgGiacData.getLotto().equals(row_main.getLotto()))
+					{
+						row.setLotto(ppgGiacData.getLotto());
+						
+						al_data.add(row);
+						
+						if (!ppgGiacData.getLotto().isEmpty())
+							add_row_main = false;
+					}
 				}
 			
 			if (add_row_main)

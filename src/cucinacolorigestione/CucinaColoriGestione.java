@@ -2,13 +2,11 @@ package cucinacolorigestione;
 
 import device.utils.CustomLogger;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.stage.Stage;
 import metodiFX.class_template.ControllerTemplate;
 import metodiFX.login.gui.Login;
 import metodiFX.login.singleton.UserSing;
-import metodiFX.utils.LoadingWindow;
 import my.metodi.MachineConfig;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;

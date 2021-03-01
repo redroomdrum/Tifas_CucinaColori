@@ -3,7 +3,6 @@ package silos;
 import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import my.metodi.ConnessionePG;
-import my.metodi.Logging;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;

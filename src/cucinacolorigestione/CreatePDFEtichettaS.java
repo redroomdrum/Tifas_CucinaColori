@@ -9,7 +9,6 @@ import com.itextpdf.text.pdf.BaseFont;
 import com.itextpdf.text.pdf.PdfContentByte;
 import com.itextpdf.text.pdf.PdfWriter;
 import my.metodi.Metodi;
-import my.metodi.MetodiAS;
 
 import java.io.File;
 import java.io.FileNotFoundException;

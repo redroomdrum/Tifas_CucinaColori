@@ -12,7 +12,6 @@ import javafx.stage.Stage;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
-import my.metodi.Logging;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
@@ -66,21 +65,34 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		
 		jcb_collocazione.getItems().clear();
 		
+		setCollocazione();
+		setNumeroScatole();
+	}
+	
+	private void setCollocazione()
+	{
+		String s = s_info.split("->")[1];
+		String peso = s.split("x")[0].replace("Kg", "").trim();
+		double i_peso = Double.parseDouble(peso);
+		
 		if (s_tipo.equals("colorante auto"))
 			jcb_collocazione.getItems().add("Silos");
 		else if (s_tipo.equals("colorante manuale"))
 			jcb_collocazione.getItems().add("Manuale");
 		else
 		{
-			jcb_collocazione.getItems().add("");
-			jcb_collocazione.getItems().add("Manuale");
-			jcb_collocazione.getItems().add("Cisterna");
+			if (i_peso <= 250)
+				jcb_collocazione.getItems().add("Manuale");
+			else
+			{
+				jcb_collocazione.getItems().add("");
+				jcb_collocazione.getItems().add("Manuale");
+				jcb_collocazione.getItems().add("Cisterna");
+			}
 		}
 		
 		if (jcb_collocazione.getItems().size() == 1)
 			jcb_collocazione.getSelectionModel().select(0);
-		
-		setNumeroScatole();
 	}
 	
 	private void setNumeroScatole()

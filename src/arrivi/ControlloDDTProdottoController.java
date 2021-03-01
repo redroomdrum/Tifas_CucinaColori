@@ -12,7 +12,6 @@ import javafx.stage.Stage;
 import jfx_table_row.ControlloDDTSpecTRow;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
-import my.metodi.Metodi;
 import sing.ControlloDDTSing;
 
 import java.net.URL;

@@ -19,7 +19,6 @@ import jfx_table_row.FrasiRischioTRow;
 import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
-import my.metodi.MachineConfig;
 import my.metodi.Metodi;
 import sing.FR_Sing;
 

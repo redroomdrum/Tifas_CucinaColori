@@ -2,8 +2,7 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
-
+<?import javafx.scene.text.Font?>
 <AnchorPane id="AnchorPane" prefHeight="840.0" prefWidth="855.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="prodotti_giac.GIAC_ShowDataController">
    <children>
       <Label layoutX="36.0" layoutY="35.0" text="Controllo giacenza" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
