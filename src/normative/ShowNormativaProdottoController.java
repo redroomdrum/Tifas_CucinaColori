@@ -3,9 +3,10 @@ package normative;
 import device.utils.CustomLogger;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.*;
+import javafx.scene.control.SelectionMode;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseEvent;
 import jfx_table_row.NormativaProdottoTRow;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
@@ -42,8 +43,6 @@ public class ShowNormativaProdottoController implements Initializable
 	private TableColumn<NormativaProdottoTRow, String> colConform;
 	@FXML
 	private TableColumn<NormativaProdottoTRow, String> colCommenti;
-	@FXML
-	private Button jb_modifica;
 	
 	@Override
 	public void initialize(URL url, ResourceBundle rb) { }
@@ -59,8 +58,6 @@ public class ShowNormativaProdottoController implements Initializable
 		
 		if (stayOpen)
 			insertDatiInTable();
-		
-		jb_modifica.setVisible(false);
 	}
 	
 	public boolean hasToStayOpen()
@@ -108,7 +105,6 @@ public class ShowNormativaProdottoController implements Initializable
 					+ "FROM prodotti2controllo_icea pci "
 					+ "WHERE pci.codice_prodotto = '" + codice_prodotto
 					+ "' AND pci.codice_fornitore = '" + codice_fornitore + "'";
-			System.out.println(s_sql_select);
 			Vector<Hashtable<String, String>> v_res = con.getResult(s_sql_select);
 			con.close();
 			
@@ -201,6 +197,7 @@ public class ShowNormativaProdottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDati in ShowNormativaProdottoController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
@@ -283,39 +280,5 @@ public class ShowNormativaProdottoController implements Initializable
 			}
 		
 		return false;
-	}
-	
-	@FXML
-	private void modificaBtnClick(MouseEvent mouseEvent)
-	{
-		NormativaProdottoTRow row = jt_view.getSelectionModel().getSelectedItem();
-		
-		if (row == null)
-			return;
-		
-		String nome_norm = row.getNormativa();
-		
-		if (nome_norm.isEmpty())
-		{
-			int index_row = jt_view.getItems().indexOf(row);
-			
-			for (int i = index_row; i >= 0; i--)
-				if (!jt_view.getItems().get(i).getNormativa().isEmpty())
-				{
-					nome_norm = jt_view.getItems().get(i).getNormativa();
-					
-					break;
-				}
-		}
-		
-		if (!nome_norm.contains("Inditex"))
-		{
-			dialogCreator.showAlertDialog("Attenzione",
-					"La funzionalità a cui si sta tentando di accedre " +
-							"è supportata solo per C.T.W.",
-					"", Alert.AlertType.WARNING);
-			
-			return;
-		}
 	}
 }

@@ -71,7 +71,7 @@ public class CucinaColoriGestione extends Application
 		FornitoreSing.getInstance(true);
 		MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
 		CustomLogger.getInstance("CucinaColoriGestione");
-		FR_Sing.getInstance();
+		FR_Sing.getInstance(true);
 		SingADR.getInstance(true);
 		ListaProdottiSing.getInstance();
 		ProdottiUsoCCSing.getInstance(true);
@@ -82,7 +82,7 @@ public class CucinaColoriGestione extends Application
 		ControllerTemplate controllerTemplate = new ControllerTemplate();
 		
 		controllerTemplate.setFxmlLocation(new FXMLLoader(CucinaColoriGestione.class.getResource("MainGui.fxml")));
-		controllerTemplate.setFormTitle("Cucina Colori Gestione - v. 2.2");
+		controllerTemplate.setFormTitle("Cucina Colori Gestione - v. 3.0.0");
 		
 		Login login = new Login();
 		

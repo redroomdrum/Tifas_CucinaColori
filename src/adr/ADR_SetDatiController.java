@@ -94,6 +94,7 @@ public class ADR_SetDatiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo setTitle in ADR_SetDatiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -176,6 +177,7 @@ public class ADR_SetDatiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo loadProdottoData in ADR_SetDatiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -261,6 +263,7 @@ public class ADR_SetDatiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo salvaBtnClick in ADR_SetDatiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			dialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento dei dati dell'ADR",

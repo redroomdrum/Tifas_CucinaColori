@@ -11,15 +11,17 @@ import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.CreationHelper;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.*;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public class EXP_CostoColoranti
@@ -30,6 +32,8 @@ public class EXP_CostoColoranti
 	private final HashMap<String, Double> hm_prodotti_somma = new HashMap<>();
 	private final HashMap<String, EXP_Prodotto2RepartoPerc> hm_prodottoPerc2reparto = new HashMap<>();
 	private final HashMap<String, Hashtable<String, Double>> hm_totale2classe = new HashMap<>();
+	private final ArrayList<String> al_classi_show = new ArrayList<>();
+	private final TreeMap<String, Integer> tm_class2row = new TreeMap<>();
 	private String data_inizio = "";
 	private String data_fine = "";
 	
@@ -37,6 +41,26 @@ public class EXP_CostoColoranti
 	{
 		this.data_inizio = data_inizio;
 		this.data_fine = data_fine;
+		
+		al_classi_show.add("diretto");
+		al_classi_show.add("acido");
+		al_classi_show.add("reattivo");
+		al_classi_show.add("disp pes");
+		al_classi_show.add("disp ace");
+		al_classi_show.add("ottico");
+		al_classi_show.add("finix");
+		al_classi_show.add("base");
+		al_classi_show.add("tintoria");
+		
+		tm_class2row.put("Tintoria", 4);
+		tm_class2row.put("Base", 5);
+		tm_class2row.put("Diretti", 7);
+		tm_class2row.put("Acidi", 8);
+		tm_class2row.put("Reattivi", 9);
+		tm_class2row.put("Disp pes", 10);
+		tm_class2row.put("Disp ace", 11);
+		tm_class2row.put("Ottici", 12);
+		tm_class2row.put("Finix", 14);
 	}
 	
 	public void run()
@@ -56,23 +80,23 @@ public class EXP_CostoColoranti
 	
 	private void getDatiProdotti2Lotto()
 	{
+		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pcc.lotto, ap.classe_spec, ap.tipo, SUM(pcc.peso_lotto) "
+				+ "FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, prodotti_uso_cc pcc, fornitore f "
+				+ "WHERE ap.codice = ap2f.codice_prodotto "
+				+ "AND pcc.id_prodotto = ap2f.codice_prodotto "
+				+ "AND pcc.codice_fornitore = ap2f.codice_fornitore "
+				+ "AND pcc.codice_fornitore = f.codice "
+				+ "AND ap2f.codice_fornitore = f.codice "
+				+ "AND ap.codice = pcc.id_prodotto "
+				+ "AND pcc.data_inserimento >= '" + data_inizio + " 00:00:00' "
+				+ "AND pcc.data_inserimento <= '" + data_fine + " 23:59:59' "
+				+ "AND ap.tipo IN ('prodotto', 'colorante', 'ottico') "
+				+ "GROUP BY ap.codice, ap.nome, f.nome, pcc.lotto, ap.classe_spec, ap.tipo "
+				+ "ORDER BY ap.codice, ap.nome, f.nome, pcc.lotto";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.nome, f.nome, pcc.lotto, ap.classe_spec, ap.tipo, SUM(pcc.peso_lotto) "
-					+ "FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, prodotti_uso_cc pcc, fornitore f "
-					+ "WHERE ap.codice = ap2f.codice_prodotto "
-					+ "AND pcc.id_prodotto = ap2f.codice_prodotto "
-					+ "AND pcc.codice_fornitore = ap2f.codice_fornitore "
-					+ "AND pcc.codice_fornitore = f.codice "
-					+ "AND ap2f.codice_fornitore = f.codice "
-					+ "AND ap.codice = pcc.id_prodotto "
-					+ "AND pcc.data_inserimento >= '" + data_inizio + " 00:00:00' "
-					+ "AND pcc.data_inserimento <= '" + data_fine + " 23:59:59' "
-					+ "AND ap.tipo IN ('prodotto', 'colorante', 'ottico') "
-					+ "GROUP BY ap.codice, ap.nome, f.nome, pcc.lotto, ap.classe_spec, ap.tipo "
-					+ "ORDER BY ap.codice, ap.nome, f.nome, pcc.lotto";
-			System.out.println(sql_select);
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -103,7 +127,8 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiProdotti2Lotto in EXP_CostoColoranti");
+			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,sql_select);
 		}
 	}
 	
@@ -137,6 +162,7 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiProdottiIn in EXP_CostoColoranti");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -177,6 +203,7 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getPrezzoOrdine in EXP_CostoColoranti");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -238,7 +265,6 @@ public class EXP_CostoColoranti
 					+ "GROUP BY l.reparto, t.prodotto_codice ";
 			
 			String sql_select_tot = sql_select + " UNION " + sql_select_aus_jet;
-			System.out.println(sql_select_tot);
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select_tot);
 			
 			con.close();
@@ -278,6 +304,7 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getPerc2Reparto in EXP_CostoColoranti");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -356,6 +383,7 @@ public class EXP_CostoColoranti
 						EXP_Prodotto e = entry_p.getValue();
 						String tipo = e.getTipo();
 						p2rp.setTipo(tipo);
+						
 						break;
 					}
 				
@@ -370,6 +398,7 @@ public class EXP_CostoColoranti
 					if (entry_p.getKey().split(";")[0].equals(entry.getKey()))
 					{
 						prodotto = entry_p.getValue();
+						
 						break;
 					}
 				
@@ -382,12 +411,13 @@ public class EXP_CostoColoranti
 					
 					if (prodotto.getCodice().startsWith("F"))
 					{
+						String sql_select = "SELECT dpa_finix_auto "
+								+ "FROM archivio_prodotti "
+								+ "WHERE codice = '" + prodotto.getCodice() + "'";
+						
 						try
 						{
 							ConnessionePG con = new ConnessionePG(dbTifas);
-							String sql_select = "SELECT dpa_finix_auto "
-									+ "FROM archivio_prodotti "
-									+ "WHERE codice = '" + prodotto.getCodice() + "'";
 							ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 							
 							con.close();
@@ -408,7 +438,8 @@ public class EXP_CostoColoranti
 						catch (SQLException ex)
 						{
 							ex.printStackTrace();
-							CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+							CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo calcolaCosto2Reparto in EXP_CostoColoranti");
+							CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,sql_select);
 						}
 					}
 					else
@@ -431,8 +462,6 @@ public class EXP_CostoColoranti
 					else
 						hm_prodottoPerc2reparto.replace(entry.getKey(), p2rp);
 				}
-				
-				System.err.println("no data: " + entry.getKey());
 			}
 		}
 	}
@@ -467,197 +496,234 @@ public class EXP_CostoColoranti
 				hm_totale2classe.put(p2rp.getClasseSpec(), ht);
 			}
 		}
-		
-		for (Map.Entry<String, Hashtable<String, Double>> entry : hm_totale2classe.entrySet())
-		{
-			Hashtable<String, Double> ht = entry.getValue();
-			
-			System.out.println("Classe: " + entry.getKey() +
-					" fs: " + ht.get("fs") + " abb: " + ht.get("abb") + " fodera: " + ht.get("fodera"));
-		}
 	}
 	
-	private void creaFoglioEuro(XSSFWorkbook wb)
+	private void creaIntestazione(XSSFWorkbook wb, XSSFSheet sheet)
 	{
-		XSSFSheet sheet = wb.getSheet("Euro");
-		int start_row = 2;
+		XSSFCellStyle cs_intest_val = createCellStyleIntestazione(wb);
+		XSSFCellStyle cs_data = createCellStyleData(wb);
+		XSSFRow row = sheet.createRow(0);
+		XSSFCell cell_intest = row.createCell(0);
+		
+		cell_intest.setCellValue("Export dal " +
+				LocalDate.parse(data_inizio, DateTimeFormatter.ofPattern("yyyy-MM-dd")).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) +
+				" al " + LocalDate.parse(data_fine, DateTimeFormatter.ofPattern("yyyy-MM-dd")).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+		cell_intest.setCellStyle(cs_data);
+		
+		row = sheet.createRow(2);
+		
+		XSSFCell cell_classe = row.createCell(0);
+		XSSFCell cell_jet = row.createCell(1);
+		XSSFCell cell_jigger = row.createCell(2);
+		XSSFCell cell_fs = row.createCell(3);
+		XSSFCell cell_totale = row.createCell(4);
+		
+		cell_classe.setCellValue("Classe colorante");
+		cell_jet.setCellValue("JET");
+		cell_jigger.setCellValue("JIGGER");
+		cell_fs.setCellValue("FS");
+		cell_totale.setCellValue("TOTALE");
+		
+		cell_classe.setCellStyle(cs_intest_val);
+		cell_jet.setCellStyle(cs_intest_val);
+		cell_jigger.setCellStyle(cs_intest_val);
+		cell_fs.setCellStyle(cs_intest_val);
+		cell_totale.setCellStyle(cs_intest_val);
+		
+		row.setHeightInPoints(25f);
+		
+		row = sheet.createRow(3);
+		
+		cell_classe = row.createCell(0);
+		cell_jet = row.createCell(1);
+		cell_jigger = row.createCell(2);
+		cell_fs = row.createCell(3);
+		cell_totale = row.createCell(4);
+		
+		cell_jet.setCellValue("€");
+		cell_jigger.setCellValue("€");
+		cell_fs.setCellValue("€");
+		cell_totale.setCellValue("€");
+		
+		cell_classe.setCellStyle(cs_intest_val);
+		cell_jet.setCellStyle(cs_intest_val);
+		cell_jigger.setCellStyle(cs_intest_val);
+		cell_fs.setCellStyle(cs_intest_val);
+		cell_totale.setCellStyle(cs_intest_val);
+		
+		row.setHeightInPoints(25f);
+		
+		sheet.addMergedRegion(new CellRangeAddress(2, 3, 0, 0));
+	}
+	
+	private void creaFoglioEuro(XSSFWorkbook wb, XSSFSheet sheet)
+	{
+		short row_heigh = 500;
 		XSSFCellStyle cs_dati = createCellStyleDati(wb);
 		XSSFCellStyle cs_tot = createCellStyleTotali(wb);
-		CreationHelper ch = wb.getCreationHelper();
-		short row_heigh = 500;
+		XSSFRow row_main = sheet.createRow(4);
+		XSSFCell cell_a = row_main.createCell(0);
 		
-		for (Map.Entry<String, Hashtable<String, Double>> entry : hm_totale2classe.entrySet())
+		cell_a.setCellValue("Tintoria");
+		cell_a.setCellStyle(cs_dati);
+		row_main.setHeight(row_heigh);
+		
+		row_main = sheet.createRow(5);
+		cell_a = row_main.createCell(0);
+		cell_a.setCellValue("Base");
+		cell_a.setCellStyle(cs_dati);
+		row_main.setHeight(row_heigh);
+		
+		row_main = sheet.createRow(6);
+		cell_a = row_main.createCell(0);
+		cell_a.setCellValue("TOTALE AUS TINTORIA");
+		cell_a.setCellStyle(cs_tot);
+		row_main.setHeight(row_heigh);
+		
+		row_main = sheet.createRow(7);
+		cell_a = row_main.createCell(0);
+		cell_a.setCellValue("Diretti");
+		cell_a.setCellStyle(cs_dati);
+		row_main.setHeight(row_heigh);
+		
+		row_main = sheet.createRow(8);
+		cell_a = row_main.createCell(0);
+		cell_a.setCellValue("Acidi");
+		cell_a.setCellStyle(cs_dati);
+		row_main.setHeight(row_heigh);
+		
+		row_main = sheet.createRow(9);
+		cell_a = row_main.createCell(0);
+		cell_a.setCellValue("Reattivi");
+		cell_a.setCellStyle(cs_dati);
+		row_main.setHeight(row_heigh);
+		
+		row_main = sheet.createRow(10);
+		cell_a = row_main.createCell(0);
+		cell_a.setCellValue("Disp pes");
+		cell_a.setCellStyle(cs_dati);
+		row_main.setHeight(row_heigh);
+		
+		row_main = sheet.createRow(11);
+		cell_a = row_main.createCell(0);
+		cell_a.setCellValue("Disp ace");
+		cell_a.setCellStyle(cs_dati);
+		row_main.setHeight(row_heigh);
+		
+		row_main = sheet.createRow(12);
+		cell_a = row_main.createCell(0);
+		cell_a.setCellValue("Ottici");
+		cell_a.setCellStyle(cs_dati);
+		row_main.setHeight(row_heigh);
+		
+		row_main = sheet.createRow(13);
+		cell_a = row_main.createCell(0);
+		cell_a.setCellValue("TOTALE COLORANTI");
+		cell_a.setCellStyle(cs_tot);
+		row_main.setHeight(row_heigh);
+		
+		row_main = sheet.createRow(14);
+		cell_a = row_main.createCell(0);
+		cell_a.setCellValue("TOTALE AUS FINIX");
+		cell_a.setCellStyle(cs_tot);
+		row_main.setHeight(row_heigh);
+		
+		CreationHelper ch = wb.getCreationHelper();
+		int col_index_abb = 1;
+		int col_index_fod = 2;
+		int col_index_fs = 3;
+		
+		for (String key : al_classi_show)
 		{
-			String key = entry.getKey();
-			Hashtable<String, Double> ht_val = entry.getValue();
+			Hashtable<String, Double> ht_val = hm_totale2classe.get(key);
+			String classe = getCellValueClass(key);
+			int row2write = tm_class2row.get(classe);
+			XSSFRow row_curr = sheet.getRow(row2write);
+			XSSFCell cell_abb = row_curr.createCell(col_index_abb);
+			XSSFCell cell_fod = row_curr.createCell(col_index_fod);
+			XSSFCell cell_fs = row_curr.createCell(col_index_fs);
 			
-			if (key != null)
+			if (ht_val == null)
 			{
-				XSSFRow row = sheet.createRow(start_row);
-				XSSFCell cell = row.createCell(0);
-				
-				cell.setCellValue(getCellValueClass(key));
-				cell.setCellStyle(cs_dati);
-				
-				if (ht_val.get("abb") != 0d)
-				{
-					cell = row.createCell(1);
-					cell.setCellValue(ht_val.get("abb"));
-					cell.setCellStyle(cs_dati);
-					cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
-				}
-				else
-				{
-					cell = row.createCell(1);
-					cell.setCellStyle(cs_dati);
-				}
-				
-				if (ht_val.get("fodera") != 0d)
-				{
-					cell = row.createCell(2);
-					cell.setCellValue(ht_val.get("fodera"));
-					cell.setCellStyle(cs_dati);
-					cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
-				}
-				else
-				{
-					cell = row.createCell(2);
-					cell.setCellStyle(cs_dati);
-				}
-				
-				if (ht_val.get("fs") != 0d)
-				{
-					cell = row.createCell(3);
-					cell.setCellValue(ht_val.get("fs"));
-					cell.setCellStyle(cs_dati);
-					cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
-				}
-				else
-				{
-					cell = row.createCell(3);
-					cell.setCellStyle(cs_dati);
-				}
-				
-				String sum_formula_euro = "B" + (start_row + 1) + "+C" + (start_row + 1) + "+D" + (start_row + 1);
-				
-				cell = row.createCell(4);
-				cell.setCellFormula(sum_formula_euro);
-				cell.setCellStyle(cs_dati);
-				cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
-				
-				row.setHeight(row_heigh);
-				
-				start_row++;
+				cell_abb.setCellValue(0d);
+				cell_fod.setCellValue(0d);
+				cell_fs.setCellValue(0d);
 			}
+			else
+			{
+				cell_abb.setCellValue(ht_val.get("abb"));
+				cell_fod.setCellValue(ht_val.get("fodera"));
+				cell_fs.setCellValue(ht_val.get("fs"));
+			}
+			
+			if (classe.equals("Finix"))
+			{
+				cell_abb.setCellStyle(cs_tot);
+				cell_fod.setCellStyle(cs_tot);
+				cell_fs.setCellStyle(cs_tot);
+			}
+			else
+			{
+				cell_abb.setCellStyle(cs_dati);
+				cell_fod.setCellStyle(cs_dati);
+				cell_fs.setCellStyle(cs_dati);
+			}
+			
+			cell_abb.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
+			cell_fod.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
+			cell_fs.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
+			
+			row_curr.setHeight(row_heigh);
 		}
 		
-		XSSFRow row = sheet.createRow(start_row);
-		XSSFCell cell = row.createCell(0);
+		//TOTALI RIGA
+		setCellFormula(sheet, ch, 4,4, cs_dati, "SUM(B5:D5)");
+		setCellFormula(sheet, ch, 5,4, cs_dati, "SUM(B6:D6)");
+		setCellFormula(sheet, ch, 6,4, cs_tot, "SUM(B7:D7)");
+		setCellFormula(sheet, ch, 7,4, cs_dati, "SUM(B8:D8)");
+		setCellFormula(sheet, ch, 8,4, cs_dati, "SUM(B9:D9)");
+		setCellFormula(sheet, ch, 9,4, cs_dati, "SUM(B10:D10)");
+		setCellFormula(sheet, ch, 10,4, cs_dati, "SUM(B11:D11)");
+		setCellFormula(sheet, ch, 11,4, cs_dati, "SUM(B12:D12)");
+		setCellFormula(sheet, ch, 12,4, cs_dati, "SUM(B13:D13)");
+		setCellFormula(sheet, ch, 13,4, cs_tot, "SUM(B14:D14)");
+		setCellFormula(sheet, ch, 14,4, cs_tot, "SUM(B15:D15)");
 		
-		cell.setCellValue("TOTALE COLORANTI");
-		cell.setCellStyle(cs_tot);
+		//TOTALI COLONNA
+		setCellFormula(sheet, ch, 6, col_index_abb, cs_tot, "SUM(B5:B6)");
+		setCellFormula(sheet, ch, 6, col_index_fod, cs_tot, "SUM(C5:C6)");
+		setCellFormula(sheet, ch, 6, col_index_fs, cs_tot, "SUM(D5:D6)");
+		setCellFormula(sheet, ch, 13, col_index_abb, cs_tot, "SUM(B8:B13)");
+		setCellFormula(sheet, ch, 13, col_index_fod, cs_tot, "SUM(C8:C13)");
+		setCellFormula(sheet, ch, 13, col_index_fs, cs_tot, "SUM(D8:D13)");
 		
-		String sum_formula = "SUMIF(A3:A" + start_row + ",\"Diretti\",B3:B" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Acidi\",B3:B" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Disp pes\",B3:B" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Reattivi\",B3:B" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Disp ace\",B3:B" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Ottici\",B3:B" + start_row + ")";
-		cell = row.createCell(1);
-		cell.setCellFormula(sum_formula);
-		cell.setCellStyle(cs_tot);
-		cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
+		for (int i = 0; i <= 4; i++)
+			sheet.setColumnWidth(i, 4625);
+	}
+	
+	private void setCellFormula(XSSFSheet sheet, CreationHelper ch, int row_index, int col_index, XSSFCellStyle cellStyle, String formula)
+	{
+		XSSFRow row_tot = sheet.getRow(row_index);
+		XSSFCell cell_tot = row_tot.getCell(col_index);
 		
-		sum_formula = "SUMIF(A3:A" + start_row + ",\"Diretti\",C3:C" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Acidi\",C3:C" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Disp pes\",C3:C" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Reattivi\",C3:C" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Disp ace\",C3:C" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Ottici\",C3:C" + start_row + ")";
-		cell = row.createCell(2);
-		cell.setCellFormula(sum_formula);
-		cell.setCellStyle(cs_tot);
-		cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
+		if (cell_tot == null)
+			cell_tot = row_tot.createCell(col_index);
 		
-		
-		sum_formula = "SUMIF(A3:A" + start_row + ",\"Diretti\",D3:D" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Acidi\",D3:D" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Disp pes\",D3:D" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Reattivi\",D3:D" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Disp ace\",D3:D" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Ottici\",D3:D" + start_row + ")";
-		cell = row.createCell(3);
-		cell.setCellFormula(sum_formula);
-		cell.setCellStyle(cs_tot);
-		cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
-		
-		sum_formula = "SUMIF(A3:A" + start_row + ",\"Diretti\",E3:E" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Acidi\",E3:E" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Disp pes\",E3:E" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Reattivi\",E3:E" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Disp ace\",E3:E" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Ottici\",E3:E" + start_row + ")";
-		cell = row.createCell(4);
-		cell.setCellFormula(sum_formula);
-		cell.setCellStyle(cs_tot);
-		cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
-		
-		row.setHeight(row_heigh);
-		
-		start_row++;
-		
-		row = sheet.createRow(start_row);
-		cell = row.createCell(0);
-		
-		cell.setCellValue("TOTALE AUS TINTORIA");
-		cell.setCellStyle(cs_tot);
-		
-		sum_formula = "SUMIF(A3:A" + start_row + ",\"Tintoria\",B3:B" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Base\",B3:B" + start_row + ")";
-		cell = row.createCell(1);
-		cell.setCellFormula(sum_formula);
-		cell.setCellStyle(cs_tot);
-		cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
-		
-		sum_formula = "SUMIF(A3:A" + start_row + ",\"Tintoria\",C3:C" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Base\",C3:C" + start_row + ")";
-		cell = row.createCell(2);
-		cell.setCellFormula(sum_formula);
-		cell.setCellStyle(cs_tot);
-		cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
-		
-		
-		sum_formula = "SUMIF(A3:A" + start_row + ",\"Tintoria\",D3:D" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Base\",D3:D" + start_row + ")";
-		cell = row.createCell(3);
-		cell.setCellFormula(sum_formula);
-		cell.setCellStyle(cs_tot);
-		cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
-		
-		sum_formula = "SUMIF(A3:A" + start_row + ",\"Tintoria\",E3:E" + start_row + ") + "
-				+ "SUMIF(A3:A" + start_row + ",\"Base\",E3:E" + start_row + ")";
-		cell = row.createCell(4);
-		cell.setCellFormula(sum_formula);
-		cell.setCellStyle(cs_tot);
-		cell.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
-		
-		row.setHeight(row_heigh);
+		cell_tot.setCellFormula(formula);
+		cell_tot.setCellStyle(cellStyle);
+		cell_tot.getCellStyle().setDataFormat(ch.createDataFormat().getFormat("#,##0.00"));
 	}
 	
 	private void createExcel()
 	{
-		String template_path = "template/template.xlsx";
-		
 		try
 		{
-			FileInputStream fis = new FileInputStream(template_path);
-			XSSFWorkbook wb = new XSSFWorkbook(fis);
+			XSSFWorkbook wb = new XSSFWorkbook();
+			XSSFSheet sheet = wb.createSheet();
 			
-			fis.close();
+			creaIntestazione(wb, sheet);
+			creaFoglioEuro(wb, sheet);
 			
-			creaFoglioEuro(wb);
-			
-			String data = met.getDataENGCorrente();
 			String s_file_dest = met.getSaveFolder("export", "CucinaColori").getAbsolutePath() +
 					"\\costi_coloranti" + met.getCurrentTSconS() + ".xlsx";
 			File f = new File(s_file_dest);
@@ -672,6 +738,7 @@ public class EXP_CostoColoranti
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo creaExcel in EXP_CostoColoranti");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
@@ -703,6 +770,41 @@ public class EXP_CostoColoranti
 		}
 	}
 	
+	private XSSFCellStyle createCellStyleData(XSSFWorkbook wb)
+	{
+		XSSFCellStyle cs = wb.createCellStyle();
+		XSSFFont font = wb.createFont();
+		
+		font.setFontName("Verdana");
+		font.setFontHeight(9);
+		font.setBold(true);
+		
+		cs.setVerticalAlignment(VerticalAlignment.CENTER);
+		cs.setFont(font);
+		
+		return cs;
+	}
+	
+	private XSSFCellStyle createCellStyleIntestazione(XSSFWorkbook wb)
+	{
+		XSSFCellStyle cs = wb.createCellStyle();
+		XSSFFont font = wb.createFont();
+		
+		font.setFontName("Verdana");
+		font.setFontHeight(9);
+		font.setBold(true);
+		
+		cs.setBorderLeft(BorderStyle.THIN);
+		cs.setBorderRight(BorderStyle.THIN);
+		cs.setBorderTop(BorderStyle.THIN);
+		cs.setBorderBottom(BorderStyle.THIN);
+		cs.setAlignment(HorizontalAlignment.CENTER);
+		cs.setVerticalAlignment(VerticalAlignment.CENTER);
+		cs.setFont(font);
+		
+		return cs;
+	}
+	
 	private XSSFCellStyle createCellStyleDati(XSSFWorkbook wb)
 	{
 		XSSFCellStyle cs = wb.createCellStyle();
@@ -710,6 +812,7 @@ public class EXP_CostoColoranti
 		
 		font.setFontName("Verdana");
 		font.setFontHeight(9);
+		
 		cs.setBorderLeft(BorderStyle.THIN);
 		cs.setBorderRight(BorderStyle.THIN);
 		cs.setBorderTop(BorderStyle.THIN);
@@ -730,6 +833,7 @@ public class EXP_CostoColoranti
 		font.setFontName("Verdana");
 		font.setFontHeight(10);
 		font.setBold(true);
+		
 		cs.setBorderLeft(BorderStyle.THIN);
 		cs.setBorderRight(BorderStyle.THIN);
 		cs.setBorderTop(BorderStyle.THIN);

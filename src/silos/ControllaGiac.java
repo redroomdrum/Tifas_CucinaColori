@@ -41,7 +41,7 @@ public class ControllaGiac
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT pcg.codice_prodotto, pcg.codice_fornitore, pcg.qta " +
-					"FROM prodotti_giacenza pcg, archivio_prodotti ap, archivio_prodotti2fornitore ap2f " +
+					"FROM prodotti_giacenza_new pcg, archivio_prodotti ap, archivio_prodotti2fornitore ap2f " +
 					"WHERE pcg.codice_prodotto = ap.codice " +
 					"AND pcg.codice_fornitore = ap2f.codice_fornitore " +
 					"AND pcg.codice_prodotto = ap2f.codice_prodotto " +
@@ -94,7 +94,6 @@ public class ControllaGiac
 		
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			System.out.println(sql_select_aperture);
 			Vector<Hashtable<String, String>> v_res_aperture = con.getResult(sql_select_aperture);
 			
 			con.close();
@@ -162,10 +161,6 @@ public class ControllaGiac
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			System.out.println(sql_select_magazzino);
-			System.out.println(sql_select_arrivi);
-			System.out.println(sql_select_aperture);
-			System.out.println(sql_select_resi);
 			Vector<Hashtable<String, String>> v_res_mag = con.getResult(sql_select_magazzino);
 			Vector<Hashtable<String, String>> v_res_arrivi = con.getResult(sql_select_arrivi);
 			Vector<Hashtable<String, String>> v_res_aperture = con.getResult(sql_select_aperture);
@@ -224,7 +219,7 @@ public class ControllaGiac
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT pcg.codice_prodotto, pcg.codice_fornitore, pcg.qta " +
-					"FROM prodotti_giacenza pcg, archivio_prodotti ap, archivio_prodotti2fornitore ap2f " +
+					"FROM prodotti_giacenza_new pcg, archivio_prodotti ap, archivio_prodotti2fornitore ap2f " +
 					"WHERE pcg.codice_prodotto = ap.codice " +
 					"AND pcg.codice_fornitore = ap2f.codice_fornitore " +
 					"AND pcg.codice_prodotto = ap2f.codice_prodotto " +

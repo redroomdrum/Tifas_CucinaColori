@@ -29,8 +29,6 @@ public class print implements Printable
 		
 		pf = new PageFormat();
 		
-		System.out.println("STAMPA");
-		
 		Paper pap = new Paper();
 		pap.setSize(5 * 72 / 2.54, 10 * 72 / 2.54); //la pagina è in 72esimi di pollice
 		pap.setImageableArea(0, 0, pap.getWidth(), pap.getHeight());
@@ -72,7 +70,6 @@ public class print implements Printable
 		
 		for (int i = 0; i < s_et.split("///").length; i++)
 		{
-			System.out.println(s_et.split("///")[i]);
 			String s_temp = s_et.split("///")[i];
 			graphics.drawString(s_temp, 10, 45 + (i * i_riga));
 		}

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<AnchorPane prefHeight="180.0" prefWidth="400.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="export_prodotti.EXP_GiacenzeController">
+    <children>
+        <Label alignment="CENTER" layoutX="14.0" layoutY="14.0" text="Export giacenze" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+            <font>
+                <Font name="Verdana Bold" size="16.0" />
+            </font>
+        </Label>
+        <Label layoutX="14.0" layoutY="49.0" text="Mese:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="50.0">
+            <font>
+                <Font name="Verdana" size="14.0" />
+            </font>
+        </Label>
+        <Label layoutX="14.0" layoutY="98.0" text="Anno:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="90.0">
+            <font>
+                <Font name="Verdana" size="14.0" />
+            </font>
+        </Label>
+        <ComboBox fx:id="jcb_anno" layoutX="70.0" layoutY="87.0" prefWidth="100.0" AnchorPane.leftAnchor="70.0" AnchorPane.topAnchor="87.0" />
+        <ComboBox fx:id="jcb_mese" layoutX="70.0" layoutY="47.0" prefWidth="100.0" AnchorPane.leftAnchor="70.0" AnchorPane.topAnchor="47.0" />
+        <CheckBox fx:id="jchek_all_year" layoutX="192.0" layoutY="91.0" mnemonicParsing="false" onMouseClicked="#jCheckAllYearClick" text="Tutto anno selezionato" AnchorPane.leftAnchor="190.0" AnchorPane.rightAnchor="14.0">
+            <font>
+                <Font name="Verdana" size="14.0" />
+            </font>
+        </CheckBox>
+        <Button fx:id="jb_crea_export" layoutX="14.0" layoutY="180.0" mnemonicParsing="false" onMouseClicked="#creaExportBtnClick" text="Crea export" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0">
+            <font>
+                <Font name="Verdana" size="14.0" />
+            </font>
+        </Button>
+    </children>
+</AnchorPane>

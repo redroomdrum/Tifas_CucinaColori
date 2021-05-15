@@ -7,7 +7,6 @@ import adr.beans.ADR_Trasporto;
 import cucinacolorigestione.*;
 import cucinacolorigestione.beans.Prodotto;
 import device.utils.CustomLogger;
-import device.utils.ScreenUtils;
 import frasi_rischio.FR_ShowController;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
@@ -150,6 +149,10 @@ public class InfoProdottiController implements Initializable
 		jb_storico_aperture.setVisible(false);
 		
 		jb_copia_prodotto.setVisible(copyType != null);
+		
+		if (copyType != null && copyType == 2)
+			jb_copia_prodotto.setText("Seleziona prodotto");
+		
 		jb_normative.setDisable(true);
 		jb_pericoli.setDisable(true);
 		jb_etichetta.setDisable(true);
@@ -340,24 +343,12 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 		}
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo msdsClick in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 		
@@ -386,24 +377,12 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 		}
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo prezzoClick in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 		
@@ -444,6 +423,7 @@ public class InfoProdottiController implements Initializable
 				catch (SQLException ex)
 				{
 					ex.printStackTrace();
+					CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo qtaOrdineClick in InfoProdottiController");
 					CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 				}
 			}
@@ -478,24 +458,12 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 		}
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo setADRClick in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 		
@@ -526,7 +494,7 @@ public class InfoProdottiController implements Initializable
 					+ "WHERE codice = '" + sel_row.getCodice() + "'";
 			
 			con.update(sql_update);
-			String azione = "Modifca stato prodotto " + sel_row.getCodice() + " a in produzione = " + b_res;
+			String azione = "Modifica stato prodotto " + sel_row.getCodice() + " a in produzione = " + b_res;
 			inserisciLog(azione);
 			
 			con.close();
@@ -534,6 +502,7 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo statoUtilizzoClick in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
@@ -572,6 +541,7 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo quarantenaClick in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
@@ -719,24 +689,12 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.show();
 		}
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo normativeBtnClick in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
@@ -764,24 +722,12 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 		}
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo pericoliBtnClick in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
@@ -906,6 +852,7 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciLog in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -939,6 +886,7 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo copyFile in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 			
 			return false;
@@ -982,6 +930,7 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo moveSchedaOld in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
@@ -1276,6 +1225,7 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo selColorante in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -1348,6 +1298,7 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo sceltaLotto in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return null;
@@ -1402,6 +1353,7 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo generaSeriale in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return null;
@@ -1466,24 +1418,12 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 		}
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo storicoApertureBtnClick in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
@@ -1511,24 +1451,12 @@ public class InfoProdottiController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.show();
 		}
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo editProdBtnClick in InfoProdottiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}

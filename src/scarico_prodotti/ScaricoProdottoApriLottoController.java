@@ -140,6 +140,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getNumeroScatoleDB in ScaricoProdottoApriLottoController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return -1;

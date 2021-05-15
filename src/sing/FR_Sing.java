@@ -7,6 +7,7 @@ import my.metodi.SwitchDB;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.TreeMap;
 
 /**
@@ -25,9 +26,9 @@ public class FR_Sing
 		loadListaProdotti2Frasi();
 	}
 	
-	public static FR_Sing getInstance()
+	public static FR_Sing getInstance(boolean reload)
 	{
-		if (instance == null)
+		if (instance == null || reload)
 			instance = new FR_Sing();
 		
 		return instance;
@@ -113,6 +114,18 @@ public class FR_Sing
 		return tm_dati.getOrDefault(codice + "." + fornitore, new ArrayList<>());
 	}
 	
+	public ArrayList<String> getListaProdottiByFrase(String frase)
+	{
+		ArrayList<String> al_out = new ArrayList<>();
+		
+		for (Map.Entry<String, ArrayList<FR_Frasi>> entry : tm_dati.entrySet())
+			for (FR_Frasi frasi : entry.getValue())
+				if (frasi.getCodice().equals(frase))
+					al_out.add(entry.getKey());
+		
+		return al_out;
+	}
+	
 	public ArrayList<FR_Frasi> getListaFrasiByTipo(String tipo)
 	{
 		return tm_lista_frasi.getOrDefault(tipo, new ArrayList<>());
@@ -166,10 +179,5 @@ public class FR_Sing
 		out.setTipo(to_clone.getTipo());
 		
 		return out;
-	}
-	
-	public void reload()
-	{
-		instance = new FR_Sing();
 	}
 }

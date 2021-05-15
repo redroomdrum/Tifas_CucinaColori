@@ -65,7 +65,6 @@ public class CaricaDati
 					"AND pg.codice_fornitore = ap2f.codice_fornitore " +
 					"AND pg.codice_prodotto = ap.codice " +
 					"AND ap.id_progr_cc IS NOT NULL";
-			System.out.println(sql_select);
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();

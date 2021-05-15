@@ -20,8 +20,10 @@ import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import prodotti_giac_premio.beans.PPG_GiacData;
+import prodotti_giac_premio.beans.PPG_ProdottoApertura;
 import prodotti_giac_premio.beans.PPG_ProdottoDati;
 import sing.FornitoreSing;
+import sing.ProdottiUsoCCSing;
 
 import javax.swing.*;
 import java.net.URL;
@@ -37,9 +39,12 @@ public class PPG_ShowDataTableController implements Initializable
 	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final ProdottiUsoCCSing pccSing = ProdottiUsoCCSing.getInstance(false);
 	private final Metodi met = new Metodi();
+	private ArrayList<PPG_ProdottoApertura> al_qta_aperta = new ArrayList<>();
 	private TreeMap<String, ArrayList<PPG_ProdottoDati>> tm_dati_prod = new TreeMap<>();
 	private boolean performChange = false;
+	private LocalDateTime currentTs = null;
 	
 	@FXML
 	private ComboBox<String> jcb_anno;
@@ -92,11 +97,13 @@ public class PPG_ShowDataTableController implements Initializable
 		JFrame loadingWindow = new LoadingWindow().getInitWindow();
 		Platform.runLater(() ->
 		{
+			currentTs = getCurrentTS();
 			setJCBAnno();
 			setLockedCol();
 			initTableView();
 			getDatiProdotti();
 			getGiacenzeProdotto();
+			getScatoleAperteProdotti();
 			
 			if (tm_dati_prod != null)
 				insertDatiTable();
@@ -214,9 +221,144 @@ public class PPG_ShowDataTableController implements Initializable
 		});
 	}
 	
+	private void getScatoleAperteProdotti()
+	{
+		al_qta_aperta = new ArrayList<>();
+		
+		for (Map.Entry<String, ArrayList<PPG_ProdottoDati>> entry : tm_dati_prod.entrySet())
+			for (PPG_ProdottoDati dato : entry.getValue())
+			{
+				String codice_prod = dato.getCodice();
+				String codice_fornitore = fornitoreSing.getFornitoreByNome(dato.getFornitore()).getCodice();
+				LocalDateTime max_ts = getMaxTSGiac(codice_prod, codice_fornitore, dato.getLotto());
+				
+				al_qta_aperta.add(pccSing.getScatoleAperteProd(codice_prod, codice_fornitore, dato.getLotto(),
+						(max_ts != null ? dateFunction.localDateTime2String(max_ts, "yyyy-MM-dd HH:mm:ss") : "2000-01-01 00:00:00"),
+						currentTs));
+			}
+	}
+	
+	private LocalDateTime getCurrentTS()
+	{
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql = "SELECT now()";
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql);
+			
+			con.close();
+			
+			return dateFunction.string2LocalDateTime(v_res.get(0).get("now()").split("\\.")[0], "yyyy-MM-dd HH:mm:ss");
+		}
+		catch (SQLException e)
+		{
+			return null;
+		}
+	}
+	
+	private LocalDateTime getMaxTSGiac(String codice_prodotto, String codice_fornitore, String lotto)
+	{
+		for (Map.Entry<String, ArrayList<PPG_ProdottoDati>> entry_main : tm_dati_prod.entrySet())
+			for (PPG_ProdottoDati dato : entry_main.getValue())
+				if (dato.getCodice().equals(codice_prodotto) &&
+						fornitoreSing.getFornitoreByNome(dato.getFornitore()).getCodice().equals(codice_fornitore) &&
+						dato.getLotto().equals(lotto))
+				{
+					TreeMap<LocalDate, PPG_GiacData> tm_giac = dato.getTmGiacenzaMese();
+					
+					if (tm_giac.isEmpty())
+						return dateFunction.string2LocalDateTime(jcb_anno.getSelectionModel().getSelectedItem() +
+								"-01-01 00:00:00", "yyyy-MM-dd HH:mm:ss");
+					
+					LocalDateTime max_ts = tm_giac.firstEntry().getValue().getTsInserimento();
+					
+					for (Map.Entry<LocalDate, PPG_GiacData> entry : tm_giac.entrySet())
+						if (entry.getValue().getTsInserimento().isAfter(max_ts))
+							max_ts = entry.getValue().getTsInserimento();
+					
+					return max_ts;
+				}
+		
+		return dateFunction.string2LocalDateTime(jcb_anno.getSelectionModel().getSelectedItem() +
+				"-01-01 00:00:00", "yyyy-MM-dd HH:mm:ss");
+	}
+	
+	private double getGiacPrecedente(String codice_prodotto, String codice_fornitore, String lotto)
+	{
+		ArrayList<PPG_GiacData> al_giac_prod = new ArrayList<>();
+		
+		for (Map.Entry<String, ArrayList<PPG_ProdottoDati>> entry_main : tm_dati_prod.entrySet())
+			for (PPG_ProdottoDati dato : entry_main.getValue())
+				if (dato.getCodice().equals(codice_prodotto) &&
+						fornitoreSing.getFornitoreByNome(dato.getFornitore()).getCodice().equals(codice_fornitore) &&
+						dato.getLotto().equals(lotto))
+				{
+					al_giac_prod.addAll(dato.getTmGiacenzaMese().values());
+					
+					break;
+				}
+		
+		al_giac_prod.sort(Comparator.comparing(PPG_GiacData::getTsInserimento));
+		
+		if (al_giac_prod.isEmpty())
+			return 0;
+		
+		return met.approssimaDouble(al_giac_prod.get(al_giac_prod.size() - 1).getGiacenza(), 2);
+	}
+	
 	private String getValoreGiacChecked(TableColumn.CellEditEvent<PPG_TableTRow, String> event)
 	{
+		String codice_prodotto = jt_view_data.getItems().get(event.getTablePosition().getRow()).getCodice();
+		String codice_fornitore = fornitoreSing.getFornitoreByNome(jt_view_data.getItems().get(event.getTablePosition().getRow()).getTotale()).getCodice();
+		String lotto = jt_view_data.getItems().get(event.getTablePosition().getRow()).getLotto();
+		double max_giac = getQtaAperta(codice_prodotto, codice_fornitore, lotto) + getGiacPrecedente(codice_prodotto, codice_fornitore, lotto);
+
+		
+		if (!isValoreOk(event.getNewValue()))
+		{
+			dialogCreator.showAlertDialog("Attenzione",
+					"Valore inserito non valido.\n" +
+							"Sono accettati solo numeri", "", Alert.AlertType.WARNING);
+			
+			return "";
+		}
+		
+		double giac_inserita = Double.parseDouble(event.getNewValue().replace(",", "."));
+		
+		if (giac_inserita > max_giac)
+		{
+			dialogCreator.showAlertDialog("Attenzione",
+					"Valore inserito non valido.\n" +
+							"La giacenza inserita supera la giacenza massima di " + max_giac, "", Alert.AlertType.WARNING);
+			
+			return "";
+		}
+		
 		return event.getNewValue();
+	}
+	
+	private double getQtaAperta(String codice_prodotto, String codice_fornitore, String lotto)
+	{
+		for (PPG_ProdottoApertura ppgProdottoApertura : al_qta_aperta)
+			if (ppgProdottoApertura.getCodiceProdotto().equals(codice_prodotto) && ppgProdottoApertura.getCodiceFornitore().equals(codice_fornitore) &&
+					ppgProdottoApertura.getLotto().equals(lotto))
+				return met.approssimaDouble(ppgProdottoApertura.getQta(), 2);
+		
+		return 0;
+	}
+	
+	private boolean isValoreOk(String valore)
+	{
+		try
+		{
+			Double.parseDouble(valore.replace(",", "."));
+			
+			return true;
+		}
+		catch (NumberFormatException ex)
+		{
+			return false;
+		}
 	}
 	
 	private void setJCBAnno()
@@ -226,7 +368,7 @@ public class PPG_ShowDataTableController implements Initializable
 			int min_anno = getCurrentYear();
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT MIN(data_giacenza) "
-					+ "FROM prodotti_giacenza";
+					+ "FROM prodotti_giacenza_new";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -242,14 +384,20 @@ public class PPG_ShowDataTableController implements Initializable
 			if (min_anno == getCurrentYear())
 				jcb_anno.getItems().add(Integer.toString(min_anno));
 			else
+			{
+				if (min_anno < 2020)
+					min_anno = 2020;
+				
 				for (int i = min_anno; i <= getCurrentYear(); i++)
 					jcb_anno.getItems().add(Integer.toString(i));
+			}
 			
 			jcb_anno.getSelectionModel().select(Integer.toString(getCurrentYear()));
 		}
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo setJCBAnno in PPG_ShowDataTableController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -314,7 +462,7 @@ public class PPG_ShowDataTableController implements Initializable
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.nome, f.nome, pcc.lotto " +
+			String sql_select = "SELECT ap.codice, ap.nome AS pnome, f.nome AS fnome, pcc.lotto " +
 					"FROM archivio_prodotti ap " +
 					"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
 					"INNER JOIN fornitore f ON f.codice = ap2f.codice_fornitore " +
@@ -322,15 +470,34 @@ public class PPG_ShowDataTableController implements Initializable
 					"AND ap2f.codice_fornitore = pcc.codice_fornitore " +
 					"WHERE ap.uso = 't' " +
 					"AND ap.id_progr_cc IS NULL " +
-					"AND ap.in_produzione = true " +
+					"AND ap.in_produzione = 't' " +
 					"AND ap.codice NOT LIKE 'TEMP%' " +
 					"AND pcc.data_fine IS NULL " +
-					"ORDER BY ap.codice, ap.nome, f.nome";
-			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
+					"UNION " +
+					"SELECT ap.codice, ap.nome AS pnome, f.nome AS fnome, pg.lotto " +
+					"FROM archivio_prodotti ap " +
+					"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
+					"INNER JOIN fornitore f ON f.codice = ap2f.codice_fornitore " +
+					"INNER JOIN prodotti_giacenza_new pg ON ap.codice = pg.codice_prodotto AND f.codice = pg.codice_fornitore " +
+					"WHERE ap.uso = 't' " +
+					"AND ap.id_progr_cc IS NULL " +
+					"AND ap.in_produzione = 't' " +
+					"AND ap.codice NOT LIKE 'TEMP%' " +
+					"AND pg.data_giacenza >= '" + jcb_anno.getSelectionModel().getSelectedItem() + "-01-01' " +
+					"AND pg.data_giacenza <= '" + jcb_anno.getSelectionModel().getSelectedItem() + "-12-31' " +
+					"ORDER BY codice, pnome, fnome";
+			Vector<String> v_par = new Vector<>();
+			
+			v_par.add("ap.codice");
+			v_par.add("ap.nome");
+			v_par.add("f.nome");
+			v_par.add("pcc.lotto");
+			
+			Vector<Hashtable<String, String>> al_res = con.getResult(sql_select, v_par);
 			
 			con.close();
 			
-			for (TreeMap<String, String> tm : al_res)
+			for (Hashtable<String, String> tm : al_res)
 			{
 				PPG_ProdottoDati ppg_pd = new PPG_ProdottoDati();
 				
@@ -345,6 +512,7 @@ public class PPG_ShowDataTableController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDati in PPG_ShowDataTableController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
@@ -395,7 +563,7 @@ public class PPG_ShowDataTableController implements Initializable
 					
 					for (Map.Entry<String, ArrayList<PPG_ProdottoDati>> entry : tm_dati_prod.entrySet())
 						for (PPG_ProdottoDati dato : entry.getValue())
-							if (dato.getCodice().equals(codice) && dato.getFornitore().equals(fornitore))
+							if (dato.getCodice().equals(codice) && dato.getFornitore().equals(fornitore) && dato.getLotto().equals(lotto))
 							{
 								LocalDate data_giac = dateFunction.string2LocalDate(tm.get("pg.data_giacenza"));
 								LocalDateTime ts_inserimento = dateFunction.string2LocalDateTime(
@@ -409,6 +577,7 @@ public class PPG_ShowDataTableController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzeProdotto in PPG_ShowDataTableController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex, sql_select);
 		}
 	}
@@ -613,7 +782,7 @@ public class PPG_ShowDataTableController implements Initializable
 									met.approssimaDouble(Double.parseDouble(al_valori_mesi.get(i)), 2) + ", " +
 									"'" + codice_fornitore + "'," +
 									"'" + lotto + "') " +
-									"ON CONFLICT (codice_prodotto, data_giacenza, codice_fornitore) " +
+									"ON CONFLICT (codice_prodotto, data_giacenza, codice_fornitore, lotto) " +
 									"DO UPDATE SET qta = " + al_valori_mesi.get(i);
 							
 							con.update(sql_iu);
@@ -622,9 +791,11 @@ public class PPG_ShowDataTableController implements Initializable
 				
 				con.close();
 				
+				currentTs = getCurrentTS();
 				initTableView();
 				getDatiProdotti();
 				getGiacenzeProdotto();
+				getScatoleAperteProdotti();
 				
 				if (tm_dati_prod != null)
 					insertDatiTable();
@@ -640,6 +811,7 @@ public class PPG_ShowDataTableController implements Initializable
 			catch (SQLException ex)
 			{
 				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciBtnClick in PPG_ShowDataTableController");
 				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 				loadingWindow.dispose();
 			}
@@ -679,6 +851,10 @@ public class PPG_ShowDataTableController implements Initializable
 		if (performChange)
 		{
 			initTableView();
+			
+			getDatiProdotti();
+			getGiacenzeProdotto();
+			
 			insertDatiTable();
 		}
 	}

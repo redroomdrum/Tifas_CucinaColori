@@ -200,6 +200,7 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getMinPeriodo in GIAC_ShowDataController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -257,6 +258,7 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiGiacControllo in GIAC_ShowDataController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -304,6 +306,7 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo loadPreviousData in GIAC_ShowDataController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
@@ -354,7 +357,6 @@ public class GIAC_ShowDataController implements Initializable
 						"AND pcc.data_inserimento >= '" + LocalDate.now().minusMonths(3).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 00:00:00' " +
 						"AND pcc.data_inserimento <= '" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 23:59:59' " +
 						"ORDER BY codice, nome_prod, nome";
-				System.out.println(sql_select_totale);
 				
 				Vector<String> v_par = new Vector<>();
 				
@@ -409,6 +411,7 @@ public class GIAC_ShowDataController implements Initializable
 			catch (SQLException ex)
 			{
 				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiProdotti in GIAC_ShowDataController");
 				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			}
 		}
@@ -517,6 +520,7 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzaAttuale in GIAC_ShowDataController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return 0;
@@ -709,6 +713,7 @@ public class GIAC_ShowDataController implements Initializable
 			catch (SQLException ex)
 			{
 				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciBtnClick in GIAC_ShowDataController");
 				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			}
 			

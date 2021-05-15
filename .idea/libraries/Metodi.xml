@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="Metodi">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/lib/Metodi.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

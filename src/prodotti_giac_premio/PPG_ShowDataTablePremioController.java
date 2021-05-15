@@ -159,6 +159,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiProdotti in PPG_ShowDataTablePremioController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -187,7 +188,6 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					+ "AND data_inserimento <= '" + anno + "-12-31 23:59:59' "
 					+ "GROUP BY id_prodotto, data_giac "
 					+ "ORDER BY data_giac";
-			System.out.println(sql_select);
 			Vector<String> v_par = new Vector<>();
 			
 			v_par.add("codice_prodotto");
@@ -214,7 +214,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) ex,"");
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzeProdottoPolere in PPG_ShowDataTablePremioController");
 		}
 	}
 	
@@ -247,7 +247,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 				}
 			
 			String sql_select = "SELECT codice_prodotto, data_giacenza, qta "
-					+ "FROM prodotti_giacenza "
+					+ "FROM prodotti_giacenza_new "
 					+ "WHERE codice_prodotto IN (" + s_in_prod + ") "
 					+ "AND data_giacenza >= '" + anno + "-01-01' "
 					+ "AND data_giacenza <= '" + anno + "-12-31' "
@@ -274,7 +274,6 @@ public class PPG_ShowDataTablePremioController implements Initializable
 										+ "AND data_inserimento >= '" + s_data_start + " 00:00:00' "
 										+ "AND data_inserimento <= '" + s_data_end + " 23:59:59' "
 										+ "GROUP BY id_prodotto";
-								System.out.println(sql_select_aperti);
 								Vector<Hashtable<String, String>> v_res_aperti = con.getResult(sql_select_aperti);
 								double tot_aperti = 0;
 								
@@ -291,7 +290,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog((SQLException) ex,"");
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzeProdottoLiquidi in PPG_ShowDataTablePremioController");
 		}
 	}
 	
@@ -335,7 +334,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT SUM(qta) "
-					+ "FROM prodotti_giacenza "
+					+ "FROM prodotti_giacenza_new "
 					+ "WHERE codice_prodotto = '" + codice + "' "
 					+ "AND data_giacenza = '" + mese + "' ";
 			Vector<Hashtable<String, String>> al_res = con.getResult(sql_select);
@@ -354,6 +353,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacByMeseLiquidi in PPG_ShowDataTablePremioController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		

@@ -16,14 +16,12 @@ import java.util.TreeMap;
 public class ProdottiUsoCCSing
 {
 	private static ProdottiUsoCCSing instance = null;
-	private final LocalDateTime lastUpdate;
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private ArrayList<PCC_Data> al_dati = new ArrayList<>();
 	
 	private ProdottiUsoCCSing()
 	{
-		lastUpdate = LocalDateTime.now();
 		loadDati();
 	}
 	
@@ -101,30 +99,13 @@ public class ProdottiUsoCCSing
 		}
 	}
 	
-	public boolean isLottoProdottoAperto(String codice_prodotto, String codice_fornitore, String collocazione)
-	{
-		for (PCC_Data pccData : al_dati)
-			if (pccData.getCodiceProdotto().equals(codice_prodotto) &&
-					pccData.getCodiceFornitore().equals(codice_fornitore) &&
-					pccData.getCollocazione().equals(collocazione) &&
-					pccData.getDataFine() == null)
-				return true;
-		
-		return false;
-	}
-	
-	public LocalDateTime getLastUpdate()
-	{
-		return lastUpdate;
-	}
-	
-	public ArrayList<PCC_Data> getUsoCCFiltered(String codice_prodotto, String codice_fornitore)
+	public ArrayList<PCC_Data> getUsoCCFiltered(String codice_prodotto, String codice_fornitore, String lotto)
 	{
 		ArrayList<PCC_Data> al_out = new ArrayList<>();
 		
 		for (PCC_Data data : al_dati)
-			if (data.getCodiceProdotto().equals(codice_prodotto) &&
-					data.getCodiceFornitore().equals(codice_fornitore))
+			if (data.getCodiceProdotto().equals(codice_prodotto) && data.getCodiceFornitore().equals(codice_fornitore) &&
+					data.getLotto().equals(lotto))
 				al_out.add(data);
 			
 		al_out.sort(Comparator.comparing(PCC_Data::getDataInserimento));
@@ -132,16 +113,17 @@ public class ProdottiUsoCCSing
 		return al_out;
 	}
 	
-	public PPG_ProdottoApertura getScatoleAperteProd(String codice_prodotto, String codice_fornitore,
+	public PPG_ProdottoApertura getScatoleAperteProd(String codice_prodotto, String codice_fornitore, String lotto,
 	                                                 String max_ts, LocalDateTime current_ts)
 	{
-		ArrayList<PCC_Data> al_prod_filter = getUsoCCFiltered(codice_prodotto, codice_fornitore);
+		ArrayList<PCC_Data> al_prod_filter = getUsoCCFiltered(codice_prodotto, codice_fornitore, lotto);
 		LocalDateTime ld_max_ts = dateFunction.string2LocalDateTime(max_ts, "yyyy-MM-dd HH:mm:ss");
 		PPG_ProdottoApertura out = new PPG_ProdottoApertura();
 		double sum_qta = 0d;
 		
 		out.setCodiceProdotto(codice_prodotto);
 		out.setCodiceFornitore(codice_fornitore);
+		out.setLotto(lotto);
 		
 		for (PCC_Data data : al_prod_filter)
 			if ((data.getDataInserimento().equals(ld_max_ts) || data.getDataInserimento().isAfter(ld_max_ts)) &&

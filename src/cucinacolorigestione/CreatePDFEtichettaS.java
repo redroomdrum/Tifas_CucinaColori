@@ -24,7 +24,6 @@ public class CreatePDFEtichettaS
 	
 	public String run(ArrayList<String> al)
 	{
-		System.out.println("barcode _" + al.get(0));
 		String s_barcode = al.get(0);
 		String s_codice = al.get(1);
 		String s_nome = al.get(2);

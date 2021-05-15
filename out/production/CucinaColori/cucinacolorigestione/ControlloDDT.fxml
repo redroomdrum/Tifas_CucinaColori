@@ -4,7 +4,7 @@
 <?import javafx.scene.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<AnchorPane id="AnchorPane" prefHeight="768.0" prefWidth="1645.0" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="arrivi.ControlloDDTController">
+<AnchorPane id="AnchorPane" prefHeight="768.0" prefWidth="1645.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="arrivi.ControlloDDTController">
    <children>
       <Label layoutX="14.0" layoutY="14.0" text="Controllo bolle">
          <font>

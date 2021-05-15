@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<AnchorPane prefHeight="220.0" prefWidth="350.0" xmlns="http://javafx.com/javafx/10.0.2-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="export_prodotti.EXP_ArriviFattureDDTController">
+<AnchorPane prefHeight="220.0" prefWidth="350.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="export_prodotti.EXP_ArriviFattureDDTController">
 <children>
     <Label layoutX="14.0" layoutY="14.0" text="Export fatture prodotti" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
         <font>

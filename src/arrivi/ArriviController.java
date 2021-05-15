@@ -179,8 +179,6 @@ public class ArriviController implements Initializable
 			
 			s_sql += "ORDER BY pi.data_arrivo DESC, po.data_ordine DESC, f.nome";
 			
-			System.out.println(s_sql);
-			
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
 			Vector<Hashtable<String, String>> v_res = conPG.getResult(s_sql, v_par);
 			
@@ -226,6 +224,7 @@ public class ArriviController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getListaOrdini in ArriviController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}

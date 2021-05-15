@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-
 <?import javafx.scene.control.*?>
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
-<AnchorPane id="AnchorPane" prefHeight="850.0" prefWidth="1040.0" xmlns:fx="http://javafx.com/fxml" xmlns="http://javafx.com/javafx" fx:controller="cucinacolorigestione.MagazzinoController">
+<AnchorPane id="AnchorPane" prefHeight="850.0" prefWidth="1040.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cucinacolorigestione.MagazzinoController">
    <children>
       <Button fx:id="jb_cerca" layoutX="14.0" layoutY="811.0" mnemonicParsing="false" onMouseClicked="#cercaBtnClick" prefHeight="30.0" prefWidth="150.0" text="CERCA" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="675.0">
          <font>
@@ -34,11 +33,11 @@
       <TableView fx:id="jt_view_dati" layoutX="15.0" layoutY="14.0" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="180.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
          <columns>
             <TableColumn fx:id="colCodice" editable="false" maxWidth="80.0" minWidth="80.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
-            <TableColumn fx:id="colNome" editable="false" maxWidth="310.0" minWidth="310.0" prefWidth="310.0" resizable="false" sortable="false" text="Nome" />
-            <TableColumn fx:id="colFornitore" editable="false" maxWidth="170.0" minWidth="170.0" prefWidth="170.0" resizable="false" sortable="false" text="Fornitore" />
-            <TableColumn fx:id="colGiacAttuale" editable="false" maxWidth="145.0" minWidth="145.0" prefWidth="145.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Giac. attuale" />
-            <TableColumn fx:id="colScortaMin" editable="false" maxWidth="145.0" minWidth="145.0" prefWidth="145.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Scorta min." />
-            <TableColumn fx:id="colConsumoMedio" editable="false" maxWidth="145.0" minWidth="145.0" prefWidth="145.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Consumo medio mensile" />
+            <TableColumn fx:id="colNome" editable="false" maxWidth="320.0" minWidth="320.0" prefWidth="320.0" resizable="false" sortable="false" text="Nome" />
+            <TableColumn fx:id="colFornitore" editable="false" maxWidth="200.0" minWidth="200.0" prefWidth="200.0" resizable="false" sortable="false" text="Fornitore" />
+            <TableColumn fx:id="colGiacAttuale" editable="false" maxWidth="130.0" minWidth="130.0" prefWidth="130.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Giac. attuale" />
+            <TableColumn fx:id="colScortaMin" editable="false" maxWidth="130.0" minWidth="130.0" prefWidth="130.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Scorta min." />
+            <TableColumn fx:id="colConsumoMedio" editable="false" maxWidth="130.0" minWidth="130.0" prefWidth="130.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Consumo medio mensile" />
          </columns>
       </TableView>
    </children>

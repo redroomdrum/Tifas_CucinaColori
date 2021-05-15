@@ -27,7 +27,6 @@ public class PrintEtichetta
 		boolean silentPrint = true;
 		String printerindx = "1";
 		
-		System.out.println("path: " + s_path);
 		PDDocument document = null;
 		try
 		{
@@ -35,7 +34,6 @@ public class PrintEtichetta
 			{
 				String s_file = "";
 				s_file = s_path;
-				System.out.println(s_file);
 				document = PDDocument.load(s_file);
 			}
 			catch (IOException ex)
@@ -48,10 +46,8 @@ public class PrintEtichetta
 			if (printerindx != null)
 			{
 				PrintService[] printServices = PrinterJob.lookupPrintServices();
-				System.out.println("mia: " + s_printer);
 				for (PrintService printService : printServices)
 				{
-					System.out.println(printService.getName());
 					if (printService.getName().equals(s_printer))
 					{
 						try

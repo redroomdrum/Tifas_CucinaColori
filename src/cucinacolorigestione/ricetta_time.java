@@ -94,8 +94,6 @@ public class ricetta_time extends javax.swing.JFrame {
         if(evt.getKeyCode() == 10){
             String s_code = jt_ok.getText();
             
-            System.out.println(s_code);
-            
             String s_et = "";
             
             try {
@@ -110,7 +108,6 @@ public class ricetta_time extends javax.swing.JFrame {
                 String s_sql_update = 
                         "UPDATE avanzamento SET pesata = now()"
                         + "  WHERE id_tintura = " + s_code;
-                System.out.println(s_sql_update);
                 conPG.update(s_sql_update);
                 
                 s_sql_update = 
@@ -130,14 +127,12 @@ public class ricetta_time extends javax.swing.JFrame {
                         + " and tintura_numero = " + s_barcode ;
                 
                // s_sql_codici = s_sql_codici + " and ( normativa like '%C%T%W%') ";
-                   System.out.println(s_sql_codici);     
                         
                 s_sql_codici = s_sql_codici +
                          " order by parte, fase, ordine_prod";
                 
                 
                 
-                System.out.println(s_sql_codici);
                 Vector v_par_codici = new Vector();
                 v_par_codici.add("codice");
                 
@@ -191,11 +186,6 @@ public class ricetta_time extends javax.swing.JFrame {
                             "select nome_comune " +
                             " from archivio_prodotti " +
                             " where codice = '" + s_codice + "' " ;
-                    
-                    System.out.println(s_sql_lotto_silos);
-                    System.out.println(s_sql_lotto_manuale);
-                    System.out.println(s_sql_lotto_cisterna);
-                    System.out.println(s_sql_nome_colorante);
                     
                     
                     boolean b_nome = false;

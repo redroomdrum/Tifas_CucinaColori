@@ -34,8 +34,6 @@ public class print_etichetta implements Printable
 		
 		pf = new PageFormat();
 		
-		System.out.println("STAMPA");
-		
 		Paper pap = new Paper();
 		pap.setSize(21.0 * 72 / 2.54, 29.7 * 72 / 2.54);
 		pap.setImageableArea(0, 0, pap.getWidth(), pap.getHeight());
@@ -76,8 +74,6 @@ public class print_etichetta implements Printable
 							+ " AND cc.codice_fornitore = '" + s_codice_fornitore + "'"
 							+ " AND cc.collocazione = '" + s_posizione + "' "
 							+ "ORDER BY cc.data_inserimento DESC ";
-			
-			System.out.println(s_sql);
 			
 			Vector v_par = new Vector();
 			v_par.add("nome");

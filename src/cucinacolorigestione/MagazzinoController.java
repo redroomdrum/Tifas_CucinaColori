@@ -50,6 +50,7 @@ public class MagazzinoController implements Initializable
 	public void initialize(URL url, ResourceBundle rb)
 	{
 		new AutoCompleteCBoxListener(jb_fornitore);
+		
 		setComboBoxFornitori();
 		initTableView();
 		getGiacenzaMagazzino();
@@ -99,9 +100,9 @@ public class MagazzinoController implements Initializable
 		v_par_g.add("giacenza");
 		
 		String s_sql_giacenza = "SELECT codice_prodotto, "
-				+ " sum(numero_lotti*peso_lotto) from prodotti_magazzino"
-				+ " group by codice_prodotto ";
-		System.out.println(s_sql_giacenza);
+				+ " SUM(numero_lotti*peso_lotto) FROM prodotti_magazzino"
+				+ " GROUP BY codice_prodotto "
+				+ " ORDER BY codice_prodotto";
 		Hashtable<String, String> ht_giacenza = new Hashtable<>();
 		
 		try
@@ -122,6 +123,7 @@ public class MagazzinoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzaMagazzino in MagazzinoController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
@@ -137,7 +139,7 @@ public class MagazzinoController implements Initializable
 		long millisecondiFraDueDate
 				= allaDataMilliSecondi - dallaDataMilliSecondi;
 		// conversione in giorni con la divisione intera
-		double giorniFraDueDate_DivInt = millisecondiFraDueDate / 86400000;
+		double giorniFraDueDate_DivInt = (double)millisecondiFraDueDate / 86400000;
 		
 		if (giorniFraDueDate_DivInt > 365.0)
 		{
@@ -191,11 +193,10 @@ public class MagazzinoController implements Initializable
 						+ jb_fornitore.getSelectionModel().getSelectedItem() + "' ";
 			
 			s_sql = s_sql + " GROUP BY ap.codice,ap.nome,f.nome, ap.scorta_min"
-					+ " ORDER BY f.nome, ap.nome";
+					+ " ORDER BY ap.codice, ap.nome, f.nome";
 			
 			Vector<Hashtable<String, String>> v_res = conPG.getResult(s_sql, v_par);
 			
-			System.out.println(s_sql);
 			conPG.close();
 			
 			ArrayList<MagazzinoTRow> al_data = new ArrayList<>();
@@ -250,6 +251,7 @@ public class MagazzinoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzaMagazzino in MagazzinoController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}

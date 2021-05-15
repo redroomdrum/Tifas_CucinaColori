@@ -1,7 +1,6 @@
 package cucinacolorigestione;
 
 import device.utils.CustomLogger;
-import device.utils.ScreenUtils;
 import fornitore.beans.Fornitore;
 import info_prod.InfoProdottiController;
 import javafx.event.ActionEvent;
@@ -517,19 +516,6 @@ public class NuovoProdottoController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.show();
 			
 			Stage stage = (Stage)jb_inserisci.getScene().getWindow();
@@ -539,6 +525,7 @@ public class NuovoProdottoController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciBtnClick in NuovoProdottoController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}

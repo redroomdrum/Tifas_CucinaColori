@@ -4,9 +4,9 @@
 <?import javafx.scene.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<AnchorPane prefHeight="700.0" prefWidth="740.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cucinacolorigestione.MainGuiController">
+<AnchorPane prefHeight="750.0" prefWidth="740.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="cucinacolorigestione.MainGuiController">
     <children>
-        <AnchorPane prefHeight="374.0" prefWidth="730.0" style="-fx-border-color: black;" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
+        <AnchorPane prefHeight="415.0" prefWidth="730.0" style="-fx-border-color: black;" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
             <children>
                 <Button fx:id="jb_gestione_ordini" layoutX="14.0" layoutY="14.0" mnemonicParsing="false" onMouseClicked="#gestioneOrdiniBtnClick" prefHeight="30.0" prefWidth="344.0" text="GESTIONE ORDINI" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
                     <cursor>
@@ -142,7 +142,16 @@
                     </font>
                 </Button>
 
-                <Button fx:id="jb_normative" layoutX="14.0" layoutY="14.0" mnemonicParsing="false" onMouseClicked="#normativeBtnClick" prefHeight="30.0" prefWidth="344.0" text="NORMATIVE" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="322.0">
+                <Button fx:id="jb_frasi_rischio" layoutX="14.0" layoutY="14.0" mnemonicParsing="false" onMouseClicked="#frasiRischioBtnClick" prefHeight="30.0" prefWidth="344.0" text="GESTIONE FRASI RISCHIO" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="322.0">
+                    <cursor>
+                        <Cursor fx:constant="HAND" />
+                    </cursor>
+                    <font>
+                        <Font name="Verdana" size="16.0" />
+                    </font>
+                </Button>
+
+                <Button fx:id="jb_segnalazioni" layoutX="14.0" layoutY="14.0" mnemonicParsing="false" onMouseClicked="#segnalazioniBtnClick" prefHeight="30.0" prefWidth="344.0" text="SEGNALAZIONI" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="366.0">
                     <cursor>
                         <Cursor fx:constant="HAND" />
                     </cursor>
@@ -153,12 +162,12 @@
 
             </children>
         </AnchorPane>
-        <Label layoutX="14.0" layoutY="352.0" text="Ordini da effettuare" AnchorPane.leftAnchor="5.0" AnchorPane.topAnchor="395.0">
+        <Label layoutX="14.0" layoutY="352.0" text="Ordini da effettuare" AnchorPane.leftAnchor="5.0" AnchorPane.topAnchor="430.0">
             <font>
                 <Font name="Verdana Bold" size="18.0" />
             </font>
         </Label>
-        <TableView fx:id="jt_todo_ordini" layoutX="23.0" layoutY="396.0" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="5.0" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="430.0">
+        <TableView fx:id="jt_todo_ordini" layoutX="23.0" layoutY="396.0" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="5.0" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="460.0">
          <columns>
             <TableColumn fx:id="colCodice" editable="false" maxWidth="90.0" minWidth="90.0" prefWidth="90.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
             <TableColumn fx:id="colNome" editable="false" maxWidth="420.0" minWidth="420.0" prefWidth="420.0" resizable="false" sortable="false" text="Nome" />

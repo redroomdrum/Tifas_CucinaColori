@@ -32,7 +32,7 @@ import java.util.TreeMap;
 public class FR_InserisciFrasiController implements Initializable
 {
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private final FR_Sing fr_sing = FR_Sing.getInstance();
+	private final FR_Sing fr_sing = FR_Sing.getInstance(true);
 	private final Metodi met = new Metodi();
 	private final TreeMap<String, ArrayList<FrasiRischioInsertTRow>> tm_frasi_sel = new TreeMap<>();
 	private final DialogCreator dialogCreator = DialogCreator.getInstance();
@@ -191,6 +191,7 @@ public class FR_InserisciFrasiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo salvaBtnClick in FR_InserisciFrasiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			dialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento delle frasi di rischio",

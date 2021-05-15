@@ -5,7 +5,7 @@
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<AnchorPane id="AnchorPane" prefHeight="220.0" prefWidth="380.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/8.0.171" fx:controller="export_prodotti.EXP_SceltaExportController">
+<AnchorPane id="AnchorPane" prefHeight="220.0" prefWidth="380.0" xmlns:fx="http://javafx.com/fxml" xmlns="http://javafx.com/javafx" fx:controller="export_prodotti.EXP_SceltaExportController">
    <children>
       <Label fx:id="jl_titolo" layoutX="14.0" layoutY="14.0" text="Export quantità prodotti utilizzata" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
          <font>

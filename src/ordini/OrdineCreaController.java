@@ -152,6 +152,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo fillTableEditDeleteProd in OrdineCreaController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			dialogCreator.showAlertDialog("Errore",
@@ -536,6 +537,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo updateQtaOrdine in OrdineCreaController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return false;
@@ -558,7 +560,6 @@ public class OrdineCreaController implements Initializable
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT MAX(id) "
 					+ "FROM prodotti_ordine";
-			System.out.println(sql_select);
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -574,6 +575,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getNextIdOrdine in OrdineCreaController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return null;
@@ -604,6 +606,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo insertOrdine in OrdineCreaController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return false;
@@ -666,6 +669,7 @@ public class OrdineCreaController implements Initializable
 			catch (SQLException ex)
 			{
 				ex.printStackTrace();
+				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo jtProdottiOrdineMouseClick in OrdineCreaController");
 				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 				
 				dialogCreator.showAlertDialog("Errore",
@@ -843,6 +847,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo eliminaOrdineBtnClick in OrdineCreaController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			dialogCreator.showAlertDialog("Errore",
@@ -889,6 +894,7 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo canDeleteOrdine in OrdineCreaController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
 			return false;

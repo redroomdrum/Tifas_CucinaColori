@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+<AnchorPane prefHeight="800.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="frasi_rischio.FR_GestioneController">
+   <children>
+      <Label layoutX="8.0" layoutY="14.0" text="Gestione frasi rischio" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+         <font>
+            <Font name="Verdana Bold" size="16.0" />
+         </font>
+      </Label>
+      <Label layoutX="14.0" layoutY="44.0" prefHeight="25.0" prefWidth="37.0" text="Tipo:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="50.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+      </Label>
+      <ComboBox fx:id="jcbTipoFrase" layoutX="61.0" layoutY="47.0" onAction="#jcbTipoFraseItemChange" prefHeight="25.0" prefWidth="146.0" AnchorPane.leftAnchor="60.0" AnchorPane.topAnchor="50.0" />
+      <ImageView fx:id="imgNewTipo" fitHeight="24.0" fitWidth="24.0" layoutX="212.0" layoutY="50.0" onMouseClicked="#imgNewTipoClick" pickOnBounds="true" preserveRatio="true" AnchorPane.leftAnchor="215.0" AnchorPane.topAnchor="50.0">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+         <image>
+            <Image url="@../img/add_item.png" />
+         </image>
+      </ImageView>
+      <TableView fx:id="jtViewFrasi" layoutX="14.0" layoutY="95.0" onMouseClicked="#jtViewFrasiClick" prefHeight="250.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="100.0">
+        <columns>
+          <TableColumn fx:id="colFraseCodice" editable="false" maxWidth="200.0" minWidth="200.0" prefWidth="200.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
+          <TableColumn fx:id="colFraseDescrizione" editable="false" maxWidth="650.0" minWidth="650.0" prefWidth="650.0" resizable="false" sortable="false" style="-fx-alignment: CENTER_LEFT;" text="Descrizione" />
+            <TableColumn fx:id="colFraseEdit" editable="false" maxWidth="500.0" minWidth="50.0" prefWidth="50.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" />
+            <TableColumn fx:id="colFraseDelete" editable="false" maxWidth="500.0" minWidth="50.0" prefWidth="50.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" />
+        </columns>
+      </TableView>
+      <TableView fx:id="jtViewProd" layoutX="33.0" layoutY="484.0" onMouseClicked="#jtViewProdClick" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="450.0">
+        <columns>
+          <TableColumn fx:id="colProdCodice" editable="false" maxWidth="100.0" minWidth="100.0" prefWidth="100.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
+          <TableColumn fx:id="colProdNome" editable="false" maxWidth="315.0" minWidth="315.0" prefWidth="315.0" resizable="false" sortable="false" style="-fx-alignment: CENTER_LEFT;" text="Nome" />
+            <TableColumn fx:id="colProdFornitore" editable="false" maxWidth="270.0" minWidth="270.0" prefWidth="270.0" resizable="false" sortable="false" style="-fx-alignment: CENTER_LEFT;" text="Fornitore" />
+            <TableColumn fx:id="colProdFrasi" editable="false" maxWidth="210.0" minWidth="210.0" prefWidth="210.0" resizable="false" sortable="false" style="-fx-alignment: CENTER_LEFT;" text="Lista frasi" />
+            <TableColumn fx:id="colProdEdit" editable="false" maxWidth="50.0" minWidth="50.0" prefWidth="50.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" />
+        </columns>
+      </TableView>
+      <Button fx:id="jbNew" layoutX="14.0" layoutY="413.0" mnemonicParsing="false" onMouseClicked="#jbNewClick" prefWidth="150.0" text="Nuova frase" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="360.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Separator layoutX="14.0" layoutY="464.0" prefWidth="200.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="400.0" />
+      <Label layoutX="14.0" layoutY="482.0" text="Prodotti associati" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="415.0">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+      </Label>
+   </children>
+</AnchorPane>

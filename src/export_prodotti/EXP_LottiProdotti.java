@@ -61,7 +61,6 @@ public class EXP_LottiProdotti
 					+ "AND ap.nome != '' "
 					+ "GROUP BY ap.codice, ap.nome, f.nome "
 					+ "ORDER BY ap.nome";
-			System.out.println(sql);
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql);
 			
 			if (!v_res.isEmpty())
@@ -95,6 +94,7 @@ public class EXP_LottiProdotti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiKG in EXP_LottiProdotti");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -113,7 +113,6 @@ public class EXP_LottiProdotti
 					+ "AND ap.nome != '' "
 					+ "GROUP BY ap.codice, ap.nome, f.nome, pm.lotto "
 					+ "ORDER BY ap.nome";
-			System.out.println(sql);
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql);
 			
 			if (!v_res.isEmpty())
@@ -147,6 +146,7 @@ public class EXP_LottiProdotti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDati in EXP_LottiProdotti");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 	}
@@ -259,6 +259,7 @@ public class EXP_LottiProdotti
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo creaExcel in EXP_LottiProdotti");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}

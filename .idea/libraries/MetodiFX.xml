@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="MetodiFX">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/lib/MetodiFX.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

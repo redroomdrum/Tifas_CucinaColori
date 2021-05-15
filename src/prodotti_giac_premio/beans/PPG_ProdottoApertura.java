@@ -4,6 +4,7 @@ public class PPG_ProdottoApertura
 {
 	private String codiceProdotto = "";
 	private String codiceFornitore = "";
+	private String lotto = "";
 	private Double qta = 0d;
 	
 	public String getCodiceProdotto()
@@ -34,5 +35,15 @@ public class PPG_ProdottoApertura
 	public void setQta(Double qta)
 	{
 		this.qta = qta;
+	}
+	
+	public String getLotto()
+	{
+		return lotto;
+	}
+	
+	public void setLotto(String lotto)
+	{
+		this.lotto = lotto;
 	}
 }

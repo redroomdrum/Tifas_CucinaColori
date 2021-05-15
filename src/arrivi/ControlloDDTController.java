@@ -4,7 +4,6 @@ import arrivi.beans.ControlloDDTDati;
 import arrivi.beans.ControlloDDTOrdine;
 import cucinacolorigestione.CucinaColoriGestione;
 import device.utils.CustomLogger;
-import device.utils.ScreenUtils;
 import fornitore.beans.Fornitore;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
@@ -422,19 +421,6 @@ public class ControlloDDTController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 			
 			controlloDDTSing = ControlloDDTSing.getInstance(true);
@@ -444,6 +430,7 @@ public class ControlloDDTController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo jtDDTSpecMouseClick in ControlloDDTController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
@@ -462,19 +449,6 @@ public class ControlloDDTController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 			
 			controlloDDTSing = ControlloDDTSing.getInstance(true);
@@ -484,6 +458,7 @@ public class ControlloDDTController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserimentoArriviBtnClick in ControlloDDTController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}
@@ -510,19 +485,6 @@ public class ControlloDDTController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 			
 			int id_ddt = sel_row.getIdDDT();
@@ -545,6 +507,7 @@ public class ControlloDDTController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo editDDTBtnClick in ControlloDDTController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}

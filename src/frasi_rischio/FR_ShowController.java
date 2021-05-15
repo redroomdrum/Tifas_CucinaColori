@@ -2,7 +2,6 @@ package frasi_rischio;
 
 import cucinacolorigestione.CucinaColoriGestione;
 import device.utils.CustomLogger;
-import device.utils.ScreenUtils;
 import frasi_rischio.beans.FR_Frasi;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -29,7 +28,7 @@ import java.util.ResourceBundle;
 
 public class FR_ShowController implements Initializable
 {
-	private FR_Sing sing = FR_Sing.getInstance();
+	private FR_Sing sing = FR_Sing.getInstance(false);
 	private String codice_prodotto = "";
 	private String codice_fornitore = "";
 	private final Metodi met = new Metodi();
@@ -142,23 +141,9 @@ public class FR_ShowController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 			
-			sing.reload();
-			sing = FR_Sing.getInstance();
+			sing = FR_Sing.getInstance(true);
 			
 			initTable();
 			setDatiTable();
@@ -166,6 +151,7 @@ public class FR_ShowController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo modificaBtnClick in FR_ShowController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}

@@ -3,7 +3,6 @@ package scarico_prodotti;
 import cucinacolorigestione.CucinaColoriGestione;
 import cucinacolorigestione.beans.Prodotto;
 import device.utils.CustomLogger;
-import device.utils.ScreenUtils;
 import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -315,19 +314,6 @@ public class ScaricoProdottoController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 			
 			initView();

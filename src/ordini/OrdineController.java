@@ -2,7 +2,6 @@ package ordini;
 
 import cucinacolorigestione.CucinaColoriGestione;
 import device.utils.CustomLogger;
-import device.utils.ScreenUtils;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -124,9 +123,6 @@ public class OrdineController implements Initializable
 					+ " HAVING SUM(pi.numero_lotti * pi.peso_lotto) IS NULL OR "
 					+ " SUM(pi.numero_lotti * pi.peso_lotto) <> po.qta_ordine "
 					+ " ORDER BY po.id DESC";
-			
-			System.out.println(s_sql);
-			
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
 			Vector<Hashtable<String, String>> v_res = conPG.getResult(s_sql, v_par);
 			
@@ -162,6 +158,7 @@ public class OrdineController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getListaOrdini in OrdineController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 		}
 		
@@ -202,19 +199,6 @@ public class OrdineController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 			
 			getListaOrdini();
@@ -222,6 +206,7 @@ public class OrdineController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo gestisciBtnClick in OrdineController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 		
@@ -245,19 +230,6 @@ public class OrdineController implements Initializable
 			stage_new.setScene(scene);
 			stage_new.setResizable(false);
 			stage_new.centerOnScreen();
-			
-			if (!ScreenUtils.getInstance().isFXMLWindowSizeOk(stage_new))
-			{
-				boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
-						"La finestra che si sta per aprire risulta\n" +
-								"essere di dimensioni maggiori a quelle del proprio schermo.\n" +
-								"Vuoi procedere lo stesso?",
-						"", "Si", "No");
-				
-				if (!b_res)
-					return;
-			}
-			
 			stage_new.showAndWait();
 			
 			getListaOrdini();
@@ -265,6 +237,7 @@ public class OrdineController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo nuovoBtnClick in OrdineController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
 		}
 	}

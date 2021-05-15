@@ -117,6 +117,11 @@ public class ListaProdottiSing
 		}
 	}
 	
+	public ArrayList<Prodotto> getListaProdottiInUso()
+	{
+		return prodotti_in_uso;
+	}
+	
 	public ArrayList<Prodotto> getProdottiRicerca(String s, boolean in_uso)
 	{
 		s = s.toUpperCase();

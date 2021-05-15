@@ -47,7 +47,6 @@ public class InserimentoArriviQuery
 					+ " HAVING SUM(pi.numero_lotti * pi.peso_lotto) IS NULL OR "
 					+ " SUM(pi.numero_lotti * pi.peso_lotto) <> po.qta_ordine "
 					+ " ORDER BY po.id DESC";
-			System.out.println(sql_select);
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -82,6 +81,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getListaOrdiniAperti in InserimentoArriviQuery");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 		
@@ -114,6 +114,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo insertProdottiArrivo in InserimentoArriviQuery");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return null;
@@ -121,6 +122,7 @@ public class InserimentoArriviQuery
 		catch (ParseException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo insertProdottiArrivo in InserimentoArriviQuery");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLParseExceptionLog(e,"");
 			
 			return null;
@@ -141,6 +143,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo insertProdottiIn in InserimentoArriviQuery");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
@@ -170,6 +173,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getPrezzo in InserimentoArriviQuery");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return null;
@@ -195,6 +199,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo updateQtaOrdine in InserimentoArriviQuery");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return false;
@@ -229,6 +234,7 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getQtaOrdine in InserimentoArriviQuery");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return null;

@@ -3,6 +3,7 @@ package export_prodotti;
 import device.utils.CustomLogger;
 import export_prodotti.beans.ArriviFattureDDTMapKey;
 import export_prodotti.beans.ArriviFattureDDTMapValue;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
@@ -11,6 +12,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.input.MouseEvent;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
+import metodiFX.utils.LoadingWindow;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.OpenDocument;
@@ -20,6 +22,7 @@ import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.*;
 
+import javax.swing.*;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -97,7 +100,6 @@ public class EXP_ArriviFattureDDTController implements Initializable
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			String sql_select = "SELECT MIN(ddt_data) " +
 					"FROM prodotti_arrivo";
-			System.out.println(sql_select);
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -110,6 +112,7 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getMinAnnoDDT in EXP_ArriviFattureDDTController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 			
 			return 2020;
@@ -142,20 +145,27 @@ public class EXP_ArriviFattureDDTController implements Initializable
 	@FXML
 	private void creaExportBtnClick(MouseEvent me)
 	{
-		String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-		String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
-		String sel_tipo = jcb_tipo.getSelectionModel().getSelectedItem();
-		
-		if (sel_anno == null || sel_anno.isEmpty() || sel_tipo == null || sel_tipo.isEmpty())
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
 		{
-			dialogCreator.showAlertDialog("Attenzione",
-					"Anno o tipo di export mancante",
-					"", Alert.AlertType.WARNING);
+			String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
+			String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+			String sel_tipo = jcb_tipo.getSelectionModel().getSelectedItem();
 			
-			return;
-		}
-		
-		creaExcel(getDati(sel_anno, sel_mese, sel_tipo));
+			if (sel_anno == null || sel_anno.isEmpty() || sel_tipo == null || sel_tipo.isEmpty())
+			{
+				loadingWindow.dispose();
+				dialogCreator.showAlertDialog("Attenzione",
+						"Anno o tipo di export mancante",
+						"", Alert.AlertType.WARNING);
+				
+				return;
+			}
+			
+			creaExcel(getDati(sel_anno, sel_mese, sel_tipo));
+			
+			loadingWindow.dispose();
+		});
 	}
 	
 	private TreeMap<ArriviFattureDDTMapKey, ArrayList<ArriviFattureDDTMapValue>> getDati(String anno, String mese, String tipo)
@@ -191,7 +201,6 @@ public class EXP_ArriviFattureDDTController implements Initializable
 			
 			sql_select += "GROUP BY pa.ddt_data, pa.codice_fornitore, pa.ddt_numero, pi.codice_prodotto, pi.prezzo, pi.id_arrivo, ap.nome, f.nome " +
 					"ORDER BY f.nome, pa.ddt_data, pa.ddt_numero, ap.nome";
-		    System.out.println(sql_select);
 		    Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 		    con.close();
@@ -222,6 +231,7 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDati in EXP_ArriviFattureDDTController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
 		}
 		
@@ -255,6 +265,7 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		catch (IOException e)
 		{
 			e.printStackTrace();
+			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo creaExcel in EXP_ArriviFattureDDTController");
 			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(e,"");
 		}
 	}

@@ -4,7 +4,7 @@
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
-<AnchorPane id="AnchorPane" prefHeight="700.0" prefWidth="1275.0" xmlns="http://javafx.com/javafx/10.0.2-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="arrivi.ArriviController">
+<AnchorPane id="AnchorPane" prefHeight="700.0" prefWidth="1275.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="arrivi.ArriviController">
    <children>
       <Button fx:id="jb_cerca" layoutX="14.0" layoutY="641.0" mnemonicParsing="false" onMouseClicked="#cercaBtnClick" prefWidth="144.0" text="CERCA" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0">
          <font>
