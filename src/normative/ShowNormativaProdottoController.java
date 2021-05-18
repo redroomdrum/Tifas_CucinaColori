@@ -98,7 +98,8 @@ public class ShowNormativaProdottoController implements Initializable
 					+ " AND pncv.codice_fornitore = p2o.codice_fornitore "
 					+ "LEFT JOIN prodotti_req_opzioni popz on popz.id = p2o.id_opzione "
 					+ "WHERE pncv.codice_prodotto = '" + codice_prodotto
-					+ "' AND pncv.codice_fornitore = '" + codice_fornitore + "' "
+					+ "' AND pncv.codice_fornitore = '" + codice_fornitore + "' " +
+					" AND pnorm.attivo = 't' "
 					+ "UNION ALL "
 					+ "SELECT NULL, pci.normativa, pci.data, pci.versione, NULL, NULL, pci.esito_text, pci.commenti, "
 					+ "NULL, NULL, TRUE "
