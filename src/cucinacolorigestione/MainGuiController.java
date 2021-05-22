@@ -476,8 +476,6 @@ public class MainGuiController implements Initializable
 		
 		if (sel_opz != null && !sel_opz.isEmpty())
 		{
-			AtomicReference<String> file = new AtomicReference<>("");
-			
 			switch (sel_opz)
 			{
 				case "Prodotti in uso":
@@ -485,8 +483,9 @@ public class MainGuiController implements Initializable
 					Platform.runLater(() ->
 					{
 						EXP_ProdottiUso exp_prodottiUso = new EXP_ProdottiUso();
+						String file_uso = exp_prodottiUso.run();
 						
-						file.set(exp_prodottiUso.run());
+						new OpenDocument(new File(file_uso));
 						
 						loadingUso.dispose();
 					});
@@ -496,8 +495,9 @@ public class MainGuiController implements Initializable
 					Platform.runLater(() ->
 					{
 						EXP_LottiProdotti elp = new EXP_LottiProdotti();
+						String file_lotti = elp.run(true);
 						
-						file.set(elp.run(true));
+						new OpenDocument(new File(file_lotti));
 						
 						loadingWMag.dispose();
 					});
@@ -507,8 +507,9 @@ public class MainGuiController implements Initializable
 					Platform.runLater(() ->
 					{
 						EXP_LottiProdotti elpl = new EXP_LottiProdotti();
+						String file_epl = elpl.run(false);
 						
-						file.set(elpl.run(false));
+						new OpenDocument(new File(file_epl));
 						
 						loadingWepl.dispose();
 					});
@@ -605,9 +606,6 @@ public class MainGuiController implements Initializable
 				default:
 					break;
 			}
-			
-			if (!file.get().isEmpty())
-				new OpenDocument(new File(file.get()));
 		}
 	}
 	

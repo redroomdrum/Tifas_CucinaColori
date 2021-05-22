@@ -15,6 +15,7 @@ import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import sing.FornitoreSing;
+import sing.ListaProdottiSing;
 
 import java.net.URL;
 import java.sql.SQLException;
@@ -98,10 +99,11 @@ public class MagazzinoController implements Initializable
 		Vector<String> v_par_g = new Vector<>();
 		v_par_g.add("id");
 		v_par_g.add("giacenza");
+		v_par_g.add("fornitore");
 		
 		String s_sql_giacenza = "SELECT codice_prodotto, "
-				+ " SUM(numero_lotti*peso_lotto) FROM prodotti_magazzino"
-				+ " GROUP BY codice_prodotto "
+				+ " SUM(numero_lotti*peso_lotto), codice_fornitore FROM prodotti_magazzino"
+				+ " GROUP BY codice_prodotto, codice_fornitore "
 				+ " ORDER BY codice_prodotto";
 		Hashtable<String, String> ht_giacenza = new Hashtable<>();
 		
@@ -115,9 +117,10 @@ public class MagazzinoController implements Initializable
 			for (Hashtable<String, String> ht_temp : v_res_g)
 			{
 				String s_codice = ht_temp.get("id");
+				String codice_fornitore = ht_temp.get("fornitore");
 				String s_g = ht_temp.get("giacenza");
 				
-				ht_giacenza.put(s_codice, s_g);
+				ht_giacenza.put(s_codice + ";" + codice_fornitore, s_g);
 			}
 		}
 		catch (SQLException ex)
@@ -161,10 +164,11 @@ public class MagazzinoController implements Initializable
 			v_par.add("id");
 			v_par.add("nome");
 			v_par.add("fornitore");
+			v_par.add("codice_for");
 			v_par.add("scorta minima");
 			v_par.add("consumo");
 			
-			String s_sql = "SELECT ap.codice, ap.nome, f.nome, ap.scorta_min, SUM(cc.peso_lotto)"
+			String s_sql = "SELECT ap.codice, ap.nome, f.nome, f.codice, ap.scorta_min, SUM(cc.peso_lotto)"
 					+ " FROM prodotti_uso_cc cc, archivio_prodotti ap, "
 					+ " archivio_prodotti2fornitore ap2f, fornitore f "
 					+ " WHERE ap.codice = ap2f.codice_prodotto "
@@ -192,7 +196,7 @@ public class MagazzinoController implements Initializable
 				s_sql = s_sql + " AND f.nome = '"
 						+ jb_fornitore.getSelectionModel().getSelectedItem() + "' ";
 			
-			s_sql = s_sql + " GROUP BY ap.codice,ap.nome,f.nome, ap.scorta_min"
+			s_sql = s_sql + " GROUP BY ap.codice,ap.nome,f.nome, ap.scorta_min, f.codice"
 					+ " ORDER BY ap.codice, ap.nome, f.nome";
 			
 			Vector<Hashtable<String, String>> v_res = conPG.getResult(s_sql, v_par);
@@ -204,7 +208,7 @@ public class MagazzinoController implements Initializable
 			if (!v_res.isEmpty())
 				for (Hashtable<String, String> ht_temp : v_res)
 				{
-					String s_g = ht_giacenza.get(ht_temp.get("id"));
+					String s_g = ht_giacenza.get(ht_temp.get("id") + ";" + ht_temp.get("codice_for"));
 					double i_cons_periodo = met.approssimaDouble(Double.parseDouble(ht_temp.get("consumo")), 2);
 					double d_consumo_medio = met.approssimaDouble(i_cons_periodo / d_mesi, 2);
 					int i_consumo_medio = 0;
@@ -237,12 +241,45 @@ public class MagazzinoController implements Initializable
 					mtr.setCodice(ht_temp.get("id"));
 					mtr.setNome(ht_temp.get("nome"));
 					mtr.setFornitore(ht_temp.get("fornitore"));
-					mtr.setGiacAttuale(s_g);
+					mtr.setGiacAttuale(met.approssima(Double.parseDouble(s_g), 2));
 					mtr.setScortaMin(Integer.toString(i_scorta_min));
 					mtr.setConsMedioMensile(Integer.toString(i_consumo_medio));
 					
 					al_data.add(mtr);
 				}
+			
+			for (Map.Entry<String, String> entry : ht_giacenza.entrySet())
+			{
+				String codice_prod = entry.getKey().split(";")[0];
+				String fornitore = FornitoreSing.getInstance(false).getFornitoreByCodice(entry.getKey().split(";")[1]).getNome();
+				String s_g = entry.getValue();
+				boolean trovato = false;
+				
+				for (MagazzinoTRow row : al_data)
+					if (row.getCodice().equals(codice_prod) && row.getFornitore().equals(fornitore))
+					{
+						trovato = true;
+						
+						break;
+					}
+				
+				if (!trovato)
+				{
+					
+					MagazzinoTRow mtr = new MagazzinoTRow();
+					
+					mtr.setCodice(codice_prod);
+					mtr.setNome(ListaProdottiSing.getInstance().getProdottoByCodici(codice_prod, entry.getKey().split(";")[1]).getNome());
+					mtr.setFornitore(fornitore);
+					mtr.setGiacAttuale(met.approssima(Double.parseDouble(s_g), 2));
+					mtr.setScortaMin("0");
+					mtr.setConsMedioMensile("0");
+					
+					al_data.add(mtr);
+				}
+			}
+			
+			al_data.sort(Comparator.comparing(MagazzinoTRow::getCodice).thenComparing(MagazzinoTRow::getNome).thenComparing(MagazzinoTRow::getFornitore));
 			
 			ObservableList<MagazzinoTRow> data = FXCollections.observableArrayList(al_data);
 			
