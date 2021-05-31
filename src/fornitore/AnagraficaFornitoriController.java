@@ -270,7 +270,7 @@ public class AnagraficaFornitoriController implements Initializable
 		if (codice.isEmpty() || nome.isEmpty() || mail.isEmpty())
 		{
 			dialogCreator.showAlertDialog("Attenzione",
-					"Mancano dei dati per poter procedre.\n" +
+					"Mancano dei dati per poter procedere.\n" +
 							"I dati obbligatori sono:\n" +
 							"-Codice\n" +
 							"-Nome\n" +
