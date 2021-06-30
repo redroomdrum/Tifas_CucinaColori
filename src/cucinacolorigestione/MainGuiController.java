@@ -463,7 +463,8 @@ public class MainGuiController implements Initializable
 		
 		if (userSing.getUtenteLoggato().getIdGruppo() == 3 ||
 						userSing.getUtenteLoggato().getIdGruppo() == 4 ||
-						userSing.getUtenteLoggato().getIdGruppo() == 7)
+						userSing.getUtenteLoggato().getIdGruppo() == 7 ||
+						userSing.getUtenteLoggato().getIdGruppo() == 6)
 		{
 			al_opz.add("Fatture arrivi");
 			al_opz.add("Giacenza");
