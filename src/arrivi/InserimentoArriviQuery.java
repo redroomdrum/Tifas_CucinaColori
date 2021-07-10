@@ -22,6 +22,7 @@ public class InserimentoArriviQuery
 	
 	public TreeMap<Integer, InserimentoArriviData> getListaOrdiniAperti(Fornitore fornitore)
 	{
+		//TODO: modificare per problema sul controllo delle qta ordinate con quelle arrivate (ordine 4816)
 		TreeMap<Integer, InserimentoArriviData> tm_ordini = new TreeMap<>(Collections.reverseOrder());
 		
 		try
@@ -55,6 +56,12 @@ public class InserimentoArriviQuery
 				for (Hashtable<String, String> ht_res : v_res)
 				{
 					int id_ordine = Integer.parseInt(ht_res.get("po.id"));
+					double d_qta_ordine = metodi.approssimaDouble(Double.parseDouble(ht_res.get("po.qta_ordine").replace(",", ".")), 2);
+					double d_qta_arrivata = metodi.approssimaDouble(Double.parseDouble(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)").replace(",", ".")), 2);
+					
+					if (d_qta_ordine == d_qta_arrivata)
+						continue;
+					
 					InserimentoArriviData ordiniData = tm_ordini.getOrDefault(id_ordine, new InserimentoArriviData());
 					
 					ordiniData.setIdOrdine(id_ordine);
@@ -65,14 +72,11 @@ public class InserimentoArriviQuery
 					ordiniProdotto.setCodice(ht_res.get("po.id_prodotto"));
 					ordiniProdotto.setNome(ht_res.get("ap.nome"));
 					ordiniProdotto.setFornitore(fornitore);
-					ordiniProdotto.setQtaOrdinata(metodi.approssimaDouble(
-							Double.parseDouble(ht_res.get("po.qta_ordine").replace(",", ".")), 2));
+					ordiniProdotto.setQtaOrdinata(d_qta_ordine);
 					
 					if (ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)") != null)
-						ordiniProdotto.setQtaArrivata(metodi.approssimaDouble(
-								Double.parseDouble(ht_res.get("SUM(pi.numero_lotti * pi.peso_lotto)")
-										.replace(",", ".")), 2));
-						
+						ordiniProdotto.setQtaArrivata(d_qta_arrivata);
+					
 					ordiniData.addProdotto(ordiniProdotto);
 					
 					tm_ordini.put(id_ordine, ordiniData);

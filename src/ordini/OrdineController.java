@@ -148,6 +148,9 @@ public class OrdineController implements Initializable
 					row.setQtaArrivata(Double.toString(metodi.approssimaDouble(Double.parseDouble(s_qta_a), 2)));
 					row.setDataOrdine(ht_temp.get("data"));
 					
+					if (row.getQtaOrdine().equals(row.getQtaArrivata()))
+						continue;
+					
 					al_data.add(row);
 				}
 			
