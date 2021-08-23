@@ -39,7 +39,6 @@ import java.util.TreeMap;
 
 public class FR_GestioneController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private final ListaProdottiSing listaProdottiSing = ListaProdottiSing.getInstance();
 	private FR_Sing frSing = FR_Sing.getInstance(true);
@@ -242,7 +241,7 @@ public class FR_GestioneController implements Initializable
 		
 		if (sel_pos.getColumn() == 2)
 		{
-			String descr_new = dialogCreator.showInputDialog("",
+			String descr_new = DialogCreator.showInputDialog("",
 					"Inserisci la nuova descrizione della frase", "");
 			
 			if (descr_new == null || descr_new.trim().isEmpty())
@@ -257,7 +256,7 @@ public class FR_GestioneController implements Initializable
 				if (!FR_GestioneQ.updateNotaFrase(sel_row.getCodice(), finalDescr_new))
 				{
 					loadingWindow.dispose();
-					dialogCreator.showAlertDialog("Errore",
+					DialogCreator.showAlertDialog("Errore",
 							"Errore durante la modifica della descrizione della frase selezionata",
 							"", Alert.AlertType.ERROR);
 					
@@ -272,7 +271,7 @@ public class FR_GestioneController implements Initializable
 		}
 		else if (sel_pos.getColumn() == 3)
 		{
-			Boolean b_res_del = dialogCreator.showConfirmDialog("",
+			Boolean b_res_del = DialogCreator.showConfirmDialog("",
 					"Sei sicuro di voler eliminare la frase selezionata?", "");
 			
 			if (b_res_del == null || !b_res_del)
@@ -284,7 +283,7 @@ public class FR_GestioneController implements Initializable
 				if (!FR_GestioneQ.deleteFrase(sel_row.getCodice()))
 				{
 					loadingWindow.dispose();
-					dialogCreator.showAlertDialog("Errore",
+					DialogCreator.showAlertDialog("Errore",
 							"Errore durante l'eliminazione della frase selezionata",
 							"", Alert.AlertType.ERROR);
 					
@@ -400,7 +399,7 @@ public class FR_GestioneController implements Initializable
 			if (!tm_new_frase.get("codice").trim().toUpperCase().startsWith(
 					jcbTipoFrase.getSelectionModel().getSelectedItem().replace("frase ", "").trim()))
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Il codice inserito non appartiene alla famaglia di frasi selezionate",
 						"", Alert.AlertType.WARNING);
 				
@@ -412,7 +411,7 @@ public class FR_GestioneController implements Initializable
 			for (FR_Frasi frase : al_frasi)
 				if (frase.getCodice().equals(tm_new_frase.get("codice").trim().toUpperCase()))
 				{
-					dialogCreator.showAlertDialog("Attenzione",
+					DialogCreator.showAlertDialog("Attenzione",
 							"Il codice inserito è già presente nella lista delle frasi",
 							"", Alert.AlertType.WARNING);
 					
@@ -428,7 +427,7 @@ public class FR_GestioneController implements Initializable
 				if (!b_res_insert)
 				{
 					loadingWindow.dispose();
-					dialogCreator.showAlertDialog("Errore",
+					DialogCreator.showAlertDialog("Errore",
 							"Errore durante l'inserimento della nuova frase di rischio",
 							"", Alert.AlertType.ERROR);
 					

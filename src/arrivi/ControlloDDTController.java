@@ -41,7 +41,6 @@ import java.util.ResourceBundle;
 
 public class ControlloDDTController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final Metodi metodi = new Metodi();
 	private ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(true);
@@ -380,7 +379,7 @@ public class ControlloDDTController implements Initializable
 		
 		if (!controlloDDTSing.updateControllo(sel_item.getIdDDT(), check_fattura_val))
 		{
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Errore aggiornamento stato fatture",
 					"Si è verificato un errore durante l'aggiornamento dello stato delle fatture",
 					Alert.AlertType.ERROR);

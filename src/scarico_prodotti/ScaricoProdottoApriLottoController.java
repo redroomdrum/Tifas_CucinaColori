@@ -25,7 +25,6 @@ import java.util.TreeMap;
 
 public class ScaricoProdottoApriLottoController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final Metodi metodi = new Metodi();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private String s_collocazione = "";
@@ -156,7 +155,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			
 			if (s_collocazione == null || s_collocazione.isEmpty())
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Collocazione del prodotto mancance",
 						"", Alert.AlertType.WARNING);
 				
@@ -173,7 +172,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			
 			if (i_scatole > scatole_db)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Il numero di scatole inserito supera il numero di scatole in magazzino.\n" +
 								"Numero scatole in magazzino: " + scatole_db,
 						"", Alert.AlertType.WARNING);
@@ -206,7 +205,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			
 			conPG.close();
 			
-			dialogCreator.showAlertDialog("",
+			DialogCreator.showAlertDialog("",
 					"Apertura del prodotto effettuata correttamente",
 					"", Alert.AlertType.INFORMATION);
 			

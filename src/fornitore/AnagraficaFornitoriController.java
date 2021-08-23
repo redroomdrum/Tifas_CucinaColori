@@ -22,7 +22,6 @@ import java.util.regex.Pattern;
 
 public class AnagraficaFornitoriController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	
 	@FXML
@@ -146,7 +145,7 @@ public class AnagraficaFornitoriController implements Initializable
 		
 		if (fornitore == null)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"I dati del fornitore selezionato non sono stati trovati",
 					"", Alert.AlertType.WARNING);
 			restoreAnagraficaState();
@@ -222,7 +221,7 @@ public class AnagraficaFornitoriController implements Initializable
 		{
 			if (fornitoreSing.isFornitorePresente(codice))
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Esiste già un fornitore con lo stesso codice",
 						"", Alert.AlertType.WARNING);
 				
@@ -231,7 +230,7 @@ public class AnagraficaFornitoriController implements Initializable
 			
 			if (!fornitoreSing.insertFornitore(fornitoreSave))
 			{
-				dialogCreator.showAlertDialog("Errore",
+				DialogCreator.showAlertDialog("Errore",
 						"Si è verificato un errore durante la creazione\n" +
 								"dell'anagrafica del nuovo fornitore",
 						"", Alert.AlertType.WARNING);
@@ -239,7 +238,7 @@ public class AnagraficaFornitoriController implements Initializable
 				return;
 			}
 			
-			dialogCreator.showAlertDialog("",
+			DialogCreator.showAlertDialog("",
 					"L'anagrafica del nuovo fornitore è stata inserita correttamente",
 					"", Alert.AlertType.INFORMATION);
 		}
@@ -247,7 +246,7 @@ public class AnagraficaFornitoriController implements Initializable
 		{
 			if (!fornitoreSing.updateFornitore(fornitoreSave))
 			{
-				dialogCreator.showAlertDialog("Errore",
+				DialogCreator.showAlertDialog("Errore",
 						"Si è verificato un errore durante la modifica\n" +
 								"dell'anagrafica del fornitore selezionato",
 						"", Alert.AlertType.WARNING);
@@ -255,7 +254,7 @@ public class AnagraficaFornitoriController implements Initializable
 				return;
 			}
 			
-			dialogCreator.showAlertDialog("",
+			DialogCreator.showAlertDialog("",
 					"L'anagrafica del fornitore è stata modificata correttamente",
 					"", Alert.AlertType.INFORMATION);
 		}
@@ -269,7 +268,7 @@ public class AnagraficaFornitoriController implements Initializable
 	{
 		if (codice.isEmpty() || nome.isEmpty() || mail.isEmpty())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Mancano dei dati per poter procedere.\n" +
 							"I dati obbligatori sono:\n" +
 							"-Codice\n" +
@@ -282,7 +281,7 @@ public class AnagraficaFornitoriController implements Initializable
 		
 		if (!isCodiceOk(codice))
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Codice del fornitore errato.\n" +
 							"Sono accettati solo numeri maggiori di venti milioni",
 					"", Alert.AlertType.WARNING);
@@ -293,7 +292,7 @@ public class AnagraficaFornitoriController implements Initializable
 		for (String s : mail.split(","))
 			if (!isMailOk(s))
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"La seguente mail non ha il formato corretto: " + s,
 						"", Alert.AlertType.WARNING);
 				
@@ -304,7 +303,7 @@ public class AnagraficaFornitoriController implements Initializable
 			for (String s : msds_mail.split(","))
 				if (!isMailOk(s))
 				{
-					dialogCreator.showAlertDialog("Attenzione",
+					DialogCreator.showAlertDialog("Attenzione",
 							"La seguente mail non ha il formato corretto: " + s,
 							"", Alert.AlertType.WARNING);
 					
@@ -346,7 +345,7 @@ public class AnagraficaFornitoriController implements Initializable
 		if (sel_row == null)
 			return;
 		
-		boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+		boolean b_res = DialogCreator.showConfirmDialog("Attenzione",
 				"Sei sicuro di voler eliminare il fornitore selezionato?",
 				"", "Si", "No");
 		
@@ -355,7 +354,7 @@ public class AnagraficaFornitoriController implements Initializable
 		
 		if (!fornitoreSing.deleteFornitore(sel_row.getCodice()))
 		{
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'eliminazione del fornitore selezionato",
 					"", Alert.AlertType.ERROR);
 			

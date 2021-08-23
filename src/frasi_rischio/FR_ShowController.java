@@ -32,7 +32,6 @@ public class FR_ShowController implements Initializable
 	private String codice_prodotto = "";
 	private String codice_fornitore = "";
 	private final Metodi met = new Metodi();
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	
 	@FXML
 	private Button jb_modifica;
@@ -83,7 +82,7 @@ public class FR_ShowController implements Initializable
 				codice_fornitore);
 		
 		if (al_frasi == null)
-			dialogCreator.showAlertDialog("",
+			DialogCreator.showAlertDialog("",
 					"Non sono presenti frasi di rischio associate al prodotto selezionato",
 					"", Alert.AlertType.WARNING);
 		else

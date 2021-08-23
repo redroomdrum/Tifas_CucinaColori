@@ -21,7 +21,6 @@ import java.util.TreeMap;
 
 public class EXP_SceltaExportMensileController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final Metodi met = new Metodi();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private TreeMap<String, EXP_ProdottoInfo> hm_dati = new TreeMap<>();
@@ -125,7 +124,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 					if (anno == c.get(Calendar.YEAR) && mese == (c.get(Calendar.MONTH) + 1))
 					{
 						loadingWindow.dispose();
-						dialogCreator.showAlertDialog("Attenzione",
+						DialogCreator.showAlertDialog("Attenzione",
 								"Non è possibile generare l'export dei consumi per il mese corrente",
 								"", Alert.AlertType.WARNING);
 						
@@ -157,7 +156,7 @@ public class EXP_SceltaExportMensileController implements Initializable
 				if (s_tipo == null || s_tipo.isEmpty())
 				{
 					loadingWindow.dispose();
-					dialogCreator.showAlertDialog("Attenzione",
+					DialogCreator.showAlertDialog("Attenzione",
 							"Selezionare la tipologia di export da generare",
 							"", Alert.AlertType.WARNING);
 					

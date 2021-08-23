@@ -19,9 +19,7 @@ import java.util.Calendar;
 import java.util.ResourceBundle;
 
 public class EXP_GiacenzeController implements Initializable
-{
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
-	
+{	
 	@FXML
 	private ComboBox<String> jcb_anno;
 	@FXML
@@ -89,7 +87,7 @@ public class EXP_GiacenzeController implements Initializable
 				if (anno == c.get(Calendar.YEAR) && mese == (c.get(Calendar.MONTH) + 1))
 				{
 					loadingWindow.dispose();
-					dialogCreator.showAlertDialog("Attenzione",
+					DialogCreator.showAlertDialog("Attenzione",
 							"Non è possibile generare l'export dei consumi per il mese corrente",
 							"", Alert.AlertType.WARNING);
 					

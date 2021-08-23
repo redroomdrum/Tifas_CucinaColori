@@ -44,7 +44,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class MainGuiController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final Metodi met = new Metodi();
 	private final UserSing userSing = UserSing.getInstance(false, "");
@@ -470,7 +469,7 @@ public class MainGuiController implements Initializable
 			al_opz.add("Giacenza");
 		}
 		
-		String sel_opz = dialogCreator.showChoiceDialog("",
+		String sel_opz = DialogCreator.showChoiceDialog("",
 				"Esportazione dati",
 				"Esporta il seguente report:",
 				al_opz);

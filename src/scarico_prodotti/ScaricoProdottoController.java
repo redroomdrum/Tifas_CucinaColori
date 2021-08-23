@@ -39,7 +39,6 @@ public class ScaricoProdottoController implements Initializable
 {
 	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final ArrayList<Button> al_btn_lotti = new ArrayList<>();
 	private final Metodi metodi = new Metodi();
 	private final String BK_GREEN = "#00BA65";
@@ -203,7 +202,7 @@ public class ScaricoProdottoController implements Initializable
 	
 	private void setFineLotto(String posizione)
 	{
-		boolean b_res = dialogCreator.showConfirmDialog("",
+		boolean b_res = DialogCreator.showConfirmDialog("",
 				"Sei sicuro di voler dichiarare terminato questo stock del prodotto?",
 				"", "SI", "NO");
 		
@@ -246,7 +245,7 @@ public class ScaricoProdottoController implements Initializable
 			
 			if (fornitore == null)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Il fornitore del prodotto selezionato non è stato trovato",
 						"", Alert.AlertType.WARNING);
 				
@@ -277,7 +276,7 @@ public class ScaricoProdottoController implements Initializable
 			
 			if (trovato)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Il lotto attualmente in uso ha ancora delle scatole in giacenza.\n" +
 								"Aprire una scatola dello stesso lotto in uso.", "", Alert.AlertType.WARNING);
 				

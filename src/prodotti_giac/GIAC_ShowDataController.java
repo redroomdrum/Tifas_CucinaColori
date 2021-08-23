@@ -47,7 +47,6 @@ public class GIAC_ShowDataController implements Initializable
 	private ArrayList<String> al_locked_cell = new ArrayList<>();
 	private String start_date = "";
 	private String end_date = "";
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final Metodi metodi = new Metodi();
 	
 	@FXML
@@ -666,7 +665,7 @@ public class GIAC_ShowDataController implements Initializable
 	{
 		if (!areGiacOk())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Inserire solo numeri nella colonna delle giacenze",
 					"", Alert.AlertType.WARNING);
 			

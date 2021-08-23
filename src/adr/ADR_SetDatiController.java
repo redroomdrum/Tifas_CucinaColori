@@ -26,7 +26,6 @@ public class ADR_SetDatiController implements Initializable
 {
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final SingADR adr_sing = SingADR.getInstance(false);
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private String codice_prodotto = "";
 	private String nome_prodotto = "";
 	private String fornitore_prodotto = "";
@@ -200,7 +199,7 @@ public class ADR_SetDatiController implements Initializable
 				
 				if (i_onu < 1000 || i_onu > 9999)
 				{
-					dialogCreator.showAlertDialog("Attenzione",
+					DialogCreator.showAlertDialog("Attenzione",
 							"Il campo \"numero ONU\" deve essere un numero intero di 4 cifre",
 							"", Alert.AlertType.WARNING);
 					
@@ -209,7 +208,7 @@ public class ADR_SetDatiController implements Initializable
 			}
 			catch (NumberFormatException ex)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Il campo \"numero ONU\"deve essere un numero intero di 4 cifre",
 						"", Alert.AlertType.WARNING);
 				
@@ -265,7 +264,7 @@ public class ADR_SetDatiController implements Initializable
 			ex.printStackTrace();
 			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo salvaBtnClick in ADR_SetDatiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento dei dati dell'ADR",
 					"", Alert.AlertType.ERROR);
 		}

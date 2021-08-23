@@ -33,7 +33,6 @@ import java.util.TreeMap;
 public class ResoProdottoInserisciController implements Initializable
 {
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final Metodi metodi = new Metodi();
@@ -93,7 +92,7 @@ public class ResoProdottoInserisciController implements Initializable
 		
 		if (al_prod_mag.isEmpty())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Il prodotto selezionato non ha lotti in giacenza in magazzino.\n" +
 							"Non è quindi possibile effettuare il reso del prodotto selezionato",
 					"", Alert.AlertType.WARNING);
@@ -262,7 +261,7 @@ public class ResoProdottoInserisciController implements Initializable
 	{
 		if (tm_prod == null || tm_prod.isEmpty())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Nessun prodotto selezionato",
 					"Selezionare un prodotto per poterne effettuare il reso",
 					Alert.AlertType.WARNING);
@@ -285,7 +284,7 @@ public class ResoProdottoInserisciController implements Initializable
 				s_peso_tot.isEmpty() || num_bolla_reso.isEmpty() ||
 				motivazione.isEmpty() || data_bolla_reso == null)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Compilare tutti i campi obbligatori per inserire il reso",
 					"",
 					Alert.AlertType.WARNING);
@@ -324,7 +323,7 @@ public class ResoProdottoInserisciController implements Initializable
 			if (!updateMag)
 				testo += "\n-Aggiornamento della giacenza del prodotto in magazzino";
 			
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					testo, "", Alert.AlertType.ERROR);
 		}
 	}

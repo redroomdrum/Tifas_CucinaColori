@@ -16,7 +16,6 @@ import java.util.ResourceBundle;
 
 public class ControlloDDTEditController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(false);
 	private ControlloDDTListTRow dataView = null;
@@ -60,7 +59,7 @@ public class ControlloDDTEditController implements Initializable
 		
 		if (new_ddt_num.isEmpty() || new_ddt_data == null || new_data_arrivo == null)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Alcuni campi non sono stati compilati",
 					"", Alert.AlertType.WARNING);
 			
@@ -71,7 +70,7 @@ public class ControlloDDTEditController implements Initializable
 				dateFunction.localDate2String(new_ddt_data, "yyyy-MM-dd"),
 				dateFunction.localDate2String(new_data_arrivo, "yyyy-MM-dd")))
 		{
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento dei dati del DDT selezionato",
 					"", Alert.AlertType.ERROR);
 			

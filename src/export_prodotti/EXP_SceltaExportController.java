@@ -24,7 +24,6 @@ import java.util.TreeMap;
 
 public class EXP_SceltaExportController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final Metodi met = new Metodi();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
@@ -115,7 +114,7 @@ public class EXP_SceltaExportController implements Initializable
 			if (jdc_data_inizio.getValue() == null || jdc_data_fine.getValue() == null)
 			{
 				loadingWindow.dispose();
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Date mancanti",
 						"Inserire sia la data di inizio sia la data di fine",
 						Alert.AlertType.WARNING);
@@ -129,7 +128,7 @@ public class EXP_SceltaExportController implements Initializable
 			if (d_start.isAfter(d_end))
 			{
 				loadingWindow.dispose();
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"La data di fine non può essere precedente alla data di inizio",
 						"", Alert.AlertType.WARNING);
 				

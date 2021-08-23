@@ -22,7 +22,6 @@ import java.util.ResourceBundle;
 public class MSDS_SetiDatiController implements Initializable
 {
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private String codice_prodotto = "";
 	private String codice_fornitore = "";
@@ -51,7 +50,7 @@ public class MSDS_SetiDatiController implements Initializable
 		
 		if (d_versione == null)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Data delle versione della scheda di sicurezza mancante",
 					"", Alert.AlertType.WARNING);
 			
@@ -83,7 +82,7 @@ public class MSDS_SetiDatiController implements Initializable
 			ex.printStackTrace();
 			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciBtnClick in MSDS_SetDatiController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento dei dati della scheda di sicurezza",
 					"", Alert.AlertType.ERROR);
 		}

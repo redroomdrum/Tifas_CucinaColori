@@ -30,7 +30,6 @@ import java.util.Vector;
 
 public class OrdineController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final Metodi metodi = new Metodi();
 	
@@ -181,7 +180,7 @@ public class OrdineController implements Initializable
 		
 		if (sel_row == null)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Non è stato selezionato un ordine da gestire",
 					"", Alert.AlertType.WARNING);
 			

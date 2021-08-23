@@ -27,7 +27,6 @@ import java.util.TreeMap;
 
 public class NuovoProdottoController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private NuovoProdottoSing sing = NuovoProdottoSing.getInstance(true);
@@ -129,7 +128,7 @@ public class NuovoProdottoController implements Initializable
 		
 		if (tm_prod_edit == null)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Il prodotto di cui modificare i dati non è stato trovato",
 					"", Alert.AlertType.WARNING);
 			
@@ -367,7 +366,7 @@ public class NuovoProdottoController implements Initializable
 					+ "\n\t-Classe specifica"
 					+ "\n\t-Stato fisico";
 			
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Alcuni campi obbligatori non sono stati compilati",
 					error_message,
 					Alert.AlertType.WARNING);
@@ -402,7 +401,7 @@ public class NuovoProdottoController implements Initializable
 			
 			if (b_prod_presente == null)
 			{
-				dialogCreator.showAlertDialog("Errore",
+				DialogCreator.showAlertDialog("Errore",
 						"Si è verificato un errore imprevisto",
 						"", Alert.AlertType.ERROR);
 				
@@ -411,7 +410,7 @@ public class NuovoProdottoController implements Initializable
 			
 			if (b_prod_presente)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Esiste già un prodotto con lo stesso codice o lo stesso nome per il fornitore selezionato",
 						"", Alert.AlertType.WARNING);
 				
@@ -426,7 +425,7 @@ public class NuovoProdottoController implements Initializable
 				if (!num_silos.equals(tm_prod_edit.getOrDefault("ap.id_progr_cc", "")) &&
 						!sing.isSilosLibero(Integer.parseInt(num_silos)))
 				{
-					dialogCreator.showAlertDialog("Attenzione",
+					DialogCreator.showAlertDialog("Attenzione",
 							"Il numero di silos inserito risulta essere già occupato",
 							"", Alert.AlertType.WARNING);
 					
@@ -437,7 +436,7 @@ public class NuovoProdottoController implements Initializable
 			{
 				if (!sing.isSilosLibero(Integer.parseInt(num_silos)))
 				{
-					dialogCreator.showAlertDialog("Attenzione",
+					DialogCreator.showAlertDialog("Attenzione",
 							"Il numero di silos inserito risulta essere già occupato",
 							"", Alert.AlertType.WARNING);
 					
@@ -474,7 +473,7 @@ public class NuovoProdottoController implements Initializable
 		{
 			if (!sing.updateProdotto(tm_ap, tm_ap2f, tm_prod_edit.get("ap2f.codice_fornitore")))
 			{
-				dialogCreator.showAlertDialog("Errore",
+				DialogCreator.showAlertDialog("Errore",
 						"Si è verificato un errore imprevisto durante la modifica dei dati del prodotto",
 						"", Alert.AlertType.ERROR);
 				
@@ -485,7 +484,7 @@ public class NuovoProdottoController implements Initializable
 		{
 			if (!sing.insertProdotto(tm_ap, tm_ap2f))
 			{
-				dialogCreator.showAlertDialog("Errore",
+				DialogCreator.showAlertDialog("Errore",
 						"Si è verificato un errore imprevisto durante l'inserimento del nuovo prodotto",
 						"", Alert.AlertType.ERROR);
 				
@@ -493,7 +492,7 @@ public class NuovoProdottoController implements Initializable
 			}
 		}
 		
-		dialogCreator.showAlertDialog("",
+		DialogCreator.showAlertDialog("",
 				"Prodotto " + (isModifica ? "modificato correttamente" : "inserito correttamente nella lista dei prodotti in uso"),
 				"", Alert.AlertType.INFORMATION);
 		

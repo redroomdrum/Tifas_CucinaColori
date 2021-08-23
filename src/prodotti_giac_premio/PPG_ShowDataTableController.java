@@ -36,7 +36,6 @@ public class PPG_ShowDataTableController implements Initializable
 {
 	private final ArrayList<Integer> al_locked_col = new ArrayList<>();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final ProdottiUsoCCSing pccSing = ProdottiUsoCCSing.getInstance(false);
@@ -316,7 +315,7 @@ public class PPG_ShowDataTableController implements Initializable
 		
 		if (!isValoreOk(event.getNewValue()))
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Valore inserito non valido.\n" +
 							"Sono accettati solo numeri", "", Alert.AlertType.WARNING);
 			
@@ -327,7 +326,7 @@ public class PPG_ShowDataTableController implements Initializable
 		
 		if (giac_inserita > max_giac)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Valore inserito non valido.\n" +
 							"La giacenza inserita supera la giacenza massima di " + max_giac, "", Alert.AlertType.WARNING);
 			
@@ -751,7 +750,7 @@ public class PPG_ShowDataTableController implements Initializable
 	{
 		if (!checkValoriQta())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Inserire solo numeri interi come giacenza",
 					"", Alert.AlertType.WARNING);
 			
@@ -804,7 +803,7 @@ public class PPG_ShowDataTableController implements Initializable
 				
 				loadingWindow.dispose();
 				
-				dialogCreator.showAlertDialog("",
+				DialogCreator.showAlertDialog("",
 						"Inserimento effettuato correttamente",
 						"", Alert.AlertType.INFORMATION);
 			}

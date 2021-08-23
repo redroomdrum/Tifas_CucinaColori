@@ -24,7 +24,6 @@ public class ShowNormativaProdottoController implements Initializable
 {
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final ArrayList<ProdottiReqDati> al_pr_req = new ArrayList<>();
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private String codice_prodotto = "";
 	private String codice_fornitore = "";
 	private boolean stayOpen = false;

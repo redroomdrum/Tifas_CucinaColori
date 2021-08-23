@@ -32,7 +32,6 @@ import java.util.*;
 
 public class EXP_ArriviFattureDDTController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final Metodi met = new Metodi();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
@@ -155,7 +154,7 @@ public class EXP_ArriviFattureDDTController implements Initializable
 			if (sel_anno == null || sel_anno.isEmpty() || sel_tipo == null || sel_tipo.isEmpty())
 			{
 				loadingWindow.dispose();
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Anno o tipo di export mancante",
 						"", Alert.AlertType.WARNING);
 				

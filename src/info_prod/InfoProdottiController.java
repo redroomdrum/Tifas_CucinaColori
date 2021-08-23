@@ -47,7 +47,6 @@ import java.util.*;
 
 public class InfoProdottiController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final String path_sicurezza = "\\\\192.168.1.5\\Schede\\SCHEDE DI SICUREZZA\\";
@@ -398,7 +397,7 @@ public class InfoProdottiController implements Initializable
 			return;
 		
 		int i_qta = 0;
-		String s_qta = dialogCreator.showInputDialog("",
+		String s_qta = DialogCreator.showInputDialog("",
 				"Inserisci la quantità dell'ordine (Kg.):", "");
 		
 		if (s_qta != null && s_qta.length() > 0)
@@ -429,7 +428,7 @@ public class InfoProdottiController implements Initializable
 			}
 			catch (NumberFormatException ex)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Il valore usato per impostare la quantità dell'ordine non è valido.",
 						"", Alert.AlertType.WARNING);
 			}
@@ -478,7 +477,7 @@ public class InfoProdottiController implements Initializable
 		if (sel_row == null)
 			return;
 		
-		Boolean b_res = dialogCreator.showConfirmDialogV2("",
+		Boolean b_res = DialogCreator.showConfirmDialogV2("",
 				"Selezione stato di utilizzo",
 				"Seleziona lo stato di utilizzo del prodotto",
 				"Produzione", "Prova");
@@ -517,7 +516,7 @@ public class InfoProdottiController implements Initializable
 		if (sel_row == null)
 			return;
 		
-		Boolean b_res = dialogCreator.showConfirmDialogV2("",
+		Boolean b_res = DialogCreator.showConfirmDialogV2("",
 				"Selezione stato di quarantena",
 				"Il prodotto è in quarantena?",
 				"Si", "No");
@@ -566,7 +565,7 @@ public class InfoProdottiController implements Initializable
 		if (sel_file != null)
 		{
 			if (!sel_file.getName().endsWith(".pdf") && !sel_file.getName().endsWith(".PDF"))
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Tipo file errato",
 						"Il file deve essere necessariamente un documento PDF",
 						Alert.AlertType.WARNING);
@@ -585,7 +584,7 @@ public class InfoProdottiController implements Initializable
 				
 				if (copyFile(sel_file, true))
 				{
-					dialogCreator.showAlertDialog("",
+					DialogCreator.showAlertDialog("",
 							"Scheda di sicurezza caricata correttamente",
 							"", Alert.AlertType.INFORMATION);
 					
@@ -595,7 +594,7 @@ public class InfoProdottiController implements Initializable
 					msdsClick(event);
 				}
 				else
-					dialogCreator.showAlertDialog("Errore",
+					DialogCreator.showAlertDialog("Errore",
 							"Errore durante il caricamento della scheda di sicurezza",
 							"", Alert.AlertType.ERROR);
 			}
@@ -616,7 +615,7 @@ public class InfoProdottiController implements Initializable
 		if (sel_file != null)
 		{
 			if (!sel_file.getName().endsWith(".pdf") && !sel_file.getName().endsWith(".PDF"))
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Tipo file errato",
 						"Il file deve essere necessariamente un documento PDF",
 						Alert.AlertType.WARNING);
@@ -635,7 +634,7 @@ public class InfoProdottiController implements Initializable
 				
 				if (copyFile(sel_file, false))
 				{
-					dialogCreator.showAlertDialog("",
+					DialogCreator.showAlertDialog("",
 							"Scheda tecnica caricata correttamente",
 							"", Alert.AlertType.INFORMATION);
 					
@@ -644,7 +643,7 @@ public class InfoProdottiController implements Initializable
 					inserisciLog(azione);
 				}
 				else
-					dialogCreator.showAlertDialog("Errore",
+					DialogCreator.showAlertDialog("Errore",
 							"Errore durante il caricamento della scheda tecnica",
 							"", Alert.AlertType.ERROR);
 			}
@@ -676,7 +675,7 @@ public class InfoProdottiController implements Initializable
 			
 			if (!controller.hasToStayOpen())
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Il prodotto selezionato non è presente in nessuna lista di conformità",
 						"", Alert.AlertType.WARNING);
 				
@@ -964,7 +963,7 @@ public class InfoProdottiController implements Initializable
 			if (f_sds.exists())
 				new OpenDocument(f_sds);
 			else
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"La scheda di sicurezza per il prodotto selezionato non è stata trovata",
 						"", Alert.AlertType.WARNING);
 		}
@@ -973,7 +972,7 @@ public class InfoProdottiController implements Initializable
 			if (f_st.exists())
 				new OpenDocument(f_st);
 			else
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"La scheda tecnica per il prodotto selezionato non è stata trovata",
 						"", Alert.AlertType.WARNING);
 		}
@@ -1012,7 +1011,7 @@ public class InfoProdottiController implements Initializable
 			
 			if (al_res == null || al_res.isEmpty())
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Le informazioni per il prodotto selezionato non sono disponibili",
 						"", Alert.AlertType.WARNING);
 				
@@ -1023,7 +1022,7 @@ public class InfoProdottiController implements Initializable
 			
 			if (tm == null)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Le informazioni per il prodotto selezionato non sono disponibili",
 						"", Alert.AlertType.WARNING);
 				
@@ -1278,7 +1277,7 @@ public class InfoProdottiController implements Initializable
 			
 			if (al_res_mag.isEmpty() && al_res_uso.isEmpty())
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Non sono presenti lotti di questo prodotto in magazzino.",
 						"", Alert.AlertType.WARNING);
 				
@@ -1306,7 +1305,7 @@ public class InfoProdottiController implements Initializable
 		
 		if (al_lotti.size() > 2)
 		{
-			String s = dialogCreator.showChoiceDialog("Lotto",
+			String s = DialogCreator.showChoiceDialog("Lotto",
 					"Selezione numero del lotto",
 					"Selezionare il numero del lotto",
 					al_lotti);
@@ -1367,7 +1366,7 @@ public class InfoProdottiController implements Initializable
 		
 		if (sel_row == null)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Selezionare prima un prodotto dalla lista",
 					"", Alert.AlertType.WARNING);
 			
@@ -1405,7 +1404,7 @@ public class InfoProdottiController implements Initializable
 			
 			if (!controller.areAperturePresenti())
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Il prodotto selezionato non è ancora stato aperto",
 						"", Alert.AlertType.WARNING);
 				

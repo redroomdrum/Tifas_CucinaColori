@@ -23,7 +23,6 @@ import java.util.TreeMap;
 
 public class StoricoPrezziController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private String codice_prodotto = "";
 	private String codice_fornitore = "";
@@ -102,7 +101,7 @@ public class StoricoPrezziController implements Initializable
 		
 		if (d_prezzo == null)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Data del prezzo mancante",
 					"", Alert.AlertType.WARNING);
 			
@@ -111,7 +110,7 @@ public class StoricoPrezziController implements Initializable
 		
 		if (s_prezzo.isEmpty())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Prezzo mancante",
 					"", Alert.AlertType.WARNING);
 			
@@ -128,7 +127,7 @@ public class StoricoPrezziController implements Initializable
 			
 			if (prezzo <= 0)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Il prezzo deve essere un numero maggiore di zero",
 						"", Alert.AlertType.WARNING);
 				
@@ -137,7 +136,7 @@ public class StoricoPrezziController implements Initializable
 		}
 		catch (NumberFormatException ex)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Il prezzo deve essere un numero maggiore di zero",
 					"", Alert.AlertType.WARNING);
 			
@@ -147,14 +146,14 @@ public class StoricoPrezziController implements Initializable
 		if (!StoricoPrezziQ.insertPrezzo(codice_prodotto, codice_fornitore,
 				dateFunction.localDate2String(d_prezzo, "yyyy-MM-dd"), prezzo))
 		{
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'inserimento del prezzo",
 					"", Alert.AlertType.ERROR);
 			
 			return;
 		}
 		
-		dialogCreator.showAlertDialog("",
+		DialogCreator.showAlertDialog("",
 				"Prezzo inserito correttamente",
 				"", Alert.AlertType.CONFIRMATION);
 		

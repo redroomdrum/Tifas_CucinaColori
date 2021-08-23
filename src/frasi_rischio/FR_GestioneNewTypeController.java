@@ -26,7 +26,6 @@ import java.util.ResourceBundle;
 
 public class FR_GestioneNewTypeController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final FR_Sing frSing = FR_Sing.getInstance(false);
 	
 	@FXML
@@ -121,7 +120,7 @@ public class FR_GestioneNewTypeController implements Initializable
 		
 		if (frase_tipo.isEmpty())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Il tipo di frase risulta essere mancante",
 					"", Alert.AlertType.WARNING);
 			
@@ -130,7 +129,7 @@ public class FR_GestioneNewTypeController implements Initializable
 		
 		if (!frSing.getListaFrasiByTipo("frase " + frase_tipo).isEmpty())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Esistono già delle frasi di tipo " + frase_tipo,
 					"", Alert.AlertType.WARNING);
 			
@@ -154,7 +153,7 @@ public class FR_GestioneNewTypeController implements Initializable
 							if (isCodiceFraseEsistente(row.getCodice().trim()))
 							{
 								loadingWindow.dispose();
-								dialogCreator.showAlertDialog("Attenzione",
+								DialogCreator.showAlertDialog("Attenzione",
 										"Esiste già una frase con il codice " + row.getCodice().trim(),
 										"", Alert.AlertType.WARNING);
 								
@@ -164,7 +163,7 @@ public class FR_GestioneNewTypeController implements Initializable
 							if (!FR_GestioneQ.insertNewFrase(tipo, row.getCodice().trim(), row.getDescrizione().trim()))
 							{
 								loadingWindow.dispose();
-								dialogCreator.showAlertDialog("Errore",
+								DialogCreator.showAlertDialog("Errore",
 										"Errore durante l'inserimento delle nuove frasi di rischio",
 										"", Alert.AlertType.ERROR);
 								
@@ -173,7 +172,7 @@ public class FR_GestioneNewTypeController implements Initializable
 						}
 					
 					loadingWindow.dispose();
-					dialogCreator.showAlertDialog("",
+					DialogCreator.showAlertDialog("",
 							"Frasi di rischio inserite correttamente",
 							"", Alert.AlertType.INFORMATION);
 					
@@ -181,12 +180,12 @@ public class FR_GestioneNewTypeController implements Initializable
 				});
 				break;
 			case NO_TABLE_DATA:
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Non è presente nessuna frase da porter inserire",
 						"", Alert.AlertType.WARNING);
 				break;
 			case SOME_DATA_MISSING:
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Alcuni valori sono mancanti. Sia il codice sia la descrizione della frase sono obbligatori",
 						"", Alert.AlertType.WARNING);
 				break;

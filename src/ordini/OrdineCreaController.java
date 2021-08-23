@@ -33,7 +33,6 @@ import java.util.*;
 
 public class OrdineCreaController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
@@ -155,7 +154,7 @@ public class OrdineCreaController implements Initializable
 			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo fillTableEditDeleteProd in OrdineCreaController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Errore durante il caricamento dei prodotti dell'ordine",
 					"", Alert.AlertType.ERROR);
 			
@@ -241,7 +240,7 @@ public class OrdineCreaController implements Initializable
 		
 		if (sel_row == null)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Nessun prodotto selezionato",
 					"",
 					Alert.AlertType.WARNING);
@@ -257,7 +256,7 @@ public class OrdineCreaController implements Initializable
 			
 			if (d_qta_temp <= 0)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Quantità inserita non valida",
 						"La quantità del prodotto deve essere un numero maggiore di zero",
 						Alert.AlertType.WARNING);
@@ -267,7 +266,7 @@ public class OrdineCreaController implements Initializable
 		}
 		catch (NumberFormatException ex)
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Quantità inserita non valida",
 					"La quantità del prodotto deve essere un numero maggiore di zero",
 					Alert.AlertType.WARNING);
@@ -277,7 +276,7 @@ public class OrdineCreaController implements Initializable
 		
 		if (!checkSameFornitore(sel_row.getFornitore()))
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Il fornitore del prodotto selezionato è diverso da quello dei prodotti già presenti nell'ordine",
 					"", Alert.AlertType.WARNING);
 			
@@ -286,7 +285,7 @@ public class OrdineCreaController implements Initializable
 		
 		if (isProdottoPresente(sel_row.getCodice()))
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Il prodotto selezionato è già presente nell'ordine",
 					"",
 					Alert.AlertType.WARNING);
@@ -348,7 +347,7 @@ public class OrdineCreaController implements Initializable
 	{
 		if (jt_prod_ins.getItems().isEmpty())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Non è stato inserito alcun prodotto.\nImpossibile procedere con l'ordine",
 					"", Alert.AlertType.WARNING);
 			
@@ -357,7 +356,7 @@ public class OrdineCreaController implements Initializable
 		
 		if (!checkQta())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Le quantità inserite per certi prodotti non sono valide.\n"
 							+ "Sono accettati solo nuemeri maggiori di zero",
 					"", Alert.AlertType.WARNING);
@@ -372,7 +371,7 @@ public class OrdineCreaController implements Initializable
 		
 		if (new_order_id == null)
 		{
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Errore durante la creazione dell'ordine",
 					"Si è verificato un errore durante la creazione dell'ordine",
 					Alert.AlertType.ERROR);
@@ -384,7 +383,7 @@ public class OrdineCreaController implements Initializable
 		
 		if (fornitore == null)
 		{
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Errore durante la creazione dell'ordine",
 					"Si è verificato un errore durante la creazione dell'ordine",
 					Alert.AlertType.ERROR);
@@ -399,7 +398,7 @@ public class OrdineCreaController implements Initializable
 					fornitore.getCodice(),
 					utente.getUsername()))
 			{
-				dialogCreator.showAlertDialog("Errore",
+				DialogCreator.showAlertDialog("Errore",
 						"Errore durante la creazione dell'ordine",
 						"Si è verificato un errore durante la creazione dell'ordine",
 						Alert.AlertType.ERROR);
@@ -422,7 +421,7 @@ public class OrdineCreaController implements Initializable
 			
 			if (!mailSender.sendHTMLMail(mail, "CucinaColori", "tifas"))
 			{
-				dialogCreator.showAlertDialog("Errore",
+				DialogCreator.showAlertDialog("Errore",
 						"Si è verificato un errore durante l'invio della mail dell'ordine",
 						"",
 						Alert.AlertType.ERROR);
@@ -431,7 +430,7 @@ public class OrdineCreaController implements Initializable
 			}
 		}
 		
-		dialogCreator.showAlertDialog("",
+		DialogCreator.showAlertDialog("",
 				"Ordine inserito correttamente",
 				"", Alert.AlertType.INFORMATION);
 		
@@ -444,7 +443,7 @@ public class OrdineCreaController implements Initializable
 	{
 		if (jt_prod_ins.getItems().isEmpty())
 		{
-			boolean b_res = dialogCreator.showConfirmDialog("",
+			boolean b_res = DialogCreator.showConfirmDialog("",
 					"Nessun prodotto presente nell'ordine.\n"
 							+ "Vuoi eliminare l'intero ordine?",
 					"", "Si", "No");
@@ -457,7 +456,7 @@ public class OrdineCreaController implements Initializable
 		
 		if (!checkQta())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Le quantità inserite per certi prodotti non sono valide.\n"
 							+ "Sono accettati solo nuemeri maggiori di zero",
 					"", Alert.AlertType.WARNING);
@@ -479,7 +478,7 @@ public class OrdineCreaController implements Initializable
 		
 		if (!al_no_update.isEmpty())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Non è stato possibile aggiornare alcune quantità dell'ordine",
 					"Ai seguenti prodotti non è stato possibile aggiornare la quantità ordinata:\n"
 							+ String.join("\n", al_no_update),
@@ -489,7 +488,7 @@ public class OrdineCreaController implements Initializable
 			return;
 		}
 		
-		dialogCreator.showAlertDialog("",
+		DialogCreator.showAlertDialog("",
 				"Ordine modificato correttamente",
 				"", Alert.AlertType.INFORMATION);
 		
@@ -647,7 +646,7 @@ public class OrdineCreaController implements Initializable
 		{
 			if (!canDeleteOrdine(row_sel.getCodice(), fornitoreSing.getFornitoreByNome(row_sel.getFornitore()).getCodice()))
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Non è possibile cancellare il prodotto selezionato dall'ordine\nin quanto è già stato registrato un suo arrivo",
 						"", Alert.AlertType.WARNING);
 				
@@ -672,7 +671,7 @@ public class OrdineCreaController implements Initializable
 				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo jtProdottiOrdineMouseClick in OrdineCreaController");
 				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 				
-				dialogCreator.showAlertDialog("Errore",
+				DialogCreator.showAlertDialog("Errore",
 						"Errore eliminazione prodotto",
 						"Si è verificato un errore durante l'eliminazione del prodotto per l'ordine selezionato",
 						Alert.AlertType.ERROR);
@@ -818,14 +817,14 @@ public class OrdineCreaController implements Initializable
 	{
 		if (!canDeleteOrdine(null, null))
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Non è possibile cancellare l'intero ordine in quanto\nè già stato registrato un arrivo per uno dei prodotti presenti",
 					"", Alert.AlertType.WARNING);
 			
 			return;
 		}
 		
-		boolean b_res = dialogCreator.showConfirmDialogV2("",
+		boolean b_res = DialogCreator.showConfirmDialogV2("",
 				"Sei sicuro di voler eliminare tutto l'ordine selezionato?",
 				"",
 				"Si",
@@ -850,7 +849,7 @@ public class OrdineCreaController implements Initializable
 			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo eliminaOrdineBtnClick in OrdineCreaController");
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
 			
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Errore eliminazione ordine",
 					"Si è verificato un errore durante l'eliminazione dell'ordine selezionato",
 					Alert.AlertType.ERROR);
@@ -858,7 +857,7 @@ public class OrdineCreaController implements Initializable
 			return;
 		}
 		
-		dialogCreator.showAlertDialog("",
+		DialogCreator.showAlertDialog("",
 				"Ordine " + id_ordine_del + " eliminato correttamente",
 				"", Alert.AlertType.INFORMATION);
 		

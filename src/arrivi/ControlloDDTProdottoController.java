@@ -20,7 +20,6 @@ import java.util.ResourceBundle;
 
 public class ControlloDDTProdottoController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(false);
 	private ControlloDDTSpecTRow dataView = null;
@@ -88,7 +87,7 @@ public class ControlloDDTProdottoController implements Initializable
 			}
 			catch (NumberFormatException e)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"La nuova quantità dell'ordine deve essere un numero",
 						"", Alert.AlertType.WARNING);
 				
@@ -99,7 +98,7 @@ public class ControlloDDTProdottoController implements Initializable
 					fornitore.getCodice(), dataView.getNumOrdine(),
 					Double.toString(metodi.approssimaDouble(Double.parseDouble(qta_ordine), 2)), id_arrivo))
 			{
-				dialogCreator.showAlertDialog("Errore",
+				DialogCreator.showAlertDialog("Errore",
 						"Si è verificato un errore durante la modifica dei dati dell'arrivo selezionato",
 						"", Alert.AlertType.ERROR);
 				
@@ -115,14 +114,14 @@ public class ControlloDDTProdottoController implements Initializable
 			}
 			catch (NumberFormatException ex)
 			{
-				dialogCreator.showAlertDialog("Attenzione",
+				DialogCreator.showAlertDialog("Attenzione",
 						"Il nuovo valore del prezzo deve essere un numero",
 						"", Alert.AlertType.WARNING);
 				
 				return;
 			}
 			
-			boolean b_res = dialogCreator.showConfirmDialog("",
+			boolean b_res = DialogCreator.showConfirmDialog("",
 					"Vuoi rendere definitivo il prezzo inserito?",
 					"", "Si", "No");
 			boolean res_modifica = true;
@@ -136,7 +135,7 @@ public class ControlloDDTProdottoController implements Initializable
 			
 			if (!res_modifica)
 			{
-				dialogCreator.showAlertDialog("Errore",
+				DialogCreator.showAlertDialog("Errore",
 						"Si è verificato un errore durante l'aggiornamento del prezzo del prodotto selezionato",
 						"", Alert.AlertType.ERROR);
 				

@@ -35,7 +35,6 @@ import java.util.ResourceBundle;
 
 public class DocumentiProdottiController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final MSDS_Sing sing = MSDS_Sing.getInstance(false);
 	private ArrayList<ProdottoScheda> al_schede = new ArrayList<>();
@@ -162,7 +161,7 @@ public class DocumentiProdottiController implements Initializable
 		if (sel_row == null)
 			return;
 		
-		boolean b_res = dialogCreator.showConfirmDialog("",
+		boolean b_res = DialogCreator.showConfirmDialog("",
 				"Vuoi visualizzare le informazioni del prodotto selezionato?",
 				"",
 				"Si",

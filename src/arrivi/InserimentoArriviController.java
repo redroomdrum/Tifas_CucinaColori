@@ -28,7 +28,6 @@ import java.util.*;
 
 public class InserimentoArriviController implements Initializable
 {
-	private final DialogCreator dialogCreator = DialogCreator.getInstance();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private final Metodi metodi = new Metodi();
@@ -250,7 +249,7 @@ public class InserimentoArriviController implements Initializable
 		
 		if (lotto.isEmpty() || num_lotti.isEmpty() || peso_lotto.isEmpty())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Dati mancanti\nCompilare tutti campi presenti per poter procedere",
 					"", Alert.AlertType.WARNING);
 			
@@ -259,7 +258,7 @@ public class InserimentoArriviController implements Initializable
 		
 		if (!isNumberOk(num_lotti))
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Formato numero di scatole errato\nIl numero di scatole deve essre un numero intero maggiore di zero ",
 					"", Alert.AlertType.WARNING);
 			
@@ -268,7 +267,7 @@ public class InserimentoArriviController implements Initializable
 		
 		if (!isNumberOkDouble(peso_lotto))
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Formato peso scatola errato\nIl peso della scatola deve essre un numero maggiore di zero ",
 					"", Alert.AlertType.WARNING);
 			
@@ -289,7 +288,7 @@ public class InserimentoArriviController implements Initializable
 		
 		if (qta_inserita > qta_max_insert && !jb_rimuovi_arrivo.isVisible())
 		{
-			boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+			boolean b_res = DialogCreator.showConfirmDialog("Attenzione",
 					"Quantità inserita maggiore della quantià dell'ordine\n" +
 							"Vuoi aggiornare la quantità dell'ordine selezionato?",
 					"", "Si", "No");
@@ -304,7 +303,7 @@ public class InserimentoArriviController implements Initializable
 						ordiniApertiTRow.getCodiceProdotto(),
 						fornitore.getCodice()))
 				{
-					dialogCreator.showAlertDialog("Errore",
+					DialogCreator.showAlertDialog("Errore",
 							"Si è verificato un errore durante l'aggiornamento della quantità dell'ordine selezionato",
 							"", Alert.AlertType.ERROR);
 					
@@ -366,7 +365,7 @@ public class InserimentoArriviController implements Initializable
 		
 		if (qta_ordine_ins > qta_ordine_db)
 		{
-			boolean b_res = dialogCreator.showConfirmDialog("Attenzione",
+			boolean b_res = DialogCreator.showConfirmDialog("Attenzione",
 					"Quantità inserita maggiore della quantià dell'ordine\n" +
 							"Vuoi aggiornare la quantità dell'ordine selezionato?",
 					"", "Si", "No");
@@ -381,7 +380,7 @@ public class InserimentoArriviController implements Initializable
 						ordiniApertiTRow.getCodiceProdotto(),
 						fornitore.getCodice()))
 				{
-					dialogCreator.showAlertDialog("Errore",
+					DialogCreator.showAlertDialog("Errore",
 							"Si è verificato un errore durante l'aggiornamento della quantità dell'ordine selezionato",
 							"", Alert.AlertType.ERROR);
 					
@@ -429,7 +428,7 @@ public class InserimentoArriviController implements Initializable
 	{
 		if (num_ddt.isEmpty() || ld_data_ddt == null || ld_data_ins == null || al_prod.isEmpty())
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Per poter procedere con l'inserimento dell'arrivo è necessario compilare tutti i campi",
 					"", Alert.AlertType.WARNING);
 			
@@ -438,7 +437,7 @@ public class InserimentoArriviController implements Initializable
 		
 		if (!isDataOk(ld_data_ddt) || !isDataOk(ld_data_ins))
 		{
-			dialogCreator.showAlertDialog("Attenzione",
+			DialogCreator.showAlertDialog("Attenzione",
 					"Le date non devono essere successive alla data ordierna",
 					"", Alert.AlertType.WARNING);
 			
@@ -447,7 +446,7 @@ public class InserimentoArriviController implements Initializable
 		
 		if (fornitoreSing.getFornitoreByNome(jcb_fornitore.getSelectionModel().getSelectedItem()) == null)
 		{
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'inserimento dell'arrivo per l'ordine selezionato",
 					"", Alert.AlertType.ERROR);
 			
@@ -479,7 +478,7 @@ public class InserimentoArriviController implements Initializable
 		
 		if (id_arrivo == null)
 		{
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'inserimento dell'arrivo per l'ordine selezionato",
 					"", Alert.AlertType.ERROR);
 			
@@ -517,7 +516,7 @@ public class InserimentoArriviController implements Initializable
 		
 		if (!ordiniQuery.insertProdottiIn(al_insert))
 		{
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'inserimento dell'arrivo per l'ordine selezionato",
 					"", Alert.AlertType.ERROR);
 			
@@ -542,11 +541,11 @@ public class InserimentoArriviController implements Initializable
 			}
 		
 		if (b_res_update)
-			dialogCreator.showAlertDialog("",
+			DialogCreator.showAlertDialog("",
 					"L'arrivo per l'ordine selezionato è stato inserito correttamente",
 					"", Alert.AlertType.INFORMATION);
 		else
-			dialogCreator.showAlertDialog("Errore",
+			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento della quantità degli ordini",
 					"", Alert.AlertType.ERROR);
 		
