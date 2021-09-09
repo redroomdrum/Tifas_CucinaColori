@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.Font?>
-<AnchorPane id="AnchorPane" prefHeight="600.0" prefWidth="1080.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="ordini.OrdineController">
+<?import javafx.scene.text.*?>
+
+<AnchorPane id="AnchorPane" prefHeight="600.0" prefWidth="1080.0" xmlns="http://javafx.com/javafx/11.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ordini.OrdineController">
    <children>
       <Button fx:id="jb_aggiorna" layoutX="14.0" layoutY="561.0" mnemonicParsing="false" onMouseClicked="#aggiornaBtnClick" prefHeight="30.0" prefWidth="170.0" text="Aggiorna" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0">
          <font>
@@ -38,7 +39,7 @@
             <TableColumn fx:id="colFornitore" editable="false" maxWidth="220.0" minWidth="220.0" prefWidth="220.0" resizable="false" sortable="false" text="Fornitore" />
             <TableColumn fx:id="colQtaOrdine" editable="false" maxWidth="80.0" minWidth="80.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Ordinato" />
             <TableColumn fx:id="colQtaArrivata" editable="false" maxWidth="80.0" minWidth="80.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Arrivato" />
-            <TableColumn fx:id="colDataOrdine" editable="false" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Data arrivi" />
+            <TableColumn fx:id="colDataOrdine" editable="false" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Data ordine" />
          </columns>
       </TableView>
    </children>
