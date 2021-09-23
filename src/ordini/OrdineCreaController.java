@@ -703,9 +703,9 @@ public class OrdineCreaController implements Initializable
 			testo += "<br/>" + note + "<br/>";
 		
 		testo += "</p><br/>"
-				+ "<b>ATTENZIONE:</b> Si richiede cortesemente, fino a nuove disposizioni, di non consegnare la merce il venerd&igrave; "
+				/*+ "<b>ATTENZIONE:</b> Si richiede cortesemente, fino a nuove disposizioni, di non consegnare la merce il venerd&igrave; "
 				+ "in quanto l'azienda rimarr&agrave; chiusa."
-				+ "<br/>"
+				+ "<br/>"*/
 				+ "<br/>"
 				+ "<b>CONDIZIONI DI FORNITURA - CONFORMIT&Agrave; DEI PRODOTTI</b><br/>"
 				+ "<p>Con la consegna dei prodotti oggetto del presente ordine, confermate che gli stessi "
