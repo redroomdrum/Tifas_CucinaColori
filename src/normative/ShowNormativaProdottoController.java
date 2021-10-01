@@ -11,6 +11,8 @@ import jfx_table_row.NormativaProdottoTRow;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import normative.beans.ProdottiReqDati;
 
 import java.net.URL;
@@ -80,31 +82,31 @@ public class ShowNormativaProdottoController implements Initializable
 	private boolean getDati()
 	{
 		boolean out = false;
+		String s_sql_select = ""
+				+ "SELECT pnorm.id, pnorm.nome, pnorm.anno, "
+				+ "pnorm.versione, pc.valore, pval.valore, pval.testo, "
+				+ " popz.valore, pval.id, pc.id, pnorm.attivo  "
+				+ "FROM prodotti_req_ncv pncv "
+				+ "INNER JOIN prodotti_req_normativa pnorm ON pnorm.id = pncv.id_normativa "
+				+ "INNER JOIN prodotti_req_classe pc ON pncv.id_classe = pc.id "
+				+ "INNER JOIN prodotti_req_valori pval ON pncv.id_valore = pval.id "
+				+ "LEFT JOIN prodotti_req_prod2opz p2o ON pncv.id_normativa = p2o.id_normativa "
+				+ "AND pncv.id_classe = p2o.id_classe AND pncv.codice_prodotto = p2o.codice_prodotto  "
+				+ " AND pncv.codice_fornitore = p2o.codice_fornitore "
+				+ "LEFT JOIN prodotti_req_opzioni popz on popz.id = p2o.id_opzione "
+				+ "WHERE pncv.codice_prodotto = '" + codice_prodotto
+				+ "' AND pncv.codice_fornitore = '" + codice_fornitore + "' " +
+				" AND pnorm.attivo = 't' "
+				+ "UNION ALL "
+				+ "SELECT NULL, pci.normativa, pci.data, pci.versione, NULL, NULL, pci.esito_text, pci.commenti, "
+				+ "NULL, NULL, TRUE "
+				+ "FROM prodotti2controllo_icea pci "
+				+ "WHERE pci.codice_prodotto = '" + codice_prodotto
+				+ "' AND pci.codice_fornitore = '" + codice_fornitore + "'";
 		
 		try
 		{
 			ConnessionePG con = new my.metodi.ConnessionePG(dbTifas);
-			String s_sql_select = ""
-					+ "SELECT pnorm.id, pnorm.nome, pnorm.anno, "
-					+ "pnorm.versione, pc.valore, pval.valore, pval.testo, "
-					+ " popz.valore, pval.id, pc.id, pnorm.attivo  "
-					+ "FROM prodotti_req_ncv pncv "
-					+ "INNER JOIN prodotti_req_normativa pnorm ON pnorm.id = pncv.id_normativa "
-					+ "INNER JOIN prodotti_req_classe pc ON pncv.id_classe = pc.id "
-					+ "INNER JOIN prodotti_req_valori pval ON pncv.id_valore = pval.id "
-					+ "LEFT JOIN prodotti_req_prod2opz p2o ON pncv.id_normativa = p2o.id_normativa "
-					+ "AND pncv.id_classe = p2o.id_classe AND pncv.codice_prodotto = p2o.codice_prodotto  "
-					+ " AND pncv.codice_fornitore = p2o.codice_fornitore "
-					+ "LEFT JOIN prodotti_req_opzioni popz on popz.id = p2o.id_opzione "
-					+ "WHERE pncv.codice_prodotto = '" + codice_prodotto
-					+ "' AND pncv.codice_fornitore = '" + codice_fornitore + "' " +
-					" AND pnorm.attivo = 't' "
-					+ "UNION ALL "
-					+ "SELECT NULL, pci.normativa, pci.data, pci.versione, NULL, NULL, pci.esito_text, pci.commenti, "
-					+ "NULL, NULL, TRUE "
-					+ "FROM prodotti2controllo_icea pci "
-					+ "WHERE pci.codice_prodotto = '" + codice_prodotto
-					+ "' AND pci.codice_fornitore = '" + codice_fornitore + "'";
 			Vector<Hashtable<String, String>> v_res = con.getResult(s_sql_select);
 			con.close();
 			
@@ -197,8 +199,8 @@ public class ShowNormativaProdottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDati in ShowNormativaProdottoController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			NetLogger.getInstance().addLogString("Errore nel metodo getDati in ShowNormativaProdottoController");
+			NetLogger.getInstance().addExceptionLogString(LogType.SQL_EXC, ex, s_sql_select);
 		}
 		
 		return out;

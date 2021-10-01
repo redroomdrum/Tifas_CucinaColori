@@ -9,6 +9,8 @@ import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.sql.SQLException;
 import java.text.ParseException;
@@ -19,34 +21,35 @@ public class InserimentoArriviQuery
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final Metodi metodi = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	
 	public TreeMap<Integer, InserimentoArriviData> getListaOrdiniAperti(Fornitore fornitore)
 	{
 		TreeMap<Integer, InserimentoArriviData> tm_ordini = new TreeMap<>(Collections.reverseOrder());
+		String sql_select = "SELECT  po.id, po.id_prodotto, ap.nome, f.nome, "
+				+ " po.data_ordine, po.qta_ordine, "
+				+ " SUM(pi.numero_lotti * pi.peso_lotto) "
+				+ " FROM prodotti_ordine po "
+				+ " LEFT JOIN prodotti_in pi "
+				+ " ON pi.codice_prodotto = po.id_prodotto "
+				+ " AND po.id = pi.id_ordine "
+				+ " AND pi.codice_fornitore = po.codice_fornitore "
+				+ " INNER JOIN archivio_prodotti ap ON ap.codice = po.id_prodotto "
+				+ " INNER JOIN archivio_prodotti2fornitore ap2f ON ap2f.codice_prodotto = ap.codice "
+				+ " AND ap2f.codice_fornitore = po.codice_fornitore "
+				+ " INNER JOIN fornitore f  ON ap2f.codice_fornitore = f.codice "
+				+ " WHERE po.stato = 't' "
+				+ " AND po.codice_fornitore = '" + fornitore.getCodice() + "' "
+				+ " AND po.attivo = 't' "
+				+ " GROUP BY po.id, po.id_prodotto,po.qta_ordine,po.qta_arrivo,  "
+				+ " ap.nome,po.data_ordine,f.nome"
+				+ " HAVING SUM(pi.numero_lotti * pi.peso_lotto) IS NULL OR "
+				+ " SUM(pi.numero_lotti * pi.peso_lotto) <> po.qta_ordine "
+				+ " ORDER BY po.id DESC";
 		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT  po.id, po.id_prodotto, ap.nome, f.nome, "
-					+ " po.data_ordine, po.qta_ordine, "
-					+ " SUM(pi.numero_lotti * pi.peso_lotto) "
-					+ " FROM prodotti_ordine po "
-					+ " LEFT JOIN prodotti_in pi "
-					+ " ON pi.codice_prodotto = po.id_prodotto "
-					+ " AND po.id = pi.id_ordine "
-					+ " AND pi.codice_fornitore = po.codice_fornitore "
-					+ " INNER JOIN archivio_prodotti ap ON ap.codice = po.id_prodotto "
-					+ " INNER JOIN archivio_prodotti2fornitore ap2f ON ap2f.codice_prodotto = ap.codice "
-					+ " AND ap2f.codice_fornitore = po.codice_fornitore "
-					+ " INNER JOIN fornitore f  ON ap2f.codice_fornitore = f.codice "
-					+ " WHERE po.stato = 't' "
-					+ " AND po.codice_fornitore = '" + fornitore.getCodice() + "' "
-					+ " AND po.attivo = 't' "
-					+ " GROUP BY po.id, po.id_prodotto,po.qta_ordine,po.qta_arrivo,  "
-					+ " ap.nome,po.data_ordine,f.nome"
-					+ " HAVING SUM(pi.numero_lotti * pi.peso_lotto) IS NULL OR "
-					+ " SUM(pi.numero_lotti * pi.peso_lotto) <> po.qta_ordine "
-					+ " ORDER BY po.id DESC";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -85,8 +88,8 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getListaOrdiniAperti in InserimentoArriviQuery");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo getListaOrdiniAperti in InserimentoArriviQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 		}
 		
 		return tm_ordini;
@@ -106,7 +109,7 @@ public class InserimentoArriviQuery
 			tm_insert.put("codice_fornitore", codice_fornitore);
 			tm_insert.put("utente_inserimento", UserSing.getInstance(false, "").getUtenteLoggato().getUsername());
 
-			if (tm_insert.isEmpty() == false)
+			if (!rif_fornitore.isEmpty())
 				tm_insert.put("rif_fornitore", rif_fornitore);
 
 			int id_arrivo = con.insertAlSequence(tm_insert, "prodotti_arrivo", "prodotti_arrivo_id_seq");
@@ -115,19 +118,15 @@ public class InserimentoArriviQuery
 			
 			return id_arrivo;
 		}
-		catch (SQLException e)
+		catch (SQLException | ParseException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo insertProdottiArrivo in InserimentoArriviQuery");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo insertProdottiArrivo in InserimentoArriviQuery");
 			
-			return null;
-		}
-		catch (ParseException e)
-		{
-			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo insertProdottiArrivo in InserimentoArriviQuery");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLParseExceptionLog(e,"");
+			if (e instanceof SQLException)
+				netLogger.addExceptionLogString(LogType.SQL_EXC, e, "");
+			else
+				netLogger.addExceptionLogString(LogType.SQL_PARSE_EXC, e, "");
 			
 			return null;
 		}
@@ -147,8 +146,8 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo insertProdottiIn in InserimentoArriviQuery");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo insertProdottiIn in InserimentoArriviQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, "");
 			
 			return false;
 		}
@@ -156,15 +155,16 @@ public class InserimentoArriviQuery
 	
 	public String getPrezzo(String codice_prodotto, String codice_fornitore, String data_arrivo)
 	{
+		String sql_select = "SELECT prezzo "
+				+ "FROM archivio_prezzi "
+				+ "WHERE codice = '" + codice_prodotto + "' "
+				+ "AND codice_fornitore = '" + codice_fornitore + "' "
+				+ "AND data <= '" + data_arrivo + "' "
+				+ "ORDER BY data DESC";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT prezzo "
-					+ "FROM archivio_prezzi "
-					+ "WHERE codice = '" + codice_prodotto + "' "
-					+ "AND codice_fornitore = '" + codice_fornitore + "' "
-					+ "AND data <= '" + data_arrivo + "' "
-					+ "ORDER BY data DESC";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -177,8 +177,8 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getPrezzo in InserimentoArriviQuery");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo getPrezzo in InserimentoArriviQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 			
 			return null;
 		}
@@ -186,14 +186,15 @@ public class InserimentoArriviQuery
 	
 	public boolean updateQtaOrdine(int id_ordine, double new_qta, String codice_prodotto, String codice_fornitore)
 	{
+		String sql_update = "UPDATE prodotti_ordine "
+				+ "SET qta_ordine = " + metodi.approssimaDouble(new_qta, 2) + " "
+				+ "WHERE id = " + id_ordine + " "
+				+ "AND id_prodotto = '" + codice_prodotto + "' "
+				+ "AND codice_fornitore = '" + codice_fornitore + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE prodotti_ordine "
-					+ "SET qta_ordine = " + metodi.approssimaDouble(new_qta, 2) + " "
-					+ "WHERE id = " + id_ordine + " "
-					+ "AND id_prodotto = '" + codice_prodotto + "' "
-					+ "AND codice_fornitore = '" + codice_fornitore + "'";
 			
 			con.update(sql_update);
 			con.close();
@@ -203,8 +204,8 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo updateQtaOrdine in InserimentoArriviQuery");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo updateQtaOrdine in InserimentoArriviQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_update);
 			
 			return false;
 		}
@@ -212,14 +213,15 @@ public class InserimentoArriviQuery
 	
 	public Double getQtaOrdine(int id_ordine, String codice_prodotto, String codice_fornitore)
 	{
+		String sql_select = "SELECT SUM(numero_lotti * peso_lotto) "
+				+ "FROM prodotti_in "
+				+ "WHERE id_ordine = " + id_ordine + " "
+				+ "AND codice_prodotto = '" + codice_prodotto + "' "
+				+ "AND codice_fornitore = '" + codice_fornitore + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT SUM(numero_lotti * peso_lotto) "
-					+ "FROM prodotti_in "
-					+ "WHERE id_ordine = " + id_ordine + " "
-					+ "AND codice_prodotto = '" + codice_prodotto + "' "
-					+ "AND codice_fornitore = '" + codice_fornitore + "'";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -238,8 +240,8 @@ public class InserimentoArriviQuery
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getQtaOrdine in InserimentoArriviQuery");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo getQtaOrdine in InserimentoArriviQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 			
 			return null;
 		}

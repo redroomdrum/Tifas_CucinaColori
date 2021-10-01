@@ -19,6 +19,8 @@ import metodiFX.utils.LoadingWindow;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import prodotti_giac_premio.beans.PPG_GiacData;
 import prodotti_giac_premio.beans.PPG_ProdottoApertura;
 import prodotti_giac_premio.beans.PPG_ProdottoDati;
@@ -40,6 +42,7 @@ public class PPG_ShowDataTableController implements Initializable
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final ProdottiUsoCCSing pccSing = ProdottiUsoCCSing.getInstance(false);
 	private final Metodi met = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private ArrayList<PPG_ProdottoApertura> al_qta_aperta = new ArrayList<>();
 	private TreeMap<String, ArrayList<PPG_ProdottoDati>> tm_dati_prod = new TreeMap<>();
 	private boolean performChange = false;
@@ -239,10 +242,11 @@ public class PPG_ShowDataTableController implements Initializable
 	
 	private LocalDateTime getCurrentTS()
 	{
+		String sql = "SELECT now()";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql = "SELECT now()";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql);
 			
 			con.close();
@@ -251,6 +255,10 @@ public class PPG_ShowDataTableController implements Initializable
 		}
 		catch (SQLException e)
 		{
+			e.printStackTrace();
+			netLogger.addLogString("Errore nel metodo getCurrentTS in PPG_ShowDataTableController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql);
+			
 			return null;
 		}
 	}
@@ -362,12 +370,13 @@ public class PPG_ShowDataTableController implements Initializable
 	
 	private void setJCBAnno()
 	{
+		String sql_select = "SELECT MIN(data_giacenza) "
+				+ "FROM prodotti_giacenza_new";
+		
 		try
 		{
 			int min_anno = getCurrentYear();
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT MIN(data_giacenza) "
-					+ "FROM prodotti_giacenza_new";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -396,8 +405,8 @@ public class PPG_ShowDataTableController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo setJCBAnno in PPG_ShowDataTableController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo setJCBAnno in PPG_ShowDataTableController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -457,41 +466,40 @@ public class PPG_ShowDataTableController implements Initializable
 	private ArrayList<PPG_ProdottoDati> getDati()
 	{
 		ArrayList<PPG_ProdottoDati> al_dati_prod = new ArrayList<>();
+		String sql_select = "SELECT ap.codice, ap.nome AS pnome, f.nome AS fnome, pcc.lotto " +
+				"FROM archivio_prodotti ap " +
+				"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
+				"INNER JOIN fornitore f ON f.codice = ap2f.codice_fornitore " +
+				"INNER JOIN prodotti_uso_cc pcc ON ap.codice = pcc.id_prodotto AND ap2f.codice_prodotto = pcc.id_prodotto " +
+				"AND ap2f.codice_fornitore = pcc.codice_fornitore " +
+				"WHERE ap.uso = 't' " +
+				"AND ap.id_progr_cc IS NULL " +
+				"AND ap.in_produzione = 't' " +
+				"AND ap.codice NOT LIKE 'TEMP%' " +
+				"AND pcc.data_fine IS NULL " +
+				"UNION " +
+				"SELECT ap.codice, ap.nome AS pnome, f.nome AS fnome, pg.lotto " +
+				"FROM archivio_prodotti ap " +
+				"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
+				"INNER JOIN fornitore f ON f.codice = ap2f.codice_fornitore " +
+				"INNER JOIN prodotti_giacenza_new pg ON ap.codice = pg.codice_prodotto AND f.codice = pg.codice_fornitore " +
+				"WHERE ap.uso = 't' " +
+				"AND ap.id_progr_cc IS NULL " +
+				"AND ap.in_produzione = 't' " +
+				"AND ap.codice NOT LIKE 'TEMP%' " +
+				"AND pg.data_giacenza >= '" + jcb_anno.getSelectionModel().getSelectedItem() + "-01-01' " +
+				"AND pg.data_giacenza <= '" + jcb_anno.getSelectionModel().getSelectedItem() + "-12-31' " +
+				"ORDER BY codice, pnome, fnome";
+		Vector<String> v_par = new Vector<>();
+		
+		v_par.add("ap.codice");
+		v_par.add("ap.nome");
+		v_par.add("f.nome");
+		v_par.add("pcc.lotto");
 		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.nome AS pnome, f.nome AS fnome, pcc.lotto " +
-					"FROM archivio_prodotti ap " +
-					"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
-					"INNER JOIN fornitore f ON f.codice = ap2f.codice_fornitore " +
-					"INNER JOIN prodotti_uso_cc pcc ON ap.codice = pcc.id_prodotto AND ap2f.codice_prodotto = pcc.id_prodotto " +
-					"AND ap2f.codice_fornitore = pcc.codice_fornitore " +
-					"WHERE ap.uso = 't' " +
-					"AND ap.id_progr_cc IS NULL " +
-					"AND ap.in_produzione = 't' " +
-					"AND ap.codice NOT LIKE 'TEMP%' " +
-					"AND pcc.data_fine IS NULL " +
-					"UNION " +
-					"SELECT ap.codice, ap.nome AS pnome, f.nome AS fnome, pg.lotto " +
-					"FROM archivio_prodotti ap " +
-					"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
-					"INNER JOIN fornitore f ON f.codice = ap2f.codice_fornitore " +
-					"INNER JOIN prodotti_giacenza_new pg ON ap.codice = pg.codice_prodotto AND f.codice = pg.codice_fornitore " +
-					"WHERE ap.uso = 't' " +
-					"AND ap.id_progr_cc IS NULL " +
-					"AND ap.in_produzione = 't' " +
-					"AND ap.codice NOT LIKE 'TEMP%' " +
-					"AND pg.data_giacenza >= '" + jcb_anno.getSelectionModel().getSelectedItem() + "-01-01' " +
-					"AND pg.data_giacenza <= '" + jcb_anno.getSelectionModel().getSelectedItem() + "-12-31' " +
-					"ORDER BY codice, pnome, fnome";
-			Vector<String> v_par = new Vector<>();
-			
-			v_par.add("ap.codice");
-			v_par.add("ap.nome");
-			v_par.add("f.nome");
-			v_par.add("pcc.lotto");
-			
 			Vector<Hashtable<String, String>> al_res = con.getResult(sql_select, v_par);
 			
 			con.close();
@@ -511,8 +519,8 @@ public class PPG_ShowDataTableController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDati in PPG_ShowDataTableController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getDati in PPG_ShowDataTableController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 		
 		return al_dati_prod;
@@ -576,8 +584,8 @@ public class PPG_ShowDataTableController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzeProdotto in PPG_ShowDataTableController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex, sql_select);
+			netLogger.addLogString("Errore nel metodo getGiacenzeProdotto in PPG_ShowDataTableController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -810,8 +818,8 @@ public class PPG_ShowDataTableController implements Initializable
 			catch (SQLException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciBtnClick in PPG_ShowDataTableController");
-				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+				netLogger.addLogString("Errore nel metodo inserisciBtnClick in PPG_ShowDataTableController");
+				netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 				loadingWindow.dispose();
 			}
 		});

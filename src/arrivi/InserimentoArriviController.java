@@ -259,7 +259,7 @@ public class InserimentoArriviController implements Initializable
 		if (!isNumberOk(num_lotti))
 		{
 			DialogCreator.showAlertDialog("Attenzione",
-					"Formato numero di scatole errato\nIl numero di scatole deve essre un numero intero maggiore di zero ",
+					"Formato numero di scatole errato\nIl numero di scatole deve essere un numero intero maggiore di zero ",
 					"", Alert.AlertType.WARNING);
 			
 			return;
@@ -268,7 +268,7 @@ public class InserimentoArriviController implements Initializable
 		if (!isNumberOkDouble(peso_lotto))
 		{
 			DialogCreator.showAlertDialog("Attenzione",
-					"Formato peso scatola errato\nIl peso della scatola deve essre un numero maggiore di zero ",
+					"Formato peso scatola errato\nIl peso della scatola deve essere un numero maggiore di zero ",
 					"", Alert.AlertType.WARNING);
 			
 			return;
@@ -289,7 +289,7 @@ public class InserimentoArriviController implements Initializable
 		if (qta_inserita > qta_max_insert && !jb_rimuovi_arrivo.isVisible())
 		{
 			boolean b_res = DialogCreator.showConfirmDialog("Attenzione",
-					"Quantità inserita maggiore della quantià dell'ordine\n" +
+					"Quantità inserita maggiore della quantità dell'ordine\n" +
 							"Vuoi aggiornare la quantità dell'ordine selezionato?",
 					"", "Si", "No");
 			
@@ -438,7 +438,7 @@ public class InserimentoArriviController implements Initializable
 		if (!isDataOk(ld_data_ddt) || !isDataOk(ld_data_ins))
 		{
 			DialogCreator.showAlertDialog("Attenzione",
-					"Le date non devono essere successive alla data ordierna",
+					"Le date non devono essere successive alla data odierna",
 					"", Alert.AlertType.WARNING);
 			
 			return false;

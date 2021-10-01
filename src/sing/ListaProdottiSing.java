@@ -5,6 +5,8 @@ import device.utils.CustomLogger;
 import fornitore.beans.FornitoreProdotto;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -14,10 +16,11 @@ import java.util.TreeMap;
 public class ListaProdottiSing
 {
 	private static ListaProdottiSing instance = null;
+	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private ArrayList<Prodotto> prodotti_in_uso = new ArrayList<>();
 	private ArrayList<Prodotto> prodotti_totale = new ArrayList<>();
 	private ArrayList<Prodotto> prodotti_archivio = new ArrayList<>();
-	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	
 	private ListaProdottiSing()
 	{
@@ -35,17 +38,18 @@ public class ListaProdottiSing
 	
 	private void setListaProdotti()
 	{
+		String sql_select_prodotti = "SELECT ap.codice, ap.nome, f.nome, ap.uso,"
+				+ " ap.data_eliminazione_lotto_manuale, ap.tipo, ap.classe, ap.classe_spec "
+				+ " FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f,"
+				+ " fornitore f "
+				+ " WHERE ap.codice = ap2f.codice_prodotto "
+				+ " AND ap2f.codice_fornitore = f.codice"
+				+ " AND ap.codice != '1' "
+				+ " ORDER BY ap.codice";
+		
 		try
 		{
 			ConnessionePG conn = new ConnessionePG(dbTifas);
-			String sql_select_prodotti = "SELECT ap.codice, ap.nome, f.nome, ap.uso,"
-					+ " ap.data_eliminazione_lotto_manuale, ap.tipo, ap.classe, ap.classe_spec "
-					+ " FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f,"
-					+ " fornitore f "
-					+ " WHERE ap.codice = ap2f.codice_prodotto "
-					+ " AND ap2f.codice_fornitore = f.codice"
-					+ " AND ap.codice != '1' "
-					+ " ORDER BY ap.codice";
 			ArrayList<TreeMap<String, String>> al_res = conn.getResultAlTm(sql_select_prodotti);
 			
 			conn.close();
@@ -75,19 +79,21 @@ public class ListaProdottiSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo setListaProdotti in ListaProdottiSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select_prodotti);
 		}
 	}
 	
 	private void setListaProdottiArchivio()
 	{
+		String sql_select = "SELECT * " +
+				"FROM archivio_prodotti " +
+				"WHERE codice NOT LIKE '%TEMP%' " +
+				"AND codice != '1' ";
+		
 		try
 		{
 		    ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * " +
-					"FROM archivio_prodotti " +
-					"WHERE codice NOT LIKE '%TEMP%' " +
-					"AND codice != '1' ";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 		    
 		    con.close();
@@ -113,7 +119,8 @@ public class ListaProdottiSing
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo setListaProdottiArchivio in ListaProdottiSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 		}
 	}
 	
@@ -132,7 +139,7 @@ public class ListaProdottiSing
 		
 		for (Prodotto p : prodotti)
 		{
-			boolean to_insert = false;
+			boolean to_insert;
 			boolean[] inserire = new boolean[s_split.length];
 			
 			for (int i = 0; i < s_split.length; i++)
@@ -181,12 +188,13 @@ public class ListaProdottiSing
 	
 	private TreeMap<String, String> copiaProdotto(String codice)
 	{
+		String sql_select = "SELECT * "
+				+ "FROM archivio_prodotti "
+				+ "WHERE codice = '" + codice + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * "
-					+ "FROM archivio_prodotti "
-					+ "WHERE codice = '" + codice + "'";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -199,7 +207,8 @@ public class ListaProdottiSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo copiaProdotto in ListaProdottiSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 			
 			return null;
 		}

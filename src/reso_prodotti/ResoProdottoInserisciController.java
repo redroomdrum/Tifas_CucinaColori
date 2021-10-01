@@ -17,6 +17,8 @@ import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import reso_prodotti.beans.ResoProdottoLotti;
 import scarico_prodotti.ScaricoProdottoController;
 import sing.FornitoreSing;
@@ -36,6 +38,7 @@ public class ResoProdottoInserisciController implements Initializable
 	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final Metodi metodi = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private TreeMap<String, String> tm_prod = new TreeMap<>();
 	private ArrayList<ResoProdottoLotti> al_prod_mag = new ArrayList<>();
 	
@@ -124,14 +127,15 @@ public class ResoProdottoInserisciController implements Initializable
 	
 	private void getDatiMagazzino(String lotto)
 	{
+		String sql_select = "SELECT lotto, numero_lotti, peso_lotto "
+				+ "FROM prodotti_magazzino "
+				+ "WHERE codice_prodotto = '" + tm_prod.get("codice_prodotto").split(" - ")[0].trim() + "' "
+				+ "AND codice_fornitore = '" + tm_prod.get("codice_fornitore") + "' "
+				+ "AND lotto = '" + lotto + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT lotto, numero_lotti, peso_lotto "
-					+ "FROM prodotti_magazzino "
-					+ "WHERE codice_prodotto = '" + tm_prod.get("codice_prodotto").split(" - ")[0].trim() + "' "
-					+ "AND codice_fornitore = '" + tm_prod.get("codice_fornitore") + "' "
-					+ "AND lotto = '" + lotto + "'";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -151,8 +155,8 @@ public class ResoProdottoInserisciController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiMagazzino in ResoProdottoInserisciController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getDatiMagazzino in ResoProdottoInserisciController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -184,8 +188,8 @@ public class ResoProdottoInserisciController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo selProdottoBtnClick in ResoProdottoInserisciController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo selProdottoBtnClick in ResoProdottoInserisciController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ScaricoProdotto.fxml");
 		}
 		
 		if (tm_prod != null)
@@ -330,22 +334,23 @@ public class ResoProdottoInserisciController implements Initializable
 	
 	private boolean updateProdottiMagazzino(String lotto, double peso_lotto, int num_scatole)
 	{
+		String sql = "";
+		
+		if (hasToDelete(lotto, peso_lotto, num_scatole))
+			sql = "DELETE FROM prodotti_magazzino ";
+		else
+			sql = "UPDATE prodotti_magazzino "
+					+ "SET numero_lotti = numero_lotti - " + num_scatole + " ";
+		
+		sql += "WHERE codice_prodotto = '" + tm_prod.get("codice_prodotto").split(" - ")[0].trim() + "' "
+				+ "AND codice_fornitore = '" + tm_prod.get("codice_fornitore") + "' "
+				+ "AND lotto = '" + lotto + "' "
+				+ "AND peso_lotto = " + metodi.approssimaDouble(peso_lotto, 2) + " "
+				+ "AND numero_lotti = " + num_scatole;
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql = "";
-			
-			if (hasToDelete(lotto, peso_lotto, num_scatole))
-				sql = "DELETE FROM prodotti_magazzino ";
-			else
-				sql = "UPDATE prodotti_magazzino "
-						+ "SET numero_lotti = numero_lotti - " + num_scatole + " ";
-			
-			sql += "WHERE codice_prodotto = '" + tm_prod.get("codice_prodotto").split(" - ")[0].trim() + "' "
-					+ "AND codice_fornitore = '" + tm_prod.get("codice_fornitore") + "' "
-					+ "AND lotto = '" + lotto + "' "
-					+ "AND peso_lotto = " + metodi.approssimaDouble(peso_lotto, 2) + " "
-					+ "AND numero_lotti = " + num_scatole;
 			
 			con.update(sql);
 			con.close();
@@ -355,8 +360,8 @@ public class ResoProdottoInserisciController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo updateProdottiMagazzino in ResoProdottoInserisciController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo updateProdottiMagazzino in ResoProdottoInserisciController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql);
 			
 			return false;
 		}
@@ -379,8 +384,8 @@ public class ResoProdottoInserisciController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciReso in ResoProdottoInserisciController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo inserisciReso in ResoProdottoInserisciController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 			
 			return false;
 		}

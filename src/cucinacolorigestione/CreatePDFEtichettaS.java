@@ -9,6 +9,7 @@ import com.itextpdf.text.pdf.BaseFont;
 import com.itextpdf.text.pdf.PdfContentByte;
 import com.itextpdf.text.pdf.PdfWriter;
 import my.metodi.Metodi;
+import network.NetLogger;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -21,7 +22,6 @@ import java.util.TreeMap;
 
 public class CreatePDFEtichettaS
 {
-	
 	public String run(ArrayList<String> al)
 	{
 		String s_barcode = al.get(0);
@@ -32,10 +32,8 @@ public class CreatePDFEtichettaS
 		String s_lotto = al.get(5);
 		String s_data = al.get(6);
 		String s_prev = "Prelevato da: ";
-		// ht_supporto = supporto;
 		// font
 		BaseFont bf_norm = null;
-		BaseFont bf_bold = null;
 		
 		// conf.ini
 		
@@ -46,20 +44,16 @@ public class CreatePDFEtichettaS
 		
 		String s = "" + d.getTime();
 		
-		s_pathFileEtichetta = met.getSaveFolder("etichette", "CucinaColoriGestione") +
-				"\\" + s_codice + "_" + s + ".pdf";
+		s_pathFileEtichetta = met.getSaveFolder("etichette", "CucinaColoriGestione") + "\\" + s_codice + "_" + s + ".pdf";
 		
 		try
 		{
-			bf_bold = BaseFont.createFont(
-					BaseFont.HELVETICA_BOLD, "Cp1252", false);
-			
-			bf_norm = BaseFont.createFont(
-					BaseFont.HELVETICA, "Cp1252", false);
+			bf_norm = BaseFont.createFont(BaseFont.HELVETICA, "Cp1252", false);
 		}
 		catch (DocumentException | IOException ex)
 		{
 			ex.printStackTrace();
+			NetLogger.getInstance().addLogString("Errore nel metodo run in CreatePDFEtichettaS: " + ex.getMessage());
 		}
 		
 		try
@@ -186,6 +180,7 @@ public class CreatePDFEtichettaS
 		catch (FileNotFoundException | DocumentException e)
 		{
 			e.printStackTrace();
+			NetLogger.getInstance().addLogString("Errore nel metodo run in CreatePDFEtichettaS: " + e.getMessage());
 		}
 		
 		return s_pathFileEtichetta;

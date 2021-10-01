@@ -4,6 +4,8 @@ import cucinacolorigestione.beans.Prodotto;
 import device.utils.CustomLogger;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.beans.AP_Codifica;
 
 import java.sql.SQLException;
@@ -20,6 +22,7 @@ public class NuovoProdottoSing
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final ListaProdottiSing listaProdottiSing = ListaProdottiSing.getInstance();
 	private final TreeMap<String, ArrayList<AP_Codifica>> tm_ap_codifica = new TreeMap<>();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private ArrayList<String> al_classi_chimiche = new ArrayList<>();
 	private ArrayList<String> al_stati_fisici = new ArrayList<>();
 	private ArrayList<String> al_processi_utilizzo = new ArrayList<>();
@@ -88,17 +91,19 @@ public class NuovoProdottoSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getDati in NuovoProdottoSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 		}
 	}
 	
 	private void getDatiAPCodifica()
 	{
+		String sql_select = "SELECT * " +
+				"FROM archivio_prodotti_codifica";
+		
 		try
 		{
 		    ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * " +
-					"FROM archivio_prodotti_codifica";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 		    
 		    con.close();
@@ -127,7 +132,8 @@ public class NuovoProdottoSing
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo getDatiAPCodifica in NuovoProdottoSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 		}
 	}
 	
@@ -283,16 +289,17 @@ public class NuovoProdottoSing
 	
 	public Boolean isProdottoPresente(String codice, String nome, String codice_fornitore)
 	{
+		String sql_select = "SELECT ap.codice "
+				+ "FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f "
+				+ "WHERE ap.codice = ap2f.codice_prodotto "
+				+ "AND ap2f.codice_fornitore = '" + codice_fornitore + "' "
+				+ "AND ap.uso = 't' "
+				+ "AND (ap.codice = '" + codice + "' OR "
+				+ "ap.nome = '" + nome + "')";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice "
-					+ "FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f "
-					+ "WHERE ap.codice = ap2f.codice_prodotto "
-					+ "AND ap2f.codice_fornitore = '" + codice_fornitore + "' "
-					+ "AND ap.uso = 't' "
-					+ "AND (ap.codice = '" + codice + "' OR "
-					+ "ap.nome = '" + nome + "')";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -302,7 +309,8 @@ public class NuovoProdottoSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo isProdottoPresente in NuovoProdottoSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 			
 			return null;
 		}
@@ -338,7 +346,8 @@ public class NuovoProdottoSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo insertProdotto in NuovoProdottoSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 			
 			return false;
 		}
@@ -346,14 +355,15 @@ public class NuovoProdottoSing
 	
 	private void updateProdottiCodifica(String tipo, String classe, String classe_spec, String codice_prod)
 	{
+		String sql_update = "UPDATE archivio_prodotti_codifica " +
+				"SET codice_minimo = '" + codice_prod + "' " +
+				"WHERE tipo = '" + tipo + "' " +
+				"AND classe = '" + classe + "' " +
+				"AND classe_spec = '" + classe_spec + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE archivio_prodotti_codifica " +
-					"SET codice_minimo = '" + codice_prod + "' " +
-					"WHERE tipo = '" + tipo + "' " +
-					"AND classe = '" + classe + "' " +
-					"AND classe_spec = '" + classe_spec + "'";
 			
 			con.update(sql_update);
 			con.close();
@@ -361,7 +371,8 @@ public class NuovoProdottoSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e, "");
+			netLogger.addLogString("Errore nel metodo updateProdottiCodifica in NuovoProdottoSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_update);
 		}
 	}
 	
@@ -403,7 +414,8 @@ public class NuovoProdottoSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo updateProdotto in NuovoProdottoSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, "");
 			
 			return false;
 		}
@@ -428,16 +440,17 @@ public class NuovoProdottoSing
 	
 	public TreeMap<String, String> getDatiProdottoModifica(String codice_prodotto, String codice_fornitore)
 	{
+		String sql_select = "SELECT ap.codice, ap.tipo, ap.classe, ap.classe_spec, ap.nome, ap2f.codice_fornitore, " +
+				"ap.nome_comune, ap.stato_fisico, ap.class_chimica, ap.funzione, ap.funzione_icea, " +
+				"ap.color_index, ap.utilizzo, ap.processo_utilizzo, ap.id_progr_cc, ap.nome_color_index, ap.note " +
+				"FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f " +
+				"WHERE ap.codice = ap2f.codice_prodotto " +
+				"AND ap.codice = '" + codice_prodotto + "' " +
+				"AND ap2f.codice_fornitore = '" + codice_fornitore + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.tipo, ap.classe, ap.classe_spec, ap.nome, ap2f.codice_fornitore, " +
-					"ap.nome_comune, ap.stato_fisico, ap.class_chimica, ap.funzione, ap.funzione_icea, " +
-					"ap.color_index, ap.utilizzo, ap.processo_utilizzo, ap.id_progr_cc, ap.nome_color_index, ap.note " +
-					"FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f " +
-					"WHERE ap.codice = ap2f.codice_prodotto " +
-					"AND ap.codice = '" + codice_prodotto + "' " +
-					"AND ap2f.codice_fornitore = '" + codice_fornitore + "'";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -450,7 +463,8 @@ public class NuovoProdottoSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo getDatiProdottoModifica in NuovoProdottoSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 			
 			return null;
 		}

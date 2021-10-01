@@ -13,6 +13,8 @@ import javafx.stage.Stage;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FornitoreSing;
 import sing.SingADR;
 
@@ -26,6 +28,7 @@ public class ADR_SetDatiController implements Initializable
 {
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final SingADR adr_sing = SingADR.getInstance(false);
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private String codice_prodotto = "";
 	private String nome_prodotto = "";
 	private String fornitore_prodotto = "";
@@ -73,12 +76,13 @@ public class ADR_SetDatiController implements Initializable
 	
 	private void setTitle()
 	{
+		String sql_select = "SELECT tipo "
+				+ "FROM archivio_prodotti "
+				+ "WHERE codice = '" + codice_prodotto + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT tipo "
-					+ "FROM archivio_prodotti "
-					+ "WHERE codice = '" + codice_prodotto + "'";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -93,8 +97,8 @@ public class ADR_SetDatiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo setTitle in ADR_SetDatiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo setTitle in ADR_SetDatiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -120,13 +124,14 @@ public class ADR_SetDatiController implements Initializable
 	
 	private void loadProdottoData()
 	{
+		String sql_select = "SELECT id_adr_classe, id_adr_trasporto, numero_onu, id_adr_imballaggio "
+				+ "FROM archivio_prodotti2fornitore "
+				+ "WHERE codice_prodotto = '" + codice_prodotto + "' "
+				+ "AND codice_fornitore = '" + codice_fornitore + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT id_adr_classe, id_adr_trasporto, numero_onu, id_adr_imballaggio "
-					+ "FROM archivio_prodotti2fornitore "
-					+ "WHERE codice_prodotto = '" + codice_prodotto + "' "
-					+ "AND codice_fornitore = '" + codice_fornitore + "'";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -176,8 +181,8 @@ public class ADR_SetDatiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo loadProdottoData in ADR_SetDatiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo loadProdottoData in ADR_SetDatiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -243,14 +248,15 @@ public class ADR_SetDatiController implements Initializable
 		if (s_imballaggio != null && !s_imballaggio.isEmpty())
 			id_imballaggio = Integer.parseInt(s_imballaggio);
 		
+		String sql_update = "UPDATE archivio_prodotti2fornitore "
+				+ "SET id_adr_classe = " + id_classe + ", id_adr_trasporto = " + id_trasporto + ", "
+				+ "numero_onu = " + s_numero_onu + ", id_adr_imballaggio = " + id_imballaggio + " "
+				+ "WHERE codice_prodotto = '" + codice_prodotto + "' "
+				+ "AND codice_fornitore = '" + codice_fornitore + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE archivio_prodotti2fornitore "
-					+ "SET id_adr_classe = " + id_classe + ", id_adr_trasporto = " + id_trasporto + ", "
-					+ "numero_onu = " + s_numero_onu + ", id_adr_imballaggio = " + id_imballaggio + " "
-					+ "WHERE codice_prodotto = '" + codice_prodotto + "' "
-					+ "AND codice_fornitore = '" + codice_fornitore + "'";
 			
 			con.update(sql_update);
 			con.close();
@@ -262,8 +268,8 @@ public class ADR_SetDatiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo salvaBtnClick in ADR_SetDatiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo salvaBtnClick in ADR_SetDatiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_update);
 			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento dei dati dell'ADR",
 					"", Alert.AlertType.ERROR);

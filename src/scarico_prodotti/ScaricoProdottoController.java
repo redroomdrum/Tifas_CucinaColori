@@ -25,6 +25,8 @@ import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
 
@@ -42,6 +44,7 @@ public class ScaricoProdottoController implements Initializable
 	private final ArrayList<Button> al_btn_lotti = new ArrayList<>();
 	private final Metodi metodi = new Metodi();
 	private final String BK_GREEN = "#00BA65";
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private boolean isForReso = false;
 	private TreeMap<String, String> tm_dati_reso = null;
 	
@@ -322,18 +325,20 @@ public class ScaricoProdottoController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo putLotto in ScaricoProdottoController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ScaricoProdottoApriLotto.fxml");
 		}
 	}
 	
 	private String getTipoCollocazioneProdotto(String s)
 	{
+		String sql = "SELECT tipo, data_eliminazione_lotto_manuale "
+				+ " FROM archivio_prodotti "
+				+ " WHERE codice = '" + s + "'";
+		
 		try
 		{
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
-			String sql = "SELECT tipo, data_eliminazione_lotto_manuale "
-					+ " FROM archivio_prodotti "
-					+ " WHERE codice = '" + s + "'";
 			ArrayList<TreeMap<String, String>> al_res = conPG.getResultAlTm(sql);
 			
 			conPG.close();
@@ -357,7 +362,8 @@ public class ScaricoProdottoController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo getTipoCollocazioneProdotto in ScaricoProdottoController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql);
 			
 			return null;
 		}
@@ -371,35 +377,35 @@ public class ScaricoProdottoController implements Initializable
 			return;
 		
 		String codice_prodotto = sel_row.getCodice();
+		String sql = "UPDATE prodotti_uso_cc pcc3 "
+				+ "SET data_fine = now() "
+				+ "WHERE (pcc3.id_prodotto, pcc3.lotto, pcc3.data_inserimento, pcc3.collocazione) = ("
+				+ "SELECT pcc1.id_prodotto, pcc1.lotto, pcc1.data_inserimento, pcc1.collocazione "
+				+ "FROM prodotti_uso_cc pcc1 "
+				+ "WHERE pcc1.id_prodotto = '" + codice_prodotto + "' "
+				+ "AND pcc1.collocazione = '" + collocazione + "' "
+				+ "AND pcc1.data_inserimento = ("
+				+ "SELECT MAX(pcc2.data_inserimento) "
+				+ "FROM prodotti_uso_cc pcc2 "
+				+ "WHERE pcc2.id_prodotto = '" + codice_prodotto + "' "
+				+ "AND pcc2.collocazione = '" + collocazione + "' "
+				+ ")"
+				+ ")";
 		
 		try
 		{
 			my.metodi.ConnessionePG con = new my.metodi.ConnessionePG(dbTifas);
-			String sql = "UPDATE prodotti_uso_cc pcc3 "
-					+ "SET data_fine = now() "
-					+ "WHERE (pcc3.id_prodotto, pcc3.lotto, pcc3.data_inserimento, pcc3.collocazione) = ("
-					+ "SELECT pcc1.id_prodotto, pcc1.lotto, pcc1.data_inserimento, pcc1.collocazione "
-					+ "FROM prodotti_uso_cc pcc1 "
-					+ "WHERE pcc1.id_prodotto = '" + codice_prodotto + "' "
-					+ "AND pcc1.collocazione = '" + collocazione + "' "
-					+ "AND pcc1.data_inserimento = ("
-					+ "SELECT MAX(pcc2.data_inserimento) "
-					+ "FROM prodotti_uso_cc pcc2 "
-					+ "WHERE pcc2.id_prodotto = '" + codice_prodotto + "' "
-					+ "AND pcc2.collocazione = '" + collocazione + "' "
-					+ ")"
-					+ ")";
 			
 			con.update(sql);
 			con.close();
 			
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Il lotto del colorante "
-					+ codice_prodotto + " è stato chiuso manualmente");
+			netLogger.addLogString("Il lotto del colorante " + codice_prodotto + " è stato chiuso manualmente");
 		}
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo setDataFineLotto in ScaricoProdottoController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql);
 		}
 	}
 	
@@ -432,20 +438,21 @@ public class ScaricoProdottoController implements Initializable
 		if (sel_row == null)
 			return;
 		
+		String s_col = sel_row.getCodice();
+		String codice_fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice();
+		String s_sql = "SELECT ap.nome, f.nome, ap.codice, pm.lotto, pm.numero_lotti,"
+				+ " pm.peso_lotto, ap.data_eliminazione_lotto_manuale "
+				+ " FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, "
+				+ " fornitore f, prodotti_magazzino pm  "
+				+ " WHERE ap.codice = ap2f.codice_prodotto "
+				+ " AND ap2f.codice_fornitore = f.codice "
+				+ " AND pm.codice_prodotto = ap.codice "
+				+ " AND ap2f.codice_fornitore = pm.codice_fornitore "
+				+ " AND ap.codice = '" + s_col + "'"
+				+ " AND ap2f.codice_fornitore = '" + codice_fornitore + "'";
+		
 		try
 		{
-			String s_col = sel_row.getCodice();
-			String codice_fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice();
-			String s_sql = "SELECT ap.nome, f.nome, ap.codice, pm.lotto, pm.numero_lotti,"
-					+ " pm.peso_lotto, ap.data_eliminazione_lotto_manuale "
-					+ " FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, "
-					+ " fornitore f, prodotti_magazzino pm  "
-					+ " WHERE ap.codice = ap2f.codice_prodotto "
-					+ " AND ap2f.codice_fornitore = f.codice "
-					+ " AND pm.codice_prodotto = ap.codice "
-					+ " AND ap2f.codice_fornitore = pm.codice_fornitore "
-					+ " AND ap.codice = '" + s_col + "'"
-					+ " AND ap2f.codice_fornitore = '" + codice_fornitore + "'";
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
 			ArrayList<TreeMap<String, String>> al_res = conPG.getResultAlTm(s_sql);
 			
@@ -495,7 +502,8 @@ public class ScaricoProdottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getGiacenza in ScaricoProdottoController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, s_sql);
 		}
 	}
 	
@@ -599,7 +607,8 @@ public class ScaricoProdottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getLottiAttuali in ScaricoProdottoController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 		}
 	}
 }

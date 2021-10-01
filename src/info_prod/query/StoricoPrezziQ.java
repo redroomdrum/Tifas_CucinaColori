@@ -3,6 +3,8 @@ package info_prod.query;
 import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -13,16 +15,18 @@ public class StoricoPrezziQ
 {
 	private static final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private static final DateFunction dateFunction = DateFunction.getInstance();
+	private static final NetLogger netLogger = NetLogger.getInstance();
 	
 	public static TreeMap<LocalDate, Double> getStoricoPrezzi(String codice_prodotto, String codice_fornitore)
 	{
+		String sql_select = "SELECT data, prezzo " +
+				"FROM archivio_prezzi " +
+				"WHERE codice = '" + codice_prodotto + "' " +
+				"AND codice_fornitore = '" + codice_fornitore + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT data, prezzo " +
-					"FROM archivio_prezzi " +
-					"WHERE codice = '" + codice_prodotto + "' " +
-					"AND codice_fornitore = '" + codice_fornitore + "'";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -40,6 +44,8 @@ public class StoricoPrezziQ
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			netLogger.addLogString("Errore nel metodo getStoricoPrezzi in StoricoPrezziQ");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 			
 			return null;
 		}
@@ -64,6 +70,7 @@ public class StoricoPrezziQ
 			tm_row.put("prezzo", Double.toString(prezzo));
 			tm_row.put("data", data);
 			tm_row.put("codice_fornitore", codice_fornitore);
+			
 			al_row.add(tm_row);
 			
 			con.insertAl(al_row, "archivio_prezzi");
@@ -75,6 +82,8 @@ public class StoricoPrezziQ
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			netLogger.addLogString("Errore nel metodo insertPrezzo in StoricoPrezziQ");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, "");
 			
 			return false;
 		}

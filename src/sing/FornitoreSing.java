@@ -5,6 +5,8 @@ import fornitore.beans.Fornitore;
 import fornitore.beans.FornitoreProdotto;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -20,6 +22,7 @@ public class FornitoreSing
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final ArrayList<Fornitore> al_fornitori = new ArrayList<>();
 	private final ArrayList<FornitoreProdotto> al_prodotti = new ArrayList<>();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	
 	private FornitoreSing()
 	{
@@ -42,11 +45,12 @@ public class FornitoreSing
 	
 	private void loadListaFornitori()
 	{
+		String sql_select = "SELECT * " +
+				"FROM fornitore ";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * " +
-					"FROM fornitore ";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -68,18 +72,20 @@ public class FornitoreSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo loadListaFornitori in FornitoreSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
 	private void loadDatiProd2Fornitore()
 	{
+		String sql_select = "SELECT ap.nome, ap.codice, p2f.codice_fornitore "
+				+ "FROM archivio_prodotti ap, archivio_prodotti2fornitore p2f "
+				+ "WHERE ap.codice = p2f.codice_prodotto";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.nome, ap.codice, p2f.codice_fornitore "
-					+ "FROM archivio_prodotti ap, archivio_prodotti2fornitore p2f "
-					+ "WHERE ap.codice = p2f.codice_prodotto";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -98,7 +104,8 @@ public class FornitoreSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo loadListaFornitori in FornitoreSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -158,12 +165,13 @@ public class FornitoreSing
 	
 	public boolean deleteFornitore(String codice)
 	{
+		String sql_update = "UPDATE fornitore " +
+				"SET attivo = 'f' " +
+				"WHERE codice = '" + codice + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE fornitore " +
-					"SET attivo = 'f' " +
-					"WHERE codice = '" + codice + "'";
 			
 			con.update(sql_update);
 			con.close();
@@ -173,7 +181,8 @@ public class FornitoreSing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo deleteFornitore in FornitoreSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_update);
 			
 			return false;
 		}
@@ -181,24 +190,25 @@ public class FornitoreSing
 	
 	public boolean updateFornitore(Fornitore fornitore)
 	{
+		String sql_update = "UPDATE fornitore " +
+				"SET nome = '" + fornitore.getNome() + "', " +
+				"email = '" + fornitore.getEmail() + "'";
+		
+		if (fornitore.getEmailMSDS() != null && !fornitore.getEmailMSDS().isEmpty())
+			sql_update += ", email_msds = '" + fornitore.getEmailMSDS() + "' ";
+		else
+			sql_update += ", email_msds = null ";
+		
+		if (fornitore.getTelefono() != null && !fornitore.getTelefono().isEmpty())
+			sql_update += ", telefono = '" + fornitore.getTelefono() + "' ";
+		else
+			sql_update += ", telefono = null ";
+		
+		sql_update += "WHERE codice = '" + fornitore.getCodice() + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE fornitore " +
-					"SET nome = '" + fornitore.getNome() + "', " +
-					"email = '" + fornitore.getEmail() + "'";
-			
-			if (fornitore.getEmailMSDS() != null && !fornitore.getEmailMSDS().isEmpty())
-				sql_update += ", email_msds = '" + fornitore.getEmailMSDS() + "' ";
-			else
-				sql_update += ", email_msds = null ";
-			
-			if (fornitore.getTelefono() != null && !fornitore.getTelefono().isEmpty())
-				sql_update += ", telefono = '" + fornitore.getTelefono() + "' ";
-			else
-				sql_update += ", telefono = null ";
-			
-			sql_update += "WHERE codice = '" + fornitore.getCodice() + "'";
 			
 			con.update(sql_update);
 			con.close();
@@ -208,7 +218,8 @@ public class FornitoreSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo updateFornitore in FornitoreSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_update);
 			
 			return false;
 		}
@@ -242,7 +253,8 @@ public class FornitoreSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo insertFornitore in FornitoreSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, "");
 			
 			return false;
 		}

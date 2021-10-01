@@ -1,6 +1,7 @@
 package cucinacolorigestione;
 
 import my.metodi.Metodi;
+import network.NetLogger;
 
 import java.awt.*;
 import java.awt.print.*;
@@ -50,6 +51,7 @@ public class print implements Printable
 			catch (PrinterException e)
 			{
 				e.printStackTrace();
+				NetLogger.getInstance().addLogString("Errore nel metodo print in print: " + e.getMessage());
 			}
 	}
 	

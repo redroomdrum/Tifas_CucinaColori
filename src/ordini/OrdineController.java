@@ -19,6 +19,8 @@ import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.io.IOException;
 import java.net.URL;
@@ -32,6 +34,7 @@ public class OrdineController implements Initializable
 {
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final Metodi metodi = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	
 	@FXML
 	private Button jb_aggiorna;
@@ -92,36 +95,37 @@ public class OrdineController implements Initializable
 	
 	private void getListaOrdini()
 	{
+		Vector<String> v_par = new Vector<>();
+		v_par.add("id");
+		v_par.add("codice");
+		v_par.add("nome");
+		v_par.add("fornitore");
+		v_par.add("data");
+		v_par.add("qta ordine");
+		v_par.add("qta arrivo");
+		
+		String s_sql = " SELECT  po.id, po.id_prodotto, ap.nome, f.nome, "
+				+ " po.data_ordine, po.qta_ordine, "
+				+ " SUM(pi.numero_lotti * pi.peso_lotto) "
+				+ " FROM prodotti_ordine po "
+				+ " LEFT JOIN prodotti_in pi "
+				+ " ON pi.codice_prodotto = po.id_prodotto "
+				+ " AND po.id = pi.id_ordine "
+				+ " AND pi.codice_fornitore = po.codice_fornitore "
+				+ " INNER JOIN archivio_prodotti ap ON ap.codice = po.id_prodotto "
+				+ " INNER JOIN archivio_prodotti2fornitore ap2f ON ap2f.codice_prodotto = ap.codice "
+				+ " AND ap2f.codice_fornitore = po.codice_fornitore "
+				+ " INNER JOIN fornitore f  ON ap2f.codice_fornitore = f.codice "
+				+ " WHERE po.stato = 't' "
+				+ " AND po.attivo = 't' "
+				+ " GROUP BY po.id, po.id_prodotto,po.qta_ordine,po.qta_arrivo,  "
+				+ "ap.nome,po.data_ordine,f.nome"
+				+ " HAVING SUM(pi.numero_lotti * pi.peso_lotto) IS NULL OR "
+				+ " SUM(pi.numero_lotti * pi.peso_lotto) <> po.qta_ordine "
+				+ " ORDER BY po.id DESC";
+		
 		try
 		{
-			Vector<String> v_par = new Vector<>();
-			v_par.add("id");
-			v_par.add("codice");
-			v_par.add("nome");
-			v_par.add("fornitore");
-			v_par.add("data");
-			v_par.add("qta ordine");
-			v_par.add("qta arrivo");
-			
-			String s_sql = " SELECT  po.id, po.id_prodotto, ap.nome, f.nome, "
-					+ " po.data_ordine, po.qta_ordine, "
-					+ " SUM(pi.numero_lotti * pi.peso_lotto) "
-					+ " FROM prodotti_ordine po "
-					+ " LEFT JOIN prodotti_in pi "
-					+ " ON pi.codice_prodotto = po.id_prodotto "
-					+ " AND po.id = pi.id_ordine "
-					+ " AND pi.codice_fornitore = po.codice_fornitore "
-					+ " INNER JOIN archivio_prodotti ap ON ap.codice = po.id_prodotto "
-					+ " INNER JOIN archivio_prodotti2fornitore ap2f ON ap2f.codice_prodotto = ap.codice "
-					+ " AND ap2f.codice_fornitore = po.codice_fornitore "
-					+ " INNER JOIN fornitore f  ON ap2f.codice_fornitore = f.codice "
-					+ " WHERE po.stato = 't' "
-					+ " AND po.attivo = 't' "
-					+ " GROUP BY po.id, po.id_prodotto,po.qta_ordine,po.qta_arrivo,  "
-					+ "ap.nome,po.data_ordine,f.nome"
-					+ " HAVING SUM(pi.numero_lotti * pi.peso_lotto) IS NULL OR "
-					+ " SUM(pi.numero_lotti * pi.peso_lotto) <> po.qta_ordine "
-					+ " ORDER BY po.id DESC";
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
 			Vector<Hashtable<String, String>> v_res = conPG.getResult(s_sql, v_par);
 			
@@ -160,8 +164,8 @@ public class OrdineController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getListaOrdini in OrdineController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getListaOrdini in OrdineController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, s_sql);
 		}
 		
 		setPermessi();
@@ -208,8 +212,8 @@ public class OrdineController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo gestisciBtnClick in OrdineController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo gestisciBtnClick in OrdineController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "OrdineCrea.fxml");
 		}
 		
 		getListaOrdini();
@@ -239,8 +243,8 @@ public class OrdineController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo nuovoBtnClick in OrdineController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo nuovoBtnClick in OrdineController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "OrdineCrea.fxml");
 		}
 	}
 }

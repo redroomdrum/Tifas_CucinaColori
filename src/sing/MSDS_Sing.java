@@ -3,6 +3,8 @@ package sing;
 import device.utils.CustomLogger;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import schede.beans.ProdottoScheda;
 
 import java.io.File;
@@ -17,6 +19,7 @@ public class MSDS_Sing
 {
 	private static MSDS_Sing instance = null;
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private ArrayList<ProdottoScheda> al_schede_prod = new ArrayList<>();
 	
 	private MSDS_Sing()
@@ -38,17 +41,17 @@ public class MSDS_Sing
 		
 		String s_path_sched_sic = "\\\\192.168.1.5\\Schede\\SCHEDE DI SICUREZZA\\";
 		String s_path_sched_tec = "\\\\192.168.1.5\\Schede\\SCHEDE TECNICHE\\";
+		String sql_select = "SELECT ap.codice, ap.nome, f.nome, ap.tipo, ap2f.msds_versione, ap2f.msds_data "
+				+ "FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
+				+ "WHERE ap.codice = ap2f.codice_prodotto "
+				+ "AND ap2f.codice_fornitore = f.codice "
+				+ "AND ap.uso = 't' "
+				+ "AND ap.codice != 'temp' "
+				+ "ORDER BY ap.codice";
 		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.nome, f.nome, ap.tipo, ap2f.msds_versione, ap2f.msds_data "
-					+ "FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
-					+ "WHERE ap.codice = ap2f.codice_prodotto "
-					+ "AND ap2f.codice_fornitore = f.codice "
-					+ "AND ap.uso = 't' "
-					+ "AND ap.codice != 'temp' "
-					+ "ORDER BY ap.codice";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -82,7 +85,8 @@ public class MSDS_Sing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getDatiSchede in MSDS_Sing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	

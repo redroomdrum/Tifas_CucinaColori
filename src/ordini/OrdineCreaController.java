@@ -24,6 +24,8 @@ import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.*;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
 
@@ -38,6 +40,7 @@ public class OrdineCreaController implements Initializable
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
 	private final Metodi metodi = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private String id_ordine_del = null;
 	
 	@FXML
@@ -108,21 +111,21 @@ public class OrdineCreaController implements Initializable
 	private void fillTableEditDeleteProd()
 	{
 		ArrayList<OrdineCreaOrdineTRow> al_data = new ArrayList<>();
+		String sql_select = "SELECT po.id_prodotto, ap.nome, po.qta_ordine, f.nome "
+				+ "FROM prodotti_ordine po, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
+				+ "WHERE po.id_prodotto = ap.codice "
+				+ "AND po.id_prodotto = ap2f.codice_prodotto "
+				+ "AND po.codice_fornitore = ap2f.codice_fornitore "
+				+ "AND ap.codice = ap2f.codice_prodotto "
+				+ "AND f.codice = ap2f.codice_fornitore "
+				+ "AND f.codice = po.codice_fornitore "
+				+ "AND po.id = " + id_ordine_del + " "
+				+ "AND po.attivo = 't' "
+				+ "ORDER BY ap.nome";
 		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT po.id_prodotto, ap.nome, po.qta_ordine, f.nome "
-					+ "FROM prodotti_ordine po, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
-					+ "WHERE po.id_prodotto = ap.codice "
-					+ "AND po.id_prodotto = ap2f.codice_prodotto "
-					+ "AND po.codice_fornitore = ap2f.codice_fornitore "
-					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "AND f.codice = ap2f.codice_fornitore "
-					+ "AND f.codice = po.codice_fornitore "
-					+ "AND po.id = " + id_ordine_del + " "
-					+ "AND po.attivo = 't' "
-					+ "ORDER BY ap.nome";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -151,8 +154,8 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo fillTableEditDeleteProd in OrdineCreaController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo fillTableEditDeleteProd in OrdineCreaController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 			
 			DialogCreator.showAlertDialog("Errore",
 					"Errore durante il caricamento dei prodotti dell'ordine",
@@ -458,7 +461,7 @@ public class OrdineCreaController implements Initializable
 		{
 			DialogCreator.showAlertDialog("Attenzione",
 					"Le quantità inserite per certi prodotti non sono valide.\n"
-							+ "Sono accettati solo nuemeri maggiori di zero",
+							+ "Sono accettati solo numeri maggiori di zero",
 					"", Alert.AlertType.WARNING);
 			
 			return;
@@ -519,14 +522,15 @@ public class OrdineCreaController implements Initializable
 	
 	private boolean updateQtaOrdine(String codice_prodotto, String codice_fornitore, String new_qta)
 	{
+		String sql_update = "UPDATE prodotti_ordine "
+				+ "SET qta_ordine = " + new_qta + " "
+				+ "WHERE id = " + id_ordine_del + " "
+				+ "AND id_prodotto = '" + codice_prodotto + "' "
+				+ "AND codice_fornitore = '" + codice_fornitore + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE prodotti_ordine "
-					+ "SET qta_ordine = " + new_qta + " "
-					+ "WHERE id = " + id_ordine_del + " "
-					+ "AND id_prodotto = '" + codice_prodotto + "' "
-					+ "AND codice_fornitore = '" + codice_fornitore + "'";
 			
 			con.update(sql_update);
 			con.close();
@@ -536,8 +540,8 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo updateQtaOrdine in OrdineCreaController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo updateQtaOrdine in OrdineCreaController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_update);
 			
 			return false;
 		}
@@ -554,11 +558,12 @@ public class OrdineCreaController implements Initializable
 	
 	private Integer getNextIdOrdine()
 	{
+		String sql_select = "SELECT MAX(id) "
+				+ "FROM prodotti_ordine";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT MAX(id) "
-					+ "FROM prodotti_ordine";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -574,8 +579,8 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getNextIdOrdine in OrdineCreaController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getNextIdOrdine in OrdineCreaController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 			
 			return null;
 		}
@@ -605,8 +610,8 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo insertOrdine in OrdineCreaController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo insertOrdine in OrdineCreaController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 			
 			return false;
 		}
@@ -647,20 +652,21 @@ public class OrdineCreaController implements Initializable
 			if (!canDeleteOrdine(row_sel.getCodice(), fornitoreSing.getFornitoreByNome(row_sel.getFornitore()).getCodice()))
 			{
 				DialogCreator.showAlertDialog("Attenzione",
-						"Non è possibile cancellare il prodotto selezionato dall'ordine\nin quanto è già stato registrato un suo arrivo",
+						"Non è possibile cancellare il prodotto selezionato dall'ordine" +
+								"\nin quanto è già stato registrato un suo arrivo",
 						"", Alert.AlertType.WARNING);
 				
 				return;
 			}
+			String sql_update = "UPDATE prodotti_ordine "
+					+ "SET attivo = 'f', ts_eliminazione = now(), utente_eliminazione = '" + utente.getUsername() + "' "
+					+ "WHERE id = " + id_ordine_del + " "
+					+ "AND id_prodotto = '" + row_sel.getCodice() + "' "
+					+ "AND codice_fornitore = '" + fornitoreSing.getFornitoreByNome(row_sel.getFornitore()).getCodice() + "'";
 			
 			try
 			{
 				ConnessionePG con = new ConnessionePG(dbTifas);
-				String sql_update = "UPDATE prodotti_ordine "
-						+ "SET attivo = 'f', ts_eliminazione = now(), utente_eliminazione = '" + utente.getUsername() + "' "
-						+ "WHERE id = " + id_ordine_del + " "
-						+ "AND id_prodotto = '" + row_sel.getCodice() + "' "
-						+ "AND codice_fornitore = '" + fornitoreSing.getFornitoreByNome(row_sel.getFornitore()).getCodice() + "'";
 				
 				con.update(sql_update);
 				con.close();
@@ -668,8 +674,8 @@ public class OrdineCreaController implements Initializable
 			catch (SQLException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo jtProdottiOrdineMouseClick in OrdineCreaController");
-				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+				netLogger.addLogString("Errore nel metodo getNextIdOrdine in OrdineCreaController");
+				netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_update);
 				
 				DialogCreator.showAlertDialog("Errore",
 						"Errore eliminazione prodotto",
@@ -833,12 +839,13 @@ public class OrdineCreaController implements Initializable
 		if (!b_res)
 			return;
 		
+		String sql_update = "UPDATE prodotti_ordine "
+				+ "SET attivo = 'f', ts_eliminazione = now(), utente_eliminazione = '" + utente.getUsername() + "' "
+				+ "WHERE id = " + id_ordine_del;
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE prodotti_ordine "
-					+ "SET attivo = 'f', ts_eliminazione = now(), utente_eliminazione = '" + utente.getUsername() + "' "
-					+ "WHERE id = " + id_ordine_del;
 			
 			con.update(sql_update);
 			con.close();
@@ -846,8 +853,8 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo eliminaOrdineBtnClick in OrdineCreaController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo eliminaOrdineBtnClick in OrdineCreaController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_update);
 			
 			DialogCreator.showAlertDialog("Errore",
 					"Errore eliminazione ordine",
@@ -868,19 +875,19 @@ public class OrdineCreaController implements Initializable
 	
 	private boolean canDeleteOrdine(String codice_prodotto, String codice_fornitore)
 	{
+		String sql_select = "SELECT * "
+				+ "FROM prodotti_in "
+				+ "WHERE id_ordine = " + id_ordine_del + " ";
+		
+		if (codice_prodotto != null)
+			sql_select += "AND codice_prodotto = '" + codice_prodotto + "' ";
+		
+		if (codice_fornitore != null)
+			sql_select += "AND codice_fornitore = '" + codice_fornitore + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * "
-					+ "FROM prodotti_in "
-					+ "WHERE id_ordine = " + id_ordine_del + " ";
-			
-			if (codice_prodotto != null)
-				sql_select += "AND codice_prodotto = '" + codice_prodotto + "' ";
-			
-			if (codice_fornitore != null)
-				sql_select += "AND codice_fornitore = '" + codice_fornitore + "'";
-			
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -893,8 +900,8 @@ public class OrdineCreaController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo canDeleteOrdine in OrdineCreaController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo canDeleteOrdine in OrdineCreaController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 			
 			return false;
 		}

@@ -30,6 +30,8 @@ import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.OpenDocument;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import javax.swing.*;
 import java.io.File;
@@ -40,13 +42,13 @@ import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.ResourceBundle;
 import java.util.Vector;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class MainGuiController implements Initializable
 {
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final Metodi met = new Metodi();
 	private final UserSing userSing = UserSing.getInstance(false, "");
+	private final NetLogger netLogger = NetLogger.getInstance();
 	
 	@FXML
 	private Button jb_gestione_ordini;
@@ -200,8 +202,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo gestioneOrdiniBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+				netLogger.addLogString("Errore nel metodo gestioneOrdiniBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "Ordine.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -238,8 +240,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserimentoArrivoBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo inserimentoArrivoBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ControlloDDT.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -270,8 +272,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo storicoArriviBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo storicoArriviBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "Arrivi.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -302,8 +304,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo magazzinoBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo magazzinoBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "Magazzino.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -340,8 +342,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo giacMensileBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo giacMensileBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "GIAC_ShowData.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -372,8 +374,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo documentazioneBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo documentazioneBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "DocumentiProdotti.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -404,8 +406,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo scaricoProdottiBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo scaricoProdottiBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ScaricoProdotto.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -439,8 +441,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo infoBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo infoBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "InfoProdotti.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -534,8 +536,8 @@ public class MainGuiController implements Initializable
 					catch (IOException ex)
 					{
 						ex.printStackTrace();
-						CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo reportBtnClick in MainGuiController");
-						CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+						netLogger.addLogString("Errore nel metodo reportBtnClick in MainGuiController");
+						netLogger.addExceptionLogString(LogType.IO_EXC, ex, "EXP_SceltaExportMensile.fxml");
 					}
 					break;
 				case "Costo totale":
@@ -559,8 +561,8 @@ public class MainGuiController implements Initializable
 					catch (IOException ex)
 					{
 						ex.printStackTrace();
-						CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo reportBtnClick in MainGuiController");
-						CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+						netLogger.addLogString("Errore nel metodo reportBtnClick in MainGuiController");
+						netLogger.addExceptionLogString(LogType.IO_EXC, ex, "EXP_SceltaExport.fxml");
 					}
 					break;
 				case "Fatture arrivi":
@@ -579,8 +581,8 @@ public class MainGuiController implements Initializable
 					catch (IOException ex)
 					{
 						ex.printStackTrace();
-						CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo reportBtnClick in MainGuiController");
-						CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+						netLogger.addLogString("Errore nel metodo reportBtnClick in MainGuiController");
+						netLogger.addExceptionLogString(LogType.IO_EXC, ex, "EXP_ArriviFattureDDT.fxml");
 					}
 					break;
 				case "Giacenza":
@@ -599,8 +601,8 @@ public class MainGuiController implements Initializable
 					catch (IOException ex)
 					{
 						ex.printStackTrace();
-						CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo reportBtnClick in MainGuiController");
-						CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+						netLogger.addLogString("Errore nel metodo reportBtnClick in MainGuiController");
+						netLogger.addExceptionLogString(LogType.IO_EXC, ex, "EXP_Giacenze.fxml");
 					}
 					break;
 				default:
@@ -628,8 +630,8 @@ public class MainGuiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserimentoGiacenzaBtnClick in MainGuiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo inserimentoGiacenzaBtnClick in MainGuiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "PPG_ShowDataTable.fxml");
 		}
 	}
 	
@@ -657,8 +659,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo premioBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo premioBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "PPG_ShowDataTablePremio.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -689,8 +691,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo nuovoProdottoBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo nuovoProdottoBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "NuovoProdotto.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -721,8 +723,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo resoProdBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo resoProdBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ResoProdotto.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -753,8 +755,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo fornitoriBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo fornitoriBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "AnagraficaFornitori.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -785,8 +787,8 @@ public class MainGuiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo frasiRischioBtnClick in MainGuiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex, "");
+				netLogger.addLogString("Errore nel metodo frasiRischioBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "FR_Gestione.fxml");
 				
 				loadingWindow.dispose();
 			}
@@ -928,8 +930,8 @@ public class MainGuiController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo fillTableToDoOrdini in MainGuiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo fillTableToDoOrdini in MainGuiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, "");
 		}
 	}
 }

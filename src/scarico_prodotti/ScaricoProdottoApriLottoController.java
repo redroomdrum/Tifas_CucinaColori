@@ -14,6 +14,8 @@ import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FornitoreSing;
 
 import java.net.URL;
@@ -27,6 +29,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 {
 	private final Metodi metodi = new Metodi();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private String s_collocazione = "";
 	private String s_tipo = "";
 	private String s_info = "";
@@ -111,22 +114,23 @@ public class ScaricoProdottoApriLottoController implements Initializable
 	
 	private int getNumeroScatoleDB()
 	{
+		String s_lotto = s_info.split("->")[0].trim();
+		String s_prod = s_nome.split("-")[0].trim();
+		String s_fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(s_nome_fornitore).getCodice();
+		String s_peso_lotto = s_info.split("->")[1];
+		
+		s_peso_lotto = metodi.approssima(Double.parseDouble(s_peso_lotto.split("Kg")[0].trim()), 2);
+		
+		String sql_select = "SELECT numero_lotti " +
+				"FROM prodotti_magazzino " +
+				"WHERE codice_prodotto = '" + s_prod + "' " +
+				"AND codice_fornitore = '" + s_fornitore + "' " +
+				"AND lotto = '" + s_lotto + "' " +
+				"AND peso_lotto = " + s_peso_lotto;
+		
 		try
 		{
-			String s_lotto = s_info.split("->")[0].trim();
-			String s_prod = s_nome.split("-")[0].trim();
-			String s_fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(s_nome_fornitore).getCodice();
-			String s_peso_lotto = s_info.split("->")[1];
-			
-			s_peso_lotto = metodi.approssima(Double.parseDouble(s_peso_lotto.split("Kg")[0].trim()), 2);
-			
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT numero_lotti " +
-					"FROM prodotti_magazzino " +
-					"WHERE codice_prodotto = '" + s_prod + "' " +
-					"AND codice_fornitore = '" + s_fornitore + "' " +
-					"AND lotto = '" + s_lotto + "' " +
-					"AND peso_lotto = " + s_peso_lotto;
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -139,8 +143,8 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getNumeroScatoleDB in ScaricoProdottoApriLottoController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo getNumeroScatoleDB in ScaricoProdottoApriLottoController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 			
 			return -1;
 		}
@@ -156,7 +160,7 @@ public class ScaricoProdottoApriLottoController implements Initializable
 			if (s_collocazione == null || s_collocazione.isEmpty())
 			{
 				DialogCreator.showAlertDialog("Attenzione",
-						"Collocazione del prodotto mancance",
+						"Collocazione del prodotto mancante",
 						"", Alert.AlertType.WARNING);
 				
 				return;
@@ -215,40 +219,39 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		}
 		catch (SQLException ex)
 		{
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString(
-					"Errore apertura scatole prodotto: " + s_nome.split("-")[0].trim() + " lotto: " + s_info.split("->")[0].trim() + " " + ex.getMessage());
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore apertura scatole prodotto: " + s_nome.split("-")[0].trim() + " lotto: " + s_info.split("->")[0].trim() + " " + ex.getMessage());
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 			ex.printStackTrace();
 		}
 	}
 	
 	private void setDataFineLotto(String codice_prodotto, String collocazione, boolean first)
 	{
+		String sql = "UPDATE prodotti_uso_cc pcc3 ";
+		
+		if (first)
+			sql += "SET data_fine = now() ";
+		else
+			sql += "SET data_fine = data_inserimento + INTERVAL '999 milliseconds' ";
+		
+		sql += "WHERE "
+				+ " data_fine is NULL "
+				+ " AND (pcc3.id_prodotto, pcc3.lotto, pcc3.data_inserimento, pcc3.collocazione) = ("
+				+ "SELECT pcc1.id_prodotto, pcc1.lotto, pcc1.data_inserimento, pcc1.collocazione "
+				+ "FROM prodotti_uso_cc pcc1 "
+				+ "WHERE pcc1.id_prodotto = '" + codice_prodotto + "' "
+				+ "AND pcc1.collocazione = '" + collocazione + "' "
+				+ "AND pcc1.data_inserimento = ("
+				+ "SELECT MAX(pcc2.data_inserimento) "
+				+ "FROM prodotti_uso_cc pcc2 "
+				+ "WHERE pcc2.id_prodotto = '" + codice_prodotto + "' "
+				+ "AND pcc2.collocazione = '" + collocazione + "' "
+				+ ")"
+				+ ")";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql = "UPDATE prodotti_uso_cc pcc3 ";
-			
-			if (first)
-				sql += "SET data_fine = now() ";
-			else
-				sql += "SET data_fine = data_inserimento + INTERVAL '999 milliseconds' ";
-			
-			sql += "WHERE "
-					+ " data_fine is NULL "
-					+ " AND (pcc3.id_prodotto, pcc3.lotto, pcc3.data_inserimento, pcc3.collocazione) = ("
-					+ "SELECT pcc1.id_prodotto, pcc1.lotto, pcc1.data_inserimento, pcc1.collocazione "
-					+ "FROM prodotti_uso_cc pcc1 "
-					+ "WHERE pcc1.id_prodotto = '" + codice_prodotto + "' "
-					+ "AND pcc1.collocazione = '" + collocazione + "' "
-					+ "AND pcc1.data_inserimento = ("
-					+ "SELECT MAX(pcc2.data_inserimento) "
-					+ "FROM prodotti_uso_cc pcc2 "
-					+ "WHERE pcc2.id_prodotto = '" + codice_prodotto + "' "
-					+ "AND pcc2.collocazione = '" + collocazione + "' "
-					+ ")"
-					+ ")";
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString(sql);
 			
 			con.update(sql);
 			con.close();
@@ -256,7 +259,8 @@ public class ScaricoProdottoApriLottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo setDataFineLotto in ScaricoProdottoApriLottoController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql);
 		}
 	}
 }

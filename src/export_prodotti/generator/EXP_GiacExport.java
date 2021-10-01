@@ -5,6 +5,8 @@ import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.OpenDocument;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
@@ -27,7 +29,9 @@ public class EXP_GiacExport
 	private final TreeMap<String, EXP_GiacProdottoExcel> tm_dati_totale_1 = new TreeMap<>();
 	private final TreeMap<String, EXP_GiacProdottoExcel> tm_dati_totale_2 = new TreeMap<>();
 	private final Metodi met = new Metodi();
-	private EXP_ExportType exportType;
+	private final NetLogger netLogger = NetLogger.getInstance();
+	private final EXP_ExportType exportType;
+	private final EXP_GiacQuery q;
 	private String data_inizio = "";
 	private String data_fine = "";
 	private String xlsx_data_inizio = "";
@@ -43,7 +47,6 @@ public class EXP_GiacExport
 	private TreeMap<String, EXP_GiacProdottoStock> tm_dati_in_between = new TreeMap<>();
 	private TreeMap<String, EXP_GiacProdottoExcelProduzione> tm_dati_in_prod_1 = new TreeMap<>();
 	private TreeMap<String, EXP_GiacProdottoExcelProduzione> tm_dati_in_prod_2 = new TreeMap<>();
-	private EXP_GiacQuery q = null;
 	
 	public EXP_GiacExport(String data_inizio, String data_fine, EXP_ExportType exportType, String tipo_prod)
 	{
@@ -84,14 +87,10 @@ public class EXP_GiacExport
 		
 		calcolaTotale();
 		
-		switch (exportType)
+		if (exportType == EXP_ExportType.GIACENZE)
 		{
-			case GIACENZE:
-				setCorrectDataInizio();
-				setCorrectDataFine();
-				break;
-			default:
-				break;
+			setCorrectDataInizio();
+			setCorrectDataFine();
 		}
 		
 		creaExcelRag();
@@ -516,7 +515,7 @@ public class EXP_GiacExport
 		
 		for (String cod_prod : al_prodotti)
 		{
-			XSSFRow row = null;
+			XSSFRow row;
 			EXP_GiacProdottoStock p_info = null;
 			double tot_inizio = 0d;
 			double arrivi = 0d;
@@ -697,16 +696,6 @@ public class EXP_GiacExport
 			sh.addMergedRegion(new CellRangeAddress(row_start, row_end, 3, 3));
 			sh.addMergedRegion(new CellRangeAddress(row_start, row_end, 4, 4));
 			sh.addMergedRegion(new CellRangeAddress(row_start, row_end, 5, 5));
-			
-			/*
-			*
-			* creaCellaStringa(sh, row, cs, 0, cod_prod, null);
-						creaCellaStringa(sh, row, cs, 1, p_info.getNome(), null);
-						creaCellaStringa(sh, row, cs, 2, lotto, null);
-						creaCellaStringa(sh, row, cs, 3, fornitore, null);
-						creaCellaStringa(sh, row, cs, 4, p_info.getTipo(), null);
-						creaCellaStringa(sh, row, cs, 5, p_info.getClasse(), null);
-						creaCellaNumero(sh, row, cs, 6, consumo, null);*/
 		}
 		
 		String start_file_name = "";
@@ -749,10 +738,11 @@ public class EXP_GiacExport
 				break;
 		}
 		
+		String file_name = met.getSaveFolder("export", "CucinaColori").getAbsolutePath()
+				+ "\\" + start_file_name + "_" + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + ".xlsx";
+		
 		try
 		{
-			String file_name = met.getSaveFolder("export", "CucinaColori").getAbsolutePath()
-					+ "\\" + start_file_name + "_" + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + ".xlsx";
 			FileOutputStream fos = new FileOutputStream(file_name);
 			
 			wb.write(fos);
@@ -764,6 +754,8 @@ public class EXP_GiacExport
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo creaExcelRag in EXP_GiacExport");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, file_name);
 		}
 	}
 	
@@ -802,21 +794,21 @@ public class EXP_GiacExport
 	
 	private ArrayList<EXP_GiacProdottoPrezzo> getListaPrezzi(String codice, String fornitore, String lotto, double giac_finale)
 	{
+		String sql_select = "SELECT prezzo, (numero_lotti * peso_lotto) " +
+				"FROM prodotti_in " +
+				"WHERE codice_prodotto = '" + codice + "' " +
+				"AND codice_fornitore = '" + fornitore + "' " +
+				"AND lotto = '" + lotto + "' " +
+				"AND data_arrivo <= '" + data_fine + " 23:59:59' " +
+				"AND prezzo IS NOT NULL";
+		Vector<String> v_par = new Vector<>();
+		
+		v_par.add("prezzo");
+		v_par.add("qta");
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT prezzo, (numero_lotti * peso_lotto) " +
-					"FROM prodotti_in " +
-					"WHERE codice_prodotto = '" + codice + "' " +
-					"AND codice_fornitore = '" + fornitore + "' " +
-					"AND lotto = '" + lotto + "' " +
-					"AND data_arrivo <= '" + data_fine + " 23:59:59' " +
-					"AND prezzo IS NOT NULL";
-			Vector<String> v_par = new Vector<>();
-			
-			v_par.add("prezzo");
-			v_par.add("qta");
-			
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select, v_par);
 			
 			con.close();
@@ -846,6 +838,8 @@ public class EXP_GiacExport
 		catch (SQLException e)
 		{
 			e.printStackTrace();
+			netLogger.addLogString("Errore nel metodo getListaPrezzi in EXP_GiacExport");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 			
 			return new ArrayList<>();
 		}

@@ -3,6 +3,8 @@ package export_prodotti.generator;
 import export_prodotti.beans.EXP_ExportType;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -16,8 +18,9 @@ import java.util.Vector;
 public class EXP_GiacQuery
 {
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private EXP_ExportType exportType = null;
-	private String tipo_export = null;
+	private final EXP_ExportType exportType;
+	private final String tipo_export;
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private String data = "";
 	private TreeMap<String, EXP_GiacProdottoStock> tm_dati_mag = new TreeMap<>();
 	private TreeMap<String, EXP_GiacProdottoStock> tm_dati_in = new TreeMap<>();
@@ -47,47 +50,48 @@ public class EXP_GiacQuery
 	
 	public TreeMap<String, EXP_GiacProdottoStock> loadDatiProdottiInBetween(String data_inizio, String data_fine)
 	{
+		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe, SUM(pi.numero_lotti * pi.peso_lotto) "
+				+ "FROM prodotti_in pi, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
+				+ "WHERE ap.codice = pi.codice_prodotto "
+				+ "AND ap.codice = ap2f.codice_prodotto "
+				+ "AND ap2f.codice_fornitore = f.codice "
+				+ "AND pi.codice_fornitore = f.codice "
+				+ "AND data_arrivo >= '" + data_inizio + "' "
+				+ "AND data_arrivo <= '" + data_fine + "' "
+				+ "AND ap.codice != '1' ";
+		
+		if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
+			sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
+		else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
+			sql_select += "AND ap.tipo NOT IN ('generale') ";
+		
+		if (tipo_export != null)
+		{
+			switch (tipo_export)
+			{
+				case "Coloranti":
+					sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
+					break;
+				case "Prodotti":
+					sql_select += "AND ap.tipo = 'prodotto' ";
+					break;
+				case "Manutenzione":
+					sql_select += "AND ap.tipo = 'manutenzione' ";
+					break;
+				case "Coloranti e prodotti":
+					sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
+					break;
+				default:
+					break;
+			}
+		}
+		
+		sql_select += "GROUP BY ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe";
+		
 		try
 		{
 			TreeMap<String, EXP_GiacProdottoStock> tm_out = new TreeMap<>();
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe, SUM(pi.numero_lotti * pi.peso_lotto) "
-					+ "FROM prodotti_in pi, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
-					+ "WHERE ap.codice = pi.codice_prodotto "
-					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "AND ap2f.codice_fornitore = f.codice "
-					+ "AND pi.codice_fornitore = f.codice "
-					+ "AND data_arrivo >= '" + data_inizio + "' "
-					+ "AND data_arrivo <= '" + data_fine + "' "
-					+ "AND ap.codice != '1' ";
-			
-			if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
-				sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
-			else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
-				sql_select += "AND ap.tipo NOT IN ('generale') ";
-			
-			if (tipo_export != null)
-			{
-				switch (tipo_export)
-				{
-					case "Coloranti":
-						sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
-						break;
-					case "Prodotti":
-						sql_select += "AND ap.tipo = 'prodotto' ";
-						break;
-					case "Manutenzione":
-						sql_select += "AND ap.tipo = 'manutenzione' ";
-						break;
-					case "Coloranti e prodotti":
-						sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
-						break;
-					default:
-						break;
-				}
-			}
-			
-			sql_select += "GROUP BY ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -117,50 +121,54 @@ public class EXP_GiacQuery
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo loadDatiProdottiInBetween in EXP_GiacQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
+			
 			return null;
 		}
 	}
 	
 	private void loadDatiProdottiMag()
 	{
+		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pm.lotto, ap.tipo, ap.classe, SUM(pm.numero_lotti * pm.peso_lotto) "
+				+ "FROM prodotti_magazzino pm, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
+				+ "WHERE ap.codice = pm.codice_prodotto "
+				+ "AND ap.codice = ap2f.codice_prodotto "
+				+ "AND ap2f.codice_fornitore = f.codice "
+				+ "AND pm.codice_fornitore = f.codice "
+				+ "AND ap.codice != '1' ";
+		
+		if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
+			sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
+		else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
+			sql_select += "AND ap.tipo NOT IN ('generale') ";
+		
+		if (tipo_export != null)
+		{
+			switch (tipo_export)
+			{
+				case "Coloranti":
+					sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
+					break;
+				case "Prodotti":
+					sql_select += "AND ap.tipo = 'prodotto' ";
+					break;
+				case "Manutenzione":
+					sql_select += "AND ap.tipo = 'manutenzione' ";
+					break;
+				case "Coloranti e prodotti":
+					sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
+					break;
+				default:
+					break;
+			}
+		}
+		
+		sql_select += "GROUP BY ap.codice, ap.nome, f.nome, pm.lotto, ap.tipo, ap.classe";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.nome, f.nome, pm.lotto, ap.tipo, ap.classe, SUM(pm.numero_lotti * pm.peso_lotto) "
-					+ "FROM prodotti_magazzino pm, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
-					+ "WHERE ap.codice = pm.codice_prodotto "
-					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "AND ap2f.codice_fornitore = f.codice "
-					+ "AND pm.codice_fornitore = f.codice "
-					+ "AND ap.codice != '1' ";
-			
-			if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
-				sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
-			else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
-				sql_select += "AND ap.tipo NOT IN ('generale') ";
-			
-			if (tipo_export != null)
-			{
-				switch (tipo_export)
-				{
-					case "Coloranti":
-						sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
-						break;
-					case "Prodotti":
-						sql_select += "AND ap.tipo = 'prodotto' ";
-						break;
-					case "Manutenzione":
-						sql_select += "AND ap.tipo = 'manutenzione' ";
-						break;
-					case "Coloranti e prodotti":
-						sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
-						break;
-					default:
-						break;
-				}
-			}
-			
-			sql_select += "GROUP BY ap.codice, ap.nome, f.nome, pm.lotto, ap.tipo, ap.classe";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -188,56 +196,59 @@ public class EXP_GiacQuery
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo loadDatiProdottiMag in EXP_GiacQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
 	public void loadDatiUsoPeriodo(String data_inizio, String data_fine)
 	{
+		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pm.lotto, ap.tipo, ap.classe, SUM(pm.peso_lotto) "
+				+ "FROM prodotti_uso_cc pm, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
+				+ "WHERE ap.codice = pm.id_prodotto "
+				+ "AND ap.codice = ap2f.codice_prodotto "
+				+ "AND ap2f.codice_fornitore = f.codice "
+				+ "AND pm.codice_fornitore = f.codice "
+				+ "AND ap.codice != '1' "
+				+ "AND ((pm.data_inserimento <= '" + data_fine + " 23:59:59' "
+				+ "AND pm.data_inserimento >= '" + data_inizio + " 00:00:00') "
+				+ "OR (pm.data_fine <= '" + data_fine + " 23:59:59' "
+				+ "AND pm.data_fine >= '" + data_inizio + " 00:00:00') "
+				+ "OR (pm.data_inserimento <= '" + data_inizio + " 00:00:00' "
+				+ "AND (pm.data_fine >= '" + data_fine + " 23:59:59' "
+				+ "OR pm.data_fine IS NULL))) ";
+		
+		if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
+			sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
+		else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
+			sql_select += "AND ap.tipo NOT IN ('generale') ";
+		
+		if (tipo_export != null)
+		{
+			switch (tipo_export)
+			{
+				case "Coloranti":
+					sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
+					break;
+				case "Prodotti":
+					sql_select += "AND ap.tipo = 'prodotto' ";
+					break;
+				case "Manutenzione":
+					sql_select += "AND ap.tipo = 'manutenzione' ";
+					break;
+				case "Coloranti e prodotti":
+					sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
+					break;
+				default:
+					break;
+			}
+		}
+		
+		sql_select += "GROUP BY ap.codice, ap.nome, f.nome, pm.lotto, ap.tipo, ap.classe";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.nome, f.nome, pm.lotto, ap.tipo, ap.classe, SUM(pm.peso_lotto) "
-					+ "FROM prodotti_uso_cc pm, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
-					+ "WHERE ap.codice = pm.id_prodotto "
-					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "AND ap2f.codice_fornitore = f.codice "
-					+ "AND pm.codice_fornitore = f.codice "
-					+ "AND ap.codice != '1' "
-					+ "AND ((pm.data_inserimento <= '" + data_fine + " 23:59:59' "
-					+ "AND pm.data_inserimento >= '" + data_inizio + " 00:00:00') "
-					+ "OR (pm.data_fine <= '" + data_fine + " 23:59:59' "
-					+ "AND pm.data_fine >= '" + data_inizio + " 00:00:00') "
-					+ "OR (pm.data_inserimento <= '" + data_inizio + " 00:00:00' "
-					+ "AND (pm.data_fine >= '" + data_fine + " 23:59:59' "
-					+ "OR pm.data_fine IS NULL))) ";
-			
-			if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
-				sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
-			else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
-				sql_select += "AND ap.tipo NOT IN ('generale') ";
-			
-			if (tipo_export != null)
-			{
-				switch (tipo_export)
-				{
-					case "Coloranti":
-						sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
-						break;
-					case "Prodotti":
-						sql_select += "AND ap.tipo = 'prodotto' ";
-						break;
-					case "Manutenzione":
-						sql_select += "AND ap.tipo = 'manutenzione' ";
-						break;
-					case "Coloranti e prodotti":
-						sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
-						break;
-					default:
-						break;
-				}
-			}
-			
-			sql_select += "GROUP BY ap.codice, ap.nome, f.nome, pm.lotto, ap.tipo, ap.classe";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -265,50 +276,53 @@ public class EXP_GiacQuery
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo loadDatiUsoPeriodo in EXP_GiacQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
 	private void loadDatiProdottiIn(String comparatore)
 	{
+		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe, SUM(pi.numero_lotti * pi.peso_lotto) "
+				+ "FROM prodotti_in pi, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
+				+ "WHERE ap.codice = pi.codice_prodotto "
+				+ "AND ap.codice = ap2f.codice_prodotto "
+				+ "AND ap2f.codice_fornitore = f.codice "
+				+ "AND pi.codice_fornitore = f.codice "
+				+ "AND ap.codice != '1' "
+				+ "AND data_arrivo " + comparatore + " '" + data + "' ";
+		
+		if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
+			sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
+		else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
+			sql_select += "AND ap.tipo NOT IN ('generale') ";
+		
+		if (tipo_export != null)
+		{
+			switch (tipo_export)
+			{
+				case "Coloranti":
+					sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
+					break;
+				case "Prodotti":
+					sql_select += "AND ap.tipo = 'prodotto' ";
+					break;
+				case "Manutenzione":
+					sql_select += "AND ap.tipo = 'manutenzione' ";
+					break;
+				case "Coloranti e prodotti":
+					sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
+					break;
+				default:
+					break;
+			}
+		}
+		
+		sql_select += "GROUP BY ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe, SUM(pi.numero_lotti * pi.peso_lotto) "
-					+ "FROM prodotti_in pi, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
-					+ "WHERE ap.codice = pi.codice_prodotto "
-					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "AND ap2f.codice_fornitore = f.codice "
-					+ "AND pi.codice_fornitore = f.codice "
-					+ "AND ap.codice != '1' "
-					+ "AND data_arrivo " + comparatore + " '" + data + "' ";
-			
-			if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
-				sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
-			else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
-				sql_select += "AND ap.tipo NOT IN ('generale') ";
-			
-			if (tipo_export != null)
-			{
-				switch (tipo_export)
-				{
-					case "Coloranti":
-						sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
-						break;
-					case "Prodotti":
-						sql_select += "AND ap.tipo = 'prodotto' ";
-						break;
-					case "Manutenzione":
-						sql_select += "AND ap.tipo = 'manutenzione' ";
-						break;
-					case "Coloranti e prodotti":
-						sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
-						break;
-					default:
-						break;
-				}
-			}
-			
-			sql_select += "GROUP BY ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -336,50 +350,53 @@ public class EXP_GiacQuery
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo loadDatiProdottiIn in EXP_GiacQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
 	private void loadDatiProdottiCC(String comparatore)
 	{
+		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe, SUM(pi.peso_lotto) "
+				+ "FROM prodotti_uso_cc pi, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
+				+ "WHERE ap.codice = pi.id_prodotto "
+				+ "AND ap.codice = ap2f.codice_prodotto "
+				+ "AND ap2f.codice_fornitore = f.codice "
+				+ "AND pi.codice_fornitore = f.codice "
+				+ "AND ap.codice != '1' "
+				+ "AND pi.data_inserimento " + comparatore + " '" + data + "' ";
+		
+		if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
+			sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
+		else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
+			sql_select += "AND ap.tipo NOT IN ('generale') ";
+		
+		if (tipo_export != null)
+		{
+			switch (tipo_export)
+			{
+				case "Coloranti":
+					sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
+					break;
+				case "Prodotti":
+					sql_select += "AND ap.tipo = 'prodotto' ";
+					break;
+				case "Manutenzione":
+					sql_select += "AND ap.tipo = 'manutenzione' ";
+					break;
+				case "Coloranti e prodotti":
+					sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
+					break;
+				default:
+					break;
+			}
+		}
+		
+		sql_select += "GROUP BY ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe, SUM(pi.peso_lotto) "
-					+ "FROM prodotti_uso_cc pi, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
-					+ "WHERE ap.codice = pi.id_prodotto "
-					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "AND ap2f.codice_fornitore = f.codice "
-					+ "AND pi.codice_fornitore = f.codice "
-					+ "AND ap.codice != '1' "
-					+ "AND pi.data_inserimento " + comparatore + " '" + data + "' ";
-			
-			if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
-				sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
-			else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
-				sql_select += "AND ap.tipo NOT IN ('generale') ";
-			
-			if (tipo_export != null)
-			{
-				switch (tipo_export)
-				{
-					case "Coloranti":
-						sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
-						break;
-					case "Prodotti":
-						sql_select += "AND ap.tipo = 'prodotto' ";
-						break;
-					case "Manutenzione":
-						sql_select += "AND ap.tipo = 'manutenzione' ";
-						break;
-					case "Coloranti e prodotti":
-						sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
-						break;
-					default:
-						break;
-				}
-			}
-			
-			sql_select += "GROUP BY ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -407,52 +424,55 @@ public class EXP_GiacQuery
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo loadDatiProdottiCC in EXP_GiacQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
 	private void loadDatiUscite(String comparatore)
 	{
+		String sql_select = "SELECT ap.nome, po.codice_prodotto, f.nome, po.lotto, ap.tipo, ap.classe, SUM(po.peso) "
+				+ "FROM prodotti_out po, fornitore f, archivio_prodotti2fornitore ap2f, archivio_prodotti ap "
+				+ "WHERE po.codice_fornitore = f.codice "
+				+ "AND po.codice_prodotto = ap2f.codice_prodotto "
+				+ "AND ap2f.codice_fornitore = f.codice "
+				+ "AND ap.codice = ap2f.codice_prodotto "
+				+ "AND ap.codice = po.codice_prodotto "
+				+ "AND po.data_uscita " + comparatore + " '" + data + "' ";
+		
+		if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
+			sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
+		else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
+			sql_select += "AND ap.tipo NOT IN ('generale') ";
+		
+		if (tipo_export != null)
+		{
+			switch (tipo_export)
+			{
+				case "Coloranti":
+					sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
+					break;
+				case "Prodotti":
+					sql_select += "AND ap.tipo = 'prodotto' ";
+					break;
+				case "Manutenzione":
+					sql_select += "AND ap.tipo = 'manutenzione' ";
+					break;
+				case "Coloranti e prodotti":
+					sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
+					break;
+				default:
+					break;
+			}
+		}
+		
+		sql_select += "GROUP BY ap.nome, po.codice_prodotto, f.nome, po.lotto, ap.tipo, ap.classe";
+		
 		try
 		{
 			tm_uscite = new TreeMap<>();
 			
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT ap.nome, po.codice_prodotto, f.nome, po.lotto, ap.tipo, ap.classe, SUM(po.peso) "
-					+ "FROM prodotti_out po, fornitore f, archivio_prodotti2fornitore ap2f, archivio_prodotti ap "
-					+ "WHERE po.codice_fornitore = f.codice "
-					+ "AND po.codice_prodotto = ap2f.codice_prodotto "
-					+ "AND ap2f.codice_fornitore = f.codice "
-					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "AND ap.codice = po.codice_prodotto "
-					+ "AND po.data_uscita " + comparatore + " '" + data + "' ";
-			
-			if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
-				sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
-			else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
-				sql_select += "AND ap.tipo NOT IN ('generale') ";
-			
-			if (tipo_export != null)
-			{
-				switch (tipo_export)
-				{
-					case "Coloranti":
-						sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
-						break;
-					case "Prodotti":
-						sql_select += "AND ap.tipo = 'prodotto' ";
-						break;
-					case "Manutenzione":
-						sql_select += "AND ap.tipo = 'manutenzione' ";
-						break;
-					case "Coloranti e prodotti":
-						sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
-						break;
-					default:
-						break;
-				}
-			}
-			
-			sql_select += "GROUP BY ap.nome, po.codice_prodotto, f.nome, po.lotto, ap.tipo, ap.classe";
 			Vector<Hashtable<String, String>> al_res = con.getResult(sql_select);
 			
 			con.close();
@@ -480,6 +500,8 @@ public class EXP_GiacQuery
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo loadDatiUscite in EXP_GiacQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -487,51 +509,51 @@ public class EXP_GiacQuery
 	{
 		tm_produzione = new TreeMap<>();
 		
+		String sql_select = "SELECT DISTINCT pg.codice_prodotto, pg.qta, f.nome, pcc.lotto " +
+				"FROM prodotti_giacenza_new pg, archivio_prodotti2fornitore ap2f, fornitore f, prodotti_uso_cc pcc, " +
+				"archivio_prodotti ap " +
+				"WHERE pg.codice_prodotto = ap2f.codice_prodotto "+
+				"AND ap2f.codice_fornitore = f.codice " +
+				"AND pcc.id_prodotto = pg.codice_prodotto " +
+				"AND pcc.id_prodotto = ap2f.codice_prodotto " +
+				"AND pcc.codice_fornitore = ap2f.codice_fornitore " +
+				"AND ap.codice = pg.codice_prodotto " +
+				"AND ap.codice = ap2f.codice_prodotto " +
+				"AND pcc.id_prodotto = ap.codice " +
+				"AND pg.data_giacenza = '" + data_c + "' " +
+				"AND pcc.data_inserimento <= '" + data_c + "' " +
+				"AND (pcc.data_fine >= '" + data_c + "' OR pcc.data_fine IS NULL) " +
+				"AND pg.lotto = pcc.lotto ";
+		
+		if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
+			sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
+		else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
+			sql_select += "AND ap.tipo NOT IN ('generale') ";
+		
+		if (tipo_export != null)
+		{
+			switch (tipo_export)
+			{
+				case "Coloranti":
+					sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
+					break;
+				case "Prodotti":
+					sql_select += "AND ap.tipo = 'prodotto' ";
+					break;
+				case "Manutenzione":
+					sql_select += "AND ap.tipo = 'manutenzione' ";
+					break;
+				case "Coloranti e prodotti":
+					sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
+					break;
+				default:
+					break;
+			}
+		}
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT DISTINCT pg.codice_prodotto, pg.qta, f.nome, pcc.lotto " +
-					"FROM prodotti_giacenza_new pg, archivio_prodotti2fornitore ap2f, fornitore f, prodotti_uso_cc pcc, " +
-					"archivio_prodotti ap " +
-					"WHERE pg.codice_prodotto = ap2f.codice_prodotto "+
-					"AND ap2f.codice_fornitore = f.codice " +
-					"AND pcc.id_prodotto = pg.codice_prodotto " +
-					"AND pcc.id_prodotto = ap2f.codice_prodotto " +
-					"AND pcc.codice_fornitore = ap2f.codice_fornitore " +
-					"AND ap.codice = pg.codice_prodotto " +
-					"AND ap.codice = ap2f.codice_prodotto " +
-					"AND pcc.id_prodotto = ap.codice " +
-					"AND pg.data_giacenza = '" + data_c + "' " +
-					"AND pcc.data_inserimento <= '" + data_c + "' " +
-					"AND (pcc.data_fine >= '" + data_c + "' OR pcc.data_fine IS NULL) " +
-					"AND pg.lotto = pcc.lotto ";
-			
-			if (exportType == EXP_ExportType.CONSUMO_PRODOTTI_LOTTO)
-				sql_select += "AND ap.tipo NOT IN ('manutenzione', 'generale') ";
-			else if (exportType == EXP_ExportType.CONSUMO_PRODOTTI)
-				sql_select += "AND ap.tipo NOT IN ('generale') ";
-			
-			if (tipo_export != null)
-			{
-				switch (tipo_export)
-				{
-					case "Coloranti":
-						sql_select += "AND (ap.tipo = 'colorante' OR ap.tipo = 'ottico') ";
-						break;
-					case "Prodotti":
-						sql_select += "AND ap.tipo = 'prodotto' ";
-						break;
-					case "Manutenzione":
-						sql_select += "AND ap.tipo = 'manutenzione' ";
-						break;
-					case "Coloranti e prodotti":
-						sql_select += "AND ap.tipo IN ('colorante', 'ottico', 'prodotto') ";
-						break;
-					default:
-						break;
-				}
-			}
-			
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -555,24 +577,26 @@ public class EXP_GiacQuery
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo loadQtaInProduzione in EXP_GiacQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
 	public Double getQtaAperta(String codice, String fornitore, String data_start, String data_end)
 	{
+		String sql_select = "SELECT SUM(peso_lotto) " +
+				"FROM prodotti_uso_cc " +
+				"WHERE id_prodotto = '" + codice + "' " +
+				"AND codice_fornitore = '" + fornitore + "' " +
+				"AND data_inserimento >= '" + data_start + " 00:00:00' " +
+				"AND data_inserimento <= '" + data_end + " 23:59:59'";
+		Vector<String> v_par = new Vector<>();
+		
+		v_par.add("somma");
+		
 		try
 		{
 		    ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT SUM(peso_lotto) " +
-					"FROM prodotti_uso_cc " +
-					"WHERE id_prodotto = '" + codice + "' " +
-					"AND codice_fornitore = '" + fornitore + "' " +
-					"AND data_inserimento >= '" + data_start + " 00:00:00' " +
-					"AND data_inserimento <= '" + data_end + " 23:59:59'";
-			Vector<String> v_par = new Vector<>();
-			
-			v_par.add("somma");
-			
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select, v_par);
 		    
 		    con.close();
@@ -586,6 +610,8 @@ public class EXP_GiacQuery
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
+			netLogger.addLogString("Errore nel metodo getQtaAperta in EXP_GiacQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 		    
 		    return null;
 		}

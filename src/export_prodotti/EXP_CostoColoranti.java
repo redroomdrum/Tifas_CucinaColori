@@ -7,6 +7,8 @@ import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.OpenDocument;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.CreationHelper;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
@@ -34,8 +36,9 @@ public class EXP_CostoColoranti
 	private final HashMap<String, Hashtable<String, Double>> hm_totale2classe = new HashMap<>();
 	private final ArrayList<String> al_classi_show = new ArrayList<>();
 	private final TreeMap<String, Integer> tm_class2row = new TreeMap<>();
-	private String data_inizio = "";
-	private String data_fine = "";
+	private final NetLogger netLogger = NetLogger.getInstance();
+	private final String data_inizio;
+	private final String data_fine;
 	
 	public EXP_CostoColoranti(String data_inizio, String data_fine)
 	{
@@ -127,8 +130,8 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiProdotti2Lotto in EXP_CostoColoranti");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,sql_select);
+			netLogger.addLogString("Errore nel metodo getDatiProdotti2Lotto in EXP_CostoColoranti");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -162,8 +165,8 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiProdottiIn in EXP_CostoColoranti");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getDatiProdottiIn in EXP_CostoColoranti");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 		}
 	}
 	
@@ -203,8 +206,8 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getPrezzoOrdine in EXP_CostoColoranti");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getPrezzoOrdine in EXP_CostoColoranti");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 		}
 	}
 	
@@ -304,8 +307,8 @@ public class EXP_CostoColoranti
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getPerc2Reparto in EXP_CostoColoranti");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getPerc2Reparto in EXP_CostoColoranti");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 		}
 	}
 	
@@ -438,8 +441,8 @@ public class EXP_CostoColoranti
 						catch (SQLException ex)
 						{
 							ex.printStackTrace();
-							CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo calcolaCosto2Reparto in EXP_CostoColoranti");
-							CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,sql_select);
+							netLogger.addLogString("Errore nel metodo calcolaCosto2Reparto in EXP_CostoColoranti");
+							netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 						}
 					}
 					else
@@ -738,8 +741,8 @@ public class EXP_CostoColoranti
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo creaExcel in EXP_CostoColoranti");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo createExcel in EXP_CostoColoranti");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "");
 		}
 	}
 	

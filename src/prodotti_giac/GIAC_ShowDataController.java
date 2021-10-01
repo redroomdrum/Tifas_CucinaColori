@@ -21,6 +21,8 @@ import metodiFX.utils.LoadingWindow;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import prodotti_giac.beans.GIAC_DatiControllo;
 import prodotti_giac.beans.GIAC_DatiProdotto;
 import sing.FornitoreSing;
@@ -37,17 +39,18 @@ import java.util.*;
 
 public class GIAC_ShowDataController implements Initializable
 {
-	private ArrayList<Integer> al_row_compiled = new ArrayList<>();
-	private String img_ok_path = "img/giac_ok.png";
-	private String img_err_path = "img/giac_no.png";
+	private final String img_ok_path = "img/giac_ok.png";
+	private final String img_err_path = "img/giac_no.png";
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final TreeMap<Integer, ArrayList<String>> tm_anno2mesi = new TreeMap<>();
+	private final Metodi metodi = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
+	private ArrayList<Integer> al_row_compiled = new ArrayList<>();
 	private TreeMap<String, ArrayList<GIAC_DatiControllo>> tm_dati_controllo = new TreeMap<>();
 	private TreeMap<Integer, GIAC_DatiProdotto> tm_prodotti = new TreeMap<>();
-	private final TreeMap<Integer, ArrayList<String>> tm_anno2mesi = new TreeMap<>();
 	private ArrayList<String> al_locked_cell = new ArrayList<>();
 	private String start_date = "";
 	private String end_date = "";
-	private final Metodi metodi = new Metodi();
 	
 	@FXML
 	private ComboBox<String> jcb_anno;
@@ -125,13 +128,14 @@ public class GIAC_ShowDataController implements Initializable
 	{
 		jcb_anno.getItems().clear();
 		
+		String sql_select = "SELECT DISTINCT mese, anno "
+				+ "FROM prodotti_controllo_giac "
+				+ "WHERE mese IS NOT NULL "
+				+ "ORDER BY anno, mese";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT DISTINCT mese, anno "
-					+ "FROM prodotti_controllo_giac "
-					+ "WHERE mese IS NOT NULL "
-					+ "ORDER BY anno, mese";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -199,8 +203,8 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getMinPeriodo in GIAC_ShowDataController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getMinPeriodo in GIAC_ShowDataController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -211,23 +215,24 @@ public class GIAC_ShowDataController implements Initializable
 	
 	private void getDatiGiacControllo()
 	{
+		String sql_select = "SELECT pcg.codice_prodotto, pcg.giac_controllo, "
+				+ "pcg.giac_db, pcg.ts_controllo, pcg.mese, pcg.anno, ap.nome, "
+				+ "f.nome, f.codice "
+				+ "FROM prodotti_controllo_giac pcg, archivio_prodotti ap, "
+				+ "archivio_prodotti2fornitore ap2f, fornitore f "
+				+ "WHERE pcg.codice_prodotto = ap.codice "
+				+ "AND pcg.codice_prodotto = ap2f.codice_prodotto "
+				+ "AND ap.codice = ap2f.codice_prodotto "
+				+ "AND pcg.codice_fornitore = ap2f.codice_fornitore "
+				+ "AND ap2f.codice_fornitore = f.codice "
+				+ "AND pcg.giac_controllo IS NOT NULL "
+				+ "AND pcg.giac_db IS NOT NULL "
+				+ "AND ap.in_produzione = true ";
+		
 		try
 		{
 			tm_dati_controllo = new TreeMap<>();
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT pcg.codice_prodotto, pcg.giac_controllo, "
-					+ "pcg.giac_db, pcg.ts_controllo, pcg.mese, pcg.anno, ap.nome, "
-					+ "f.nome, f.codice "
-					+ "FROM prodotti_controllo_giac pcg, archivio_prodotti ap, "
-					+ "archivio_prodotti2fornitore ap2f, fornitore f "
-					+ "WHERE pcg.codice_prodotto = ap.codice "
-					+ "AND pcg.codice_prodotto = ap2f.codice_prodotto "
-					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "AND pcg.codice_fornitore = ap2f.codice_fornitore "
-					+ "AND ap2f.codice_fornitore = f.codice "
-					+ "AND pcg.giac_controllo IS NOT NULL "
-					+ "AND pcg.giac_db IS NOT NULL "
-					+ "AND ap.in_produzione = true ";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -257,8 +262,8 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiGiacControllo in GIAC_ShowDataController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getDatiGiacControllo in GIAC_ShowDataController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -266,23 +271,23 @@ public class GIAC_ShowDataController implements Initializable
 	{
 		tm_prodotti = new TreeMap<>();
 		int i_out = 0;
+		String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+		String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
+		int month_number = getMonthNumberByName(sel_mese);
+		int year_number = Integer.parseInt(sel_anno);
+		String sql_select = "SELECT pcg.codice_prodotto, ap.nome, f.nome, pcg.ordine " +
+				"FROM archivio_prodotti ap, prodotti_controllo_giac pcg, fornitore f " +
+				"WHERE pcg.codice_prodotto = ap.codice " +
+				"AND f.codice = pcg.codice_fornitore " +
+				"AND pcg.mese = " + month_number + " " +
+				"AND pcg.anno = " + year_number + " " +
+				"AND ap.tipo = 'colorante' " +
+				"AND ap.in_produzione = true " +
+				"ORDER BY pcg.ordine";
 		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
-			String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
-			int month_number = getMonthNumberByName(sel_mese);
-			int year_number = Integer.parseInt(sel_anno);
-			String sql_select = "SELECT pcg.codice_prodotto, ap.nome, f.nome, pcg.ordine " +
-					"FROM archivio_prodotti ap, prodotti_controllo_giac pcg, fornitore f " +
-					"WHERE pcg.codice_prodotto = ap.codice " +
-					"AND f.codice = pcg.codice_fornitore " +
-					"AND pcg.mese = " + month_number + " " +
-					"AND pcg.anno = " + year_number + " " +
-					"AND ap.tipo = 'colorante' " +
-					"AND ap.in_produzione = true " +
-					"ORDER BY pcg.ordine";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -305,8 +310,8 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo loadPreviousData in GIAC_ShowDataController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo loadPreviousData in GIAC_ShowDataController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 		
 		return i_out;
@@ -410,8 +415,8 @@ public class GIAC_ShowDataController implements Initializable
 			catch (SQLException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiProdotti in GIAC_ShowDataController");
-				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+				netLogger.addLogString("Errore nel metodo getDatiProdotti in GIAC_ShowDataController");
+				netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 			}
 		}
 	}
@@ -498,14 +503,15 @@ public class GIAC_ShowDataController implements Initializable
 	
 	private double getGiacenzaAttuale(String codice_prodotto, String codice_fornitore)
 	{
+		String sql_select = "SELECT SUM(peso_lotto * numero_lotti) "
+				+ "FROM prodotti_magazzino "
+				+ "WHERE codice_prodotto = '" + codice_prodotto + "' "
+				+ "AND codice_fornitore = '" + codice_fornitore + "' "
+				+ "GROUP BY codice_prodotto";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT SUM(peso_lotto * numero_lotti) "
-					+ "FROM prodotti_magazzino "
-					+ "WHERE codice_prodotto = '" + codice_prodotto + "' "
-					+ "AND codice_fornitore = '" + codice_fornitore + "' "
-					+ "GROUP BY codice_prodotto";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -519,8 +525,8 @@ public class GIAC_ShowDataController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzaAttuale in GIAC_ShowDataController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getGiacenzaAttuale in GIAC_ShowDataController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 			
 			return 0;
 		}
@@ -712,8 +718,8 @@ public class GIAC_ShowDataController implements Initializable
 			catch (SQLException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciBtnClick in GIAC_ShowDataController");
-				CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+				netLogger.addLogString("Errore nel metodo inserisciBtnClick in GIAC_ShowDataController");
+				netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 			}
 			
 			loadingWindow.dispose();

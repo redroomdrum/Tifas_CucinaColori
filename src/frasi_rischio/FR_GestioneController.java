@@ -24,6 +24,8 @@ import javafx.stage.Stage;
 import metodiFX.jfx.beans.ImageColumnProperty;
 import metodiFX.utils.DialogCreator;
 import metodiFX.utils.LoadingWindow;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FR_Sing;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
@@ -380,8 +382,8 @@ public class FR_GestioneController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo jtViewProdClick in FR_GestioneController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			NetLogger.getInstance().addLogString("Errore nel metodo jtViewProdClick in FR_GestioneController");
+			NetLogger.getInstance().addExceptionLogString(LogType.IO_EXC, ex, "FR_InserisciFrasi.fxml");
 		}
 	}
 	
@@ -480,8 +482,8 @@ public class FR_GestioneController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo imgNewTipoClick in FR_GestioneController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			NetLogger.getInstance().addLogString("Errore nel metodo imgNewTipoClick in FR_GestioneController");
+			NetLogger.getInstance().addExceptionLogString(LogType.IO_EXC, ex, "FR_InserisciFrasi.fxml");
 		}
 	}
 }

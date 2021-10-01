@@ -17,6 +17,8 @@ import metodiFX.utils.LoadingWindow;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import prodotti_giac_premio.beans.PPG_ProdottoDatiPremio;
 
 import javax.swing.*;
@@ -31,6 +33,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 	private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final Metodi metodi = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private ArrayList<PPG_ProdottoDatiPremio> al_dati_prod = new ArrayList<>();
 	
 	@FXML
@@ -131,15 +134,16 @@ public class PPG_ShowDataTablePremioController implements Initializable
 	
 	private void getDatiProdotti()
 	{
+		String sql_select = "SELECT codice, nome, stato_fisico, premio "
+				+ "FROM archivio_prodotti "
+				+ "WHERE uso = 't' "
+				+ "AND tipo = 'prodotto' "
+				+ "AND premio IS NOT NULL "
+				+ "ORDER BY nome";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT codice, nome, stato_fisico, premio "
-					+ "FROM archivio_prodotti "
-					+ "WHERE uso = 't' "
-					+ "AND tipo = 'prodotto' "
-					+ "AND premio IS NOT NULL "
-					+ "ORDER BY nome";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -159,42 +163,44 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiProdotti in PPG_ShowDataTablePremioController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getDatiProdotti in PPG_ShowDataTablePremioController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
 	private void getGiacenzeProdottoPolveri(int anno)
 	{
+		String s_in_prod = "";
+		
+		for (PPG_ProdottoDatiPremio prodotto : al_dati_prod)
+			if (prodotto.getStatoFisico().equals("polvere"))
+			{
+				if (s_in_prod.isEmpty())
+					s_in_prod = "'" + prodotto.getCodice() + "'";
+				else
+					s_in_prod += ",'" + prodotto.getCodice() + "'";
+			}
+		
+		String sql_select = "SELECT id_prodotto, SUM(peso_lotto), "
+				+ "CONCAT('" + anno + "-', EXTRACT(MONTH FROM data_inserimento), '-1') AS data_giac "
+				+ "FROM prodotti_uso_cc "
+				+ "WHERE id_prodotto IN (" + s_in_prod + ") "
+				+ "AND data_inserimento >= '" + anno + "-01-01 00:00:00' "
+				+ "AND data_inserimento <= '" + anno + "-12-31 23:59:59' "
+				+ "GROUP BY id_prodotto, data_giac "
+				+ "ORDER BY data_giac";
+		Vector<String> v_par = new Vector<>();
+		
+		v_par.add("codice_prodotto");
+		v_par.add("qta");
+		v_par.add("data_giac");
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String s_in_prod = "";
-			
-			for (PPG_ProdottoDatiPremio prodotto : al_dati_prod)
-				if (prodotto.getStatoFisico().equals("polvere"))
-				{
-					if (s_in_prod.isEmpty())
-						s_in_prod = "'" + prodotto.getCodice() + "'";
-					else
-						s_in_prod += ",'" + prodotto.getCodice() + "'";
-				}
-			
-			String sql_select = "SELECT id_prodotto, SUM(peso_lotto), "
-					+ "CONCAT('" + anno + "-', EXTRACT(MONTH FROM data_inserimento), '-1') AS data_giac "
-					+ "FROM prodotti_uso_cc "
-					+ "WHERE id_prodotto IN (" + s_in_prod + ") "
-					+ "AND data_inserimento >= '" + anno + "-01-01 00:00:00' "
-					+ "AND data_inserimento <= '" + anno + "-12-31 23:59:59' "
-					+ "GROUP BY id_prodotto, data_giac "
-					+ "ORDER BY data_giac";
-			Vector<String> v_par = new Vector<>();
-			
-			v_par.add("codice_prodotto");
-			v_par.add("qta");
-			v_par.add("data_giac");
-			
 			Vector<Hashtable<String, String >> v_res = con.getResult(sql_select, v_par);
+			
+			con.close();
 			
 			if (!v_res.isEmpty())
 				for (Hashtable<String, String> ht : v_res)
@@ -208,13 +214,16 @@ public class PPG_ShowDataTablePremioController implements Initializable
 								dato.addGiacenza(sdf.format(d_data), metodi.approssimaDouble(
 										Double.parseDouble(ht.get("qta").replace(",", ".")), 2));
 				}
-			
-			con.close();
 		}
 		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzeProdottoPolere in PPG_ShowDataTablePremioController");
+			netLogger.addLogString("Errore nel metodo getGiacenzeProdottoPolveri in PPG_ShowDataTablePremioController");
+			
+			if (ex instanceof SQLException)
+				netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
+			else
+				netLogger.addExceptionLogString(LogType.SQL_PARSE_EXC, ex, sql_select);
 		}
 	}
 	
@@ -224,10 +233,7 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		
 		cal_data.setTime(data_giac);
 		
-		if (cal_data.get(Calendar.YEAR) == getCurrentYear() && cal_data.get(Calendar.MONTH) == getCurrentMonth())
-			return false;
-		
-		return true;
+		return cal_data.get(Calendar.YEAR) != getCurrentYear() || cal_data.get(Calendar.MONTH) != getCurrentMonth();
 	}
 	
 	private void getGiacenzeProdottoLiquidi(int anno)
@@ -290,7 +296,12 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException | ParseException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzeProdottoLiquidi in PPG_ShowDataTablePremioController");
+			netLogger.addLogString("Errore nel metodo getGiacenzeProdottoLiquidi in PPG_ShowDataTablePremioController");
+			
+			if (ex instanceof SQLException)
+				netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
+			else
+				netLogger.addExceptionLogString(LogType.SQL_PARSE_EXC, ex, "");
 		}
 	}
 	
@@ -329,14 +340,14 @@ public class PPG_ShowDataTablePremioController implements Initializable
 	private Double getGiacByMeseLiquidi(String mese, String codice)
 	{
 		Double out = null;
+		String sql_select = "SELECT SUM(qta) "
+				+ "FROM prodotti_giacenza_new "
+				+ "WHERE codice_prodotto = '" + codice + "' "
+				+ "AND data_giacenza = '" + mese + "' ";
 		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT SUM(qta) "
-					+ "FROM prodotti_giacenza_new "
-					+ "WHERE codice_prodotto = '" + codice + "' "
-					+ "AND data_giacenza = '" + mese + "' ";
 			Vector<Hashtable<String, String>> al_res = con.getResult(sql_select);
 			
 			con.close();
@@ -353,8 +364,8 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacByMeseLiquidi in PPG_ShowDataTablePremioController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getGiacByMeseLiquidi in PPG_ShowDataTablePremioController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 		
 		return out;
@@ -482,11 +493,14 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		
 		if (s_cella.isEmpty() && s_val.isEmpty())
 			return "";
-		else if (s_cella.isEmpty() && !s_val.isEmpty())
+		
+		if (s_cella.isEmpty() && !s_val.isEmpty())
 			return s_val;
-		else if (!s_cella.isEmpty() && s_val.isEmpty())
+		
+		if (!s_cella.isEmpty() && s_val.isEmpty())
 			return s_cella;
-		else if (!s_cella.isEmpty() && !s_val.isEmpty())
+		
+		if (!s_cella.isEmpty() && !s_val.isEmpty())
 		{
 			double i_cella = Double.parseDouble(s_cella);
 			double i_val = Double.parseDouble(s_val);
@@ -511,8 +525,8 @@ public class PPG_ShowDataTablePremioController implements Initializable
 		{
 			ArrayList<Integer> al_indici_righe = entry.getValue();
 			double totale_riga = 0;
-			String s_codice = "";
-			String s_nome = "";
+			StringBuilder s_codice = new StringBuilder();
+			StringBuilder s_nome = new StringBuilder();
 			String s_gennaio = "";
 			String s_febbraio = "";
 			String s_marzo = "";
@@ -530,8 +544,8 @@ public class PPG_ShowDataTablePremioController implements Initializable
 			{
 				Vector v = tm_righe.get(al_indici_righe.get(0));
 				
-				s_codice = (String) v.get(0);
-				s_nome = (String) v.get(1);
+				s_codice = new StringBuilder((String) v.get(0));
+				s_nome = new StringBuilder((String) v.get(1));
 				s_gennaio = (String) v.get(2);
 				s_febbraio = (String) v.get(3);
 				s_marzo = (String) v.get(4);
@@ -584,8 +598,8 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					
 					if (i == 0)
 					{
-						s_codice += s_codice_temp;
-						s_nome += s_nome_temp;
+						s_codice.append(s_codice_temp);
+						s_nome.append(s_nome_temp);
 						s_gennaio = s_gennaio_temp;
 						s_febbraio = s_febbraio_temp;
 						s_marzo = s_marzo_temp;
@@ -601,11 +615,11 @@ public class PPG_ShowDataTablePremioController implements Initializable
 					}
 					else
 					{
-						if (!s_codice.contains(s_codice_temp))
-							s_codice += "\n" + s_codice_temp;
+						if (!s_codice.toString().contains(s_codice_temp))
+							s_codice.append("\n").append(s_codice_temp);
 						
-						if (!s_nome.contains(s_nome_temp))
-							s_nome += "\n" + s_nome_temp;
+						if (!s_nome.toString().contains(s_nome_temp))
+							s_nome.append("\n").append(s_nome_temp);
 						
 						s_gennaio = getSommaMeseCella(s_gennaio, s_gennaio_temp);
 						s_febbraio = getSommaMeseCella(s_febbraio, s_febbraio_temp);
@@ -642,8 +656,8 @@ public class PPG_ShowDataTablePremioController implements Initializable
 			
 			PPG_TableTRow row = new PPG_TableTRow();
 			
-			row.setCodice(s_codice);
-			row.setNome(s_nome);
+			row.setCodice(s_codice.toString());
+			row.setNome(s_nome.toString());
 			row.setGennaio(s_gennaio);
 			row.setFebbraio(s_febbraio);
 			row.setMarzo(s_marzo);

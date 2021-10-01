@@ -25,10 +25,6 @@ import java.util.TreeMap;
 public class EXP_SceltaExportController implements Initializable
 {
 	private final DateFunction dateFunction = DateFunction.getInstance();
-	private final Metodi met = new Metodi();
-	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private TreeMap<String, EXP_ProdottoInfo> hm_dati = new TreeMap<>();
-	private String s_file_dest = "";
 	private String tipo = "";
 	
 	@FXML
@@ -52,7 +48,6 @@ public class EXP_SceltaExportController implements Initializable
 		tipo = s_tipo;
 		initCBox();
 		
-		String s_export_qta = "Export quantità prodotti utilizzata";
 		String s_export_qta_lotto = "Export quantità prodotti utilizzata per lotti";
 		String s_export_costo = "Export totale costo coloranti (classi tintoriali)";
 		
@@ -109,8 +104,6 @@ public class EXP_SceltaExportController implements Initializable
 		JFrame loadingWindow = new LoadingWindow().getInitWindow();
 		Platform.runLater(() ->
 		{
-			hm_dati = new TreeMap<>();
-			
 			if (jdc_data_inizio.getValue() == null || jdc_data_fine.getValue() == null)
 			{
 				loadingWindow.dispose();

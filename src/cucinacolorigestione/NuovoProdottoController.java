@@ -14,6 +14,8 @@ import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import metodiFX.utils.AutoCompleteCBoxListener;
 import metodiFX.utils.DialogCreator;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
 import sing.NuovoProdottoSing;
@@ -28,6 +30,7 @@ import java.util.TreeMap;
 public class NuovoProdottoController implements Initializable
 {
 	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private NuovoProdottoSing sing = NuovoProdottoSing.getInstance(true);
 	private boolean isModifica = false;
@@ -524,8 +527,8 @@ public class NuovoProdottoController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciBtnClick in NuovoProdottoController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo inserisciBtnClick in NuovoProdottoController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "InfoProdotti.fxml");
 		}
 	}
 	

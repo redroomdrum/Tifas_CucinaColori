@@ -14,6 +14,8 @@ import metodiFX.utils.AutoCompleteCBoxListener;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
 
@@ -25,6 +27,7 @@ public class MagazzinoController implements Initializable
 {
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final Metodi met = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	
 	@FXML
 	private Button jb_cerca;
@@ -126,13 +129,13 @@ public class MagazzinoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzaMagazzino in MagazzinoController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getGiacenzaMagazzino in MagazzinoController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, s_sql_giacenza);
 		}
 		
 		Calendar cal_start_cc = new GregorianCalendar(2013, 8, 1);
 		Calendar cal_now = new GregorianCalendar();
-		Calendar cal_start = null;
+		Calendar cal_start;
 		
 		String s_data_start = "";
 		double d_mesi = 10.5;
@@ -157,48 +160,48 @@ public class MagazzinoController implements Initializable
 			s_data_start = "2013-09-01";
 		}
 		
+		Vector<String> v_par = new Vector<>();
+		v_par.add("id");
+		v_par.add("nome");
+		v_par.add("fornitore");
+		v_par.add("codice_for");
+		v_par.add("scorta minima");
+		v_par.add("consumo");
+		
+		String s_sql = "SELECT ap.codice, ap.nome, f.nome, f.codice, ap.scorta_min, SUM(cc.peso_lotto)"
+				+ " FROM prodotti_uso_cc cc, archivio_prodotti ap, "
+				+ " archivio_prodotti2fornitore ap2f, fornitore f "
+				+ " WHERE ap.codice = ap2f.codice_prodotto "
+				+ " AND ap2f.codice_fornitore = f.codice "
+				+ " AND ap2f.codice_prodotto = cc.id_prodotto "
+				+ " AND ap2f.codice_fornitore = cc.codice_fornitore "
+				+ " AND cc.data_inserimento > '" + s_data_start + "' ";
+		
+		String codice_prodotto_filtro = jtf_prodotto.getText();
+		
+		if (codice_prodotto_filtro != null && !codice_prodotto_filtro.isEmpty())
+			codice_prodotto_filtro = codice_prodotto_filtro.trim().replaceAll(" +", " ").trim().toUpperCase();
+		else
+			codice_prodotto_filtro = "";
+		
+		ArrayList<String> al_filtro_codice = new ArrayList<>(Arrays.asList(codice_prodotto_filtro.split(" ")));
+		String s_filtro_codice = String.join("%", al_filtro_codice);
+		
+		if (!codice_prodotto_filtro.isEmpty())
+			s_sql = s_sql + " AND (ap.nome LIKE '%" + s_filtro_codice + "%' OR "
+					+ "ap.codice LIKE '%" + s_filtro_codice + "%')";
+		
+		if (jb_fornitore.getSelectionModel().getSelectedItem() != null &&
+				!jb_fornitore.getSelectionModel().getSelectedItem().isEmpty())
+			s_sql = s_sql + " AND f.nome = '"
+					+ jb_fornitore.getSelectionModel().getSelectedItem() + "' ";
+		
+		s_sql = s_sql + " GROUP BY ap.codice,ap.nome,f.nome, ap.scorta_min, f.codice"
+				+ " ORDER BY ap.codice, ap.nome, f.nome";
+		
 		try
 		{
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
-			Vector<String> v_par = new Vector<>();
-			v_par.add("id");
-			v_par.add("nome");
-			v_par.add("fornitore");
-			v_par.add("codice_for");
-			v_par.add("scorta minima");
-			v_par.add("consumo");
-			
-			String s_sql = "SELECT ap.codice, ap.nome, f.nome, f.codice, ap.scorta_min, SUM(cc.peso_lotto)"
-					+ " FROM prodotti_uso_cc cc, archivio_prodotti ap, "
-					+ " archivio_prodotti2fornitore ap2f, fornitore f "
-					+ " WHERE ap.codice = ap2f.codice_prodotto "
-					+ " AND ap2f.codice_fornitore = f.codice "
-					+ " AND ap2f.codice_prodotto = cc.id_prodotto "
-					+ " AND ap2f.codice_fornitore = cc.codice_fornitore "
-					+ " AND cc.data_inserimento > '" + s_data_start + "' ";
-			
-			String codice_prodotto_filtro = jtf_prodotto.getText();
-			
-			if (codice_prodotto_filtro != null && !codice_prodotto_filtro.isEmpty())
-				codice_prodotto_filtro = codice_prodotto_filtro.trim().replaceAll(" +", " ").trim().toUpperCase();
-			else
-				codice_prodotto_filtro = "";
-			
-			ArrayList<String> al_filtro_codice = new ArrayList<>(Arrays.asList(codice_prodotto_filtro.split(" ")));
-			String s_filtro_codice = String.join("%", al_filtro_codice);
-			
-			if (!codice_prodotto_filtro.isEmpty())
-				s_sql = s_sql + " AND (ap.nome LIKE '%" + s_filtro_codice + "%' OR "
-						+ "ap.codice LIKE '%" + s_filtro_codice + "%')";
-			
-			if (jb_fornitore.getSelectionModel().getSelectedItem() != null &&
-					!jb_fornitore.getSelectionModel().getSelectedItem().isEmpty())
-				s_sql = s_sql + " AND f.nome = '"
-						+ jb_fornitore.getSelectionModel().getSelectedItem() + "' ";
-			
-			s_sql = s_sql + " GROUP BY ap.codice,ap.nome,f.nome, ap.scorta_min, f.codice"
-					+ " ORDER BY ap.codice, ap.nome, f.nome";
-			
 			Vector<Hashtable<String, String>> v_res = conPG.getResult(s_sql, v_par);
 			
 			conPG.close();
@@ -288,8 +291,8 @@ public class MagazzinoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getGiacenzaMagazzino in MagazzinoController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getGiacenzaMagazzino in MagazzinoController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, s_sql);
 		}
 	}
 }

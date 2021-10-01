@@ -407,7 +407,7 @@ public class AnagraficaFornitoriController implements Initializable
 		
 		for (Fornitore fornitore : fornitoreSing.getListaFornitori())
 		{
-			boolean to_insert = false;
+			boolean to_insert;
 			boolean[] inserire = new boolean[s_split.length];
 			
 			for (int i = 0; i < s_split.length; i++)

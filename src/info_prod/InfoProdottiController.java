@@ -28,6 +28,8 @@ import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.*;
+import network.NetLogger;
+import network.beans.LogType;
 import normative.ShowNormativaProdottoController;
 import schede.MSDS_SetiDatiController;
 import sing.FornitoreSing;
@@ -55,6 +57,7 @@ public class InfoProdottiController implements Initializable
 	private final SingADR adr_sing = SingADR.getInstance(false);
 	private final UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
 	private final Metodi met = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private Integer copyType = null;
 	private TreeMap<String, String> tm_prod_copia = null;
 	
@@ -347,8 +350,8 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo msdsClick in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo msdsClick in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "MSDS_SetiDati.fxml");
 		}
 		
 		selColorante();
@@ -381,8 +384,8 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo prezzoClick in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo prezzoClick in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "StoricoPrezzi.fxml");
 		}
 		
 		selColorante();
@@ -406,13 +409,13 @@ public class InfoProdottiController implements Initializable
 			{
 				i_qta = Integer.parseInt(s_qta);
 				
+				String sql = "UPDATE archivio_prodotti "
+						+ " SET qta_ordine_std = " + i_qta
+						+ " WHERE codice = '" + sel_row.getCodice() + "'";
+				
 				try
 				{
 					ConnessionePG conPG = new ConnessionePG(dbTifas);
-					
-					String sql = "UPDATE archivio_prodotti "
-							+ " SET qta_ordine_std = " + i_qta
-							+ " WHERE codice = '" + sel_row.getCodice() + "'";
 					
 					conPG.update(sql);
 					conPG.close();
@@ -422,8 +425,8 @@ public class InfoProdottiController implements Initializable
 				catch (SQLException ex)
 				{
 					ex.printStackTrace();
-					CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo qtaOrdineClick in InfoProdottiController");
-					CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+					netLogger.addLogString("Errore nel metodo qtaOrdineClick in InfoProdottiController");
+					netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql);
 				}
 			}
 			catch (NumberFormatException ex)
@@ -462,8 +465,8 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo setADRClick in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo setADRClick in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ADR_SetDati.fxml");
 		}
 		
 		selColorante();
@@ -485,24 +488,27 @@ public class InfoProdottiController implements Initializable
 		if (b_res == null)
 			return;
 		
+		String sql_update = "UPDATE archivio_prodotti "
+				+ "SET in_produzione = " + b_res + " "
+				+ "WHERE codice = '" + sel_row.getCodice() + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE archivio_prodotti "
-					+ "SET in_produzione = " + b_res + " "
-					+ "WHERE codice = '" + sel_row.getCodice() + "'";
 			
 			con.update(sql_update);
-			String azione = "Modifica stato prodotto " + sel_row.getCodice() + " a in produzione = " + b_res;
-			inserisciLog(azione);
 			
 			con.close();
+			
+			String azione = "Modifica stato prodotto " + sel_row.getCodice() + " a in produzione = " + b_res;
+			
+			inserisciLog(azione);
 		}
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo statoUtilizzoClick in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo statoUtilizzoClick in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_update);
 		}
 		
 		selColorante();
@@ -524,24 +530,26 @@ public class InfoProdottiController implements Initializable
 		if (b_res == null)
 			return;
 		
+		String sql_update = "UPDATE archivio_prodotti "
+				+ "SET in_quarantena = " + b_res + " "
+				+ "WHERE codice = '" + sel_row.getCodice() + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE archivio_prodotti "
-					+ "SET in_quarantena = " + b_res + " "
-					+ "WHERE codice = '" + sel_row.getCodice() + "'";
 			
 			con.update(sql_update);
-			String azione = "Modifca quarantena prodotto " + sel_row.getCodice() + " a in in_quarantena = " + b_res;
-			inserisciLog(azione);
-			
 			con.close();
+			
+			String azione = "Modifica quarantena prodotto " + sel_row.getCodice() + " a in in_quarantena = " + b_res;
+			
+			inserisciLog(azione);
 		}
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo quarantenaClick in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo quarantenaClick in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_update);
 		}
 		
 		selColorante();
@@ -693,8 +701,8 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo normativeBtnClick in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo normativeBtnClick in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ShowNormativaProdotto.fxml");
 		}
 	}
 	
@@ -726,8 +734,8 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo pericoliBtnClick in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo pericoliBtnClick in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ShowNormativaProdotto.fxml");
 		}
 	}
 	
@@ -851,8 +859,8 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciLog in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo inserisciLog in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 		}
 	}
 	
@@ -860,8 +868,8 @@ public class InfoProdottiController implements Initializable
 	{
 		String prodotto = jl_nome.getText().replace("Nome:", "").trim();
 		String fornitore = jl_fornitore.getText().replace("Fornitore:", "").trim();
-		File f_dest = null;
-		File f_fornitore_folder = null;
+		File f_dest;
+		File f_fornitore_folder;
 		
 		if (sicurezza)
 		{
@@ -885,8 +893,8 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo copyFile in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo copyFile in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "");
 			
 			return false;
 		}
@@ -896,8 +904,8 @@ public class InfoProdottiController implements Initializable
 	
 	private void moveSchedaOld(boolean sicurezza)
 	{
-		File f_scheda = null;
-		File f_old_folder = null;
+		File f_scheda;
+		File f_old_folder;
 		String prodotto = jl_nome.getText().replace("Nome:", "").trim();
 		String fornitore = jl_fornitore.getText().replace("Fornitore:", "").trim();
 		
@@ -929,14 +937,14 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo moveSchedaOld in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo moveSchedaOld in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "");
 		}
 	}
 	
 	private boolean isSchedaPresente(boolean sicurezza)
 	{
-		File f = null;
+		File f;
 		String prodotto = jl_nome.getText().replace("Nome:", "").trim();
 		String fornitore = jl_fornitore.getText().replace("Fornitore:", "").trim();
 		
@@ -1224,8 +1232,8 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo selColorante in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo selColorante in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 		}
 	}
 	
@@ -1297,8 +1305,8 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo sceltaLotto in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo sceltaLotto in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, "");
 			
 			return null;
 		}
@@ -1352,8 +1360,8 @@ public class InfoProdottiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo generaSeriale in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo generaSeriale in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 			
 			return null;
 		}
@@ -1422,8 +1430,8 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo storicoApertureBtnClick in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo storicoApertureBtnClick in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "StoricoAperture.fxml");
 		}
 	}
 	
@@ -1455,8 +1463,8 @@ public class InfoProdottiController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo editProdBtnClick in InfoProdottiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo editProdBtnClick in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "NuovoProdotto.fxml");
 		}
 	}
 }

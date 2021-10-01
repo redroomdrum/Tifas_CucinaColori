@@ -25,8 +25,11 @@ import metodiFX.utils.AutoCompleteCBoxListener;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
 import my.metodi.Metodi;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.ControlloDDTSing;
 import sing.FornitoreSing;
+import sun.nio.ch.Net;
 
 import java.io.IOException;
 import java.net.URL;
@@ -43,6 +46,7 @@ public class ControlloDDTController implements Initializable
 {
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final Metodi metodi = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private ControlloDDTSing controlloDDTSing = ControlloDDTSing.getInstance(true);
 	
 	@FXML
@@ -273,6 +277,7 @@ public class ControlloDDTController implements Initializable
 			row.setDataArrivo(dateFunction.localDate2String(ddt.getDataArrivo(), "yyyy-MM-dd"));
 			row.setControllato(new SimpleBooleanProperty(ddt.isChecked()));
 			row.setRifEsterno(ddt.getRifFornitore());
+			
 			al_data.add(row);
 		}
 		
@@ -429,8 +434,8 @@ public class ControlloDDTController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo jtDDTSpecMouseClick in ControlloDDTController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo jtDDTSpecMouseClick in ControlloDDTController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ControlloDDTProdotto.fxml");
 		}
 	}
 	
@@ -457,8 +462,8 @@ public class ControlloDDTController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserimentoArriviBtnClick in ControlloDDTController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo inserimentoArriviBtnClick in ControlloDDTController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "InserimentoArrivi.fxml");
 		}
 	}
 	
@@ -506,8 +511,8 @@ public class ControlloDDTController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo editDDTBtnClick in ControlloDDTController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo editDDTBtnClick in ControlloDDTController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ControlloDDTEdit.fxml");
 		}
 	}
 }

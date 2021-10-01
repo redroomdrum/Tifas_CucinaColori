@@ -10,6 +10,7 @@ import metodiFX.login.singleton.UserSing;
 import my.metodi.MachineConfig;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
 import silos.CaricaDati;
 import sing.*;
 
@@ -75,6 +76,7 @@ public class CucinaColoriGestione extends Application
 		SingADR.getInstance(true);
 		ListaProdottiSing.getInstance();
 		ProdottiUsoCCSing.getInstance(true);
+		NetLogger.getInstance("CucinaColori", new Metodi().getNomePC().toUpperCase());
 	}
 	
 	private void doLogin()
@@ -82,7 +84,7 @@ public class CucinaColoriGestione extends Application
 		ControllerTemplate controllerTemplate = new ControllerTemplate();
 		
 		controllerTemplate.setFxmlLocation(new FXMLLoader(CucinaColoriGestione.class.getResource("MainGui.fxml")));
-		controllerTemplate.setFormTitle("Cucina Colori Gestione - v. 3.0.3");
+		controllerTemplate.setFormTitle("Cucina Colori Gestione - v. 3.0.4");
 		
 		Login login = new Login();
 		

@@ -3,13 +3,15 @@ package frasi_rischio.query;
 import device.utils.CustomLogger;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.sql.SQLException;
 
 public class FR_GestioneQ
 {
 	private static final String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private static final CustomLogger customLogger = CustomLogger.getInstance();
+	private static final NetLogger netLogger = NetLogger.getInstance();
 	
 	public static boolean deleteFrase(String codice)
 	{
@@ -29,8 +31,8 @@ public class FR_GestioneQ
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			customLogger.addLogString("Errore nel metodo deleteFrase in FR_GestioneQ");
-			customLogger.addSQLExceptionLog(e, sql_update);
+			netLogger.addLogString("Errore nel metodo deleteFrase in FR_GestioneQ");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_update);
 			
 			return false;
 		}
@@ -54,8 +56,8 @@ public class FR_GestioneQ
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			customLogger.addLogString("Errore nel metodo updateNotaFrase in FR_GestioneQ");
-			customLogger.addSQLExceptionLog(e, sql_update);
+			netLogger.addLogString("Errore nel metodo updateNotaFrase in FR_GestioneQ");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_update);
 			
 			return false;
 		}
@@ -78,8 +80,8 @@ public class FR_GestioneQ
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			customLogger.addLogString("Errore nel metodo insertNewFrase in FR_GestioneQ");
-			customLogger.addSQLExceptionLog(e, sql_insert);
+			netLogger.addLogString("Errore nel metodo insertNewFrase in FR_GestioneQ");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_insert);
 			
 			return false;
 		}

@@ -17,6 +17,8 @@ import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.OpenDocument;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -35,6 +37,7 @@ public class EXP_ArriviFattureDDTController implements Initializable
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final Metodi met = new Metodi();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	
 	@FXML
 	private ComboBox<String> jcb_tipo;
@@ -94,11 +97,12 @@ public class EXP_ArriviFattureDDTController implements Initializable
 	
 	private int getMinAnnoDDT()
 	{
+		String sql_select = "SELECT MIN(ddt_data) " +
+				"FROM prodotti_arrivo";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT MIN(ddt_data) " +
-					"FROM prodotti_arrivo";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 			con.close();
@@ -111,8 +115,8 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getMinAnnoDDT in EXP_ArriviFattureDDTController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo getMinAnnoDDT in EXP_ArriviFattureDDTController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 			
 			return 2020;
 		}
@@ -174,32 +178,33 @@ public class EXP_ArriviFattureDDTController implements Initializable
 						.thenComparing(ArriviFattureDDTMapKey::getDataDDT)
 						.thenComparing(ArriviFattureDDTMapKey::getNumeroDDT));
 		
+		String sql_select = "SELECT pa.ddt_data, pa.codice_fornitore, pa.ddt_numero, pi.codice_prodotto, SUM(pi.numero_lotti * pi.peso_lotto), " +
+				"pi.prezzo, pi.id_arrivo, ap.nome, f.nome " +
+				"FROM prodotti_arrivo pa, prodotti_in pi, archivio_prodotti2fornitore ap2f, archivio_prodotti ap, fornitore f " +
+				"WHERE pa.codice_fornitore = pi.codice_fornitore " +
+				"AND pa.id = pi.id_arrivo " +
+				"AND pa.codice_fornitore = ap2f.codice_fornitore " +
+				"AND pi.codice_fornitore = ap2f.codice_fornitore " +
+				"AND pi.codice_prodotto = ap2f.codice_prodotto " +
+				"AND pi.codice_prodotto = ap.codice " +
+				"AND ap.codice = ap2f.codice_prodotto " +
+				"AND f.codice = ap2f.codice_fornitore ";
+		TreeMap<String, String> tm_date_filtro = getDateFiltro(anno, mese);
+		
+		sql_select += "AND pa.ddt_data >= '" + tm_date_filtro.get("inizio") + "' " +
+				"AND pa.ddt_data <= '" + tm_date_filtro.get("fine") + "' ";
+		
+		if (tipo.equals("Coloranti"))
+			sql_select += "AND ap.tipo = 'colorante' ";
+		else if (tipo.equals("Prodotti"))
+			sql_select += "AND ap.tipo = 'prodotto' ";
+		
+		sql_select += "GROUP BY pa.ddt_data, pa.codice_fornitore, pa.ddt_numero, pi.codice_prodotto, pi.prezzo, pi.id_arrivo, ap.nome, f.nome " +
+				"ORDER BY f.nome, pa.ddt_data, pa.ddt_numero, ap.nome";
+		
 		try
 		{
 		    ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT pa.ddt_data, pa.codice_fornitore, pa.ddt_numero, pi.codice_prodotto, SUM(pi.numero_lotti * pi.peso_lotto), " +
-					"pi.prezzo, pi.id_arrivo, ap.nome, f.nome " +
-					"FROM prodotti_arrivo pa, prodotti_in pi, archivio_prodotti2fornitore ap2f, archivio_prodotti ap, fornitore f " +
-					"WHERE pa.codice_fornitore = pi.codice_fornitore " +
-					"AND pa.id = pi.id_arrivo " +
-					"AND pa.codice_fornitore = ap2f.codice_fornitore " +
-					"AND pi.codice_fornitore = ap2f.codice_fornitore " +
-					"AND pi.codice_prodotto = ap2f.codice_prodotto " +
-					"AND pi.codice_prodotto = ap.codice " +
-					"AND ap.codice = ap2f.codice_prodotto " +
-					"AND f.codice = ap2f.codice_fornitore ";
-			TreeMap<String, String> tm_date_filtro = getDateFiltro(anno, mese);
-			
-			sql_select += "AND pa.ddt_data >= '" + tm_date_filtro.get("inizio") + "' " +
-					"AND pa.ddt_data <= '" + tm_date_filtro.get("fine") + "' ";
-			
-			if (tipo.equals("Coloranti"))
-				sql_select += "AND ap.tipo = 'colorante' ";
-			else if (tipo.equals("Prodotti"))
-				sql_select += "AND ap.tipo = 'prodotto' ";
-			
-			sql_select += "GROUP BY pa.ddt_data, pa.codice_fornitore, pa.ddt_numero, pi.codice_prodotto, pi.prezzo, pi.id_arrivo, ap.nome, f.nome " +
-					"ORDER BY f.nome, pa.ddt_data, pa.ddt_numero, ap.nome";
 		    Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
 			
 		    con.close();
@@ -230,8 +235,8 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDati in EXP_ArriviFattureDDTController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo getDati in EXP_ArriviFattureDDTController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 		}
 		
 		return tm_out;
@@ -264,8 +269,8 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		catch (IOException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo creaExcel in EXP_ArriviFattureDDTController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo creaExcel in EXP_ArriviFattureDDTController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, e, "");
 		}
 	}
 	

@@ -13,6 +13,8 @@ import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.net.URL;
 import java.sql.SQLException;
@@ -62,13 +64,14 @@ public class MSDS_SetiDatiController implements Initializable
 		else
 			s_versione = "'" + s_versione + "'";
 		
+		String sql_update = "UPDATE archivio_prodotti2fornitore " +
+				"SET msds_versione = " + s_versione + ", msds_data = '" + dateFunction.localDate2String(d_versione, "yyyy-MM-dd") + "' " +
+				"WHERE codice_prodotto = '" + codice_prodotto + "' " +
+				"AND codice_fornitore = '" + codice_fornitore + "'";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE archivio_prodotti2fornitore " +
-					"SET msds_versione = " + s_versione + ", msds_data = '" + dateFunction.localDate2String(d_versione, "yyyy-MM-dd") + "' " +
-					"WHERE codice_prodotto = '" + codice_prodotto + "' " +
-					"AND codice_fornitore = '" + codice_fornitore + "'";
 			
 			con.update(sql_update);
 			con.close();
@@ -80,8 +83,8 @@ public class MSDS_SetiDatiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo inserisciBtnClick in MSDS_SetDatiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			NetLogger.getInstance().addLogString("Errore nel metodo inserisciBtnClick in MSDS_SetDatiController");
+			NetLogger.getInstance().addExceptionLogString(LogType.SQL_EXC, ex, sql_update);
 			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento dei dati della scheda di sicurezza",
 					"", Alert.AlertType.ERROR);

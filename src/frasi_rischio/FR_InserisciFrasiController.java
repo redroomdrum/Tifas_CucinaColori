@@ -19,6 +19,8 @@ import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FR_Sing;
 import sing.FornitoreSing;
 
@@ -190,8 +192,8 @@ public class FR_InserisciFrasiController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo salvaBtnClick in FR_InserisciFrasiController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			NetLogger.getInstance().addLogString("Errore nel metodo salvaBtnClick in FR_InserisciFrasiController");
+			NetLogger.getInstance().addExceptionLogString(LogType.SQL_EXC, ex, "");
 			DialogCreator.showAlertDialog("Errore",
 					"Si è verificato un errore durante l'aggiornamento delle frasi di rischio",
 					"", Alert.AlertType.ERROR);

@@ -7,6 +7,8 @@ import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -24,6 +26,7 @@ public class ControlloDDTSing
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final ArrayList<ControlloDDTDati> al_ddt;
 	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
+	private final NetLogger netLogger = NetLogger.getInstance();
 	
 	private ControlloDDTSing()
 	{
@@ -46,27 +49,28 @@ public class ControlloDDTSing
 	
 	private void loadDatiDDT()
 	{
+		String sql_select = "SELECT pa.ddt_numero, pa.ddt_data, pa.ts_inserimento, pa.data_arrivo, pa.rif_fornitore, "
+				+ "pa.codice_fornitore, pa.id, pa.check_fattura, pa.utente_inserimento, po.id, "
+				+ "po.data_ordine, po.qta_ordine, pi.codice_prodotto, ap.nome, pi.lotto, pi.numero_lotti, "
+				+ "pi.peso_lotto, pi.prezzo, pi.id "
+				+ "FROM prodotti_arrivo pa, prodotti_ordine po, prodotti_in pi, archivio_prodotti ap, "
+				+ "archivio_prodotti2fornitore ap2f, fornitore f "
+				+ "WHERE pa.id = pi.id_arrivo "
+				+ "AND pa.codice_fornitore = pi.codice_fornitore "
+				+ "AND pi.codice_prodotto = po.id_prodotto "
+				+ "AND pi.codice_fornitore = po.codice_fornitore "
+				+ "AND pi.id_ordine = po.id "
+				+ "AND pi.codice_prodotto = ap.codice "
+				+ "AND ap.codice = ap2f.codice_prodotto "
+				+ "AND ap2f.codice_fornitore = f.codice "
+				+ "AND pi.codice_prodotto = ap2f.codice_prodotto "
+				+ "AND pi.codice_fornitore = ap2f.codice_fornitore "
+				+ "AND pa.codice_fornitore = ap2f.codice_fornitore "
+				+ "ORDER BY f.nome, pa.ddt_data, pa.ddt_numero";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT pa.ddt_numero, pa.ddt_data, pa.ts_inserimento, pa.data_arrivo, pa.rif_fornitore, "
-					+ "pa.codice_fornitore, pa.id, pa.check_fattura, pa.utente_inserimento, po.id, "
-					+ "po.data_ordine, po.qta_ordine, pi.codice_prodotto, ap.nome, pi.lotto, pi.numero_lotti, "
-					+ "pi.peso_lotto, pi.prezzo, pi.id "
-					+ "FROM prodotti_arrivo pa, prodotti_ordine po, prodotti_in pi, archivio_prodotti ap, "
-					+ "archivio_prodotti2fornitore ap2f, fornitore f "
-					+ "WHERE pa.id = pi.id_arrivo "
-					+ "AND pa.codice_fornitore = pi.codice_fornitore "
-					+ "AND pi.codice_prodotto = po.id_prodotto "
-					+ "AND pi.codice_fornitore = po.codice_fornitore "
-					+ "AND pi.id_ordine = po.id "
-					+ "AND pi.codice_prodotto = ap.codice "
-					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "AND ap2f.codice_fornitore = f.codice "
-					+ "AND pi.codice_prodotto = ap2f.codice_prodotto "
-					+ "AND pi.codice_fornitore = ap2f.codice_fornitore "
-					+ "AND pa.codice_fornitore = ap2f.codice_fornitore "
-					+ "ORDER BY f.nome, pa.ddt_data, pa.ddt_numero";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -133,7 +137,8 @@ public class ControlloDDTSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo loadDatiDDT in ControlloDDTSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 		}
 	}
 	
@@ -148,12 +153,13 @@ public class ControlloDDTSing
 	
 	public boolean updateControllo(int idArrivo, String check_fattura_val)
 	{
+		String sql_update = "UPDATE prodotti_arrivo "
+				+ "SET check_fattura = '" + check_fattura_val + "' "
+				+ "WHERE id = " + idArrivo;
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE prodotti_arrivo "
-					+ "SET check_fattura = '" + check_fattura_val + "' "
-					+ "WHERE id = " + idArrivo;
 			
 			con.update(sql_update);
 			con.close();
@@ -163,37 +169,12 @@ public class ControlloDDTSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo updateControllo in ControlloDDTSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_update);
 			
 			return false;
 		}
 	}
-	
-	/*public boolean changeQtaOrdinata(String codice, String fornitore, String id_ordine, String new_qta, String id_arrivo)
-	{
-		try
-		{
-			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE prodotti_ordine "
-					+ "SET qta_ordinata = " + metodi.approssima(Double.parseDouble(new_qta), 2) + " "
-					+ "WHERE id = " + id_ordine + " "
-					+ "AND id_prodotto = '" + codice + "' "
-					+ "AND codice_fornitore = '" + fornitore + "' "
-					+ "AND id_arrivo = " + id_arrivo;
-			
-			con.update(sql_update);
-			con.close();
-			
-			return true;
-		}
-		catch (SQLException e)
-		{
-			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
-			
-			return false;
-		}
-	}*/
 	
 	public boolean insertArchivioPrezzi(String codice, String prezzo, String data, String fornitore)
 	{
@@ -218,7 +199,8 @@ public class ControlloDDTSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo insertArchivioPrezzi in ControlloDDTSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, "");
 			
 			return false;
 		}
@@ -226,18 +208,19 @@ public class ControlloDDTSing
 	
 	public boolean updatePrezzoProdottiIn(String codice, String fornitore, String prezzo, String id_ddt, String lotto, String old_prezzo)
 	{
+		String sql_update = "UPDATE prodotti_in "
+				+ "SET prezzo = " + prezzo + " "
+				+ "WHERE codice_prodotto = '" + codice + "' "
+				+ "AND codice_fornitore = '" + fornitore + "' "
+				+ "AND id_arrivo = " + id_ddt + " "
+				+ "AND lotto = '" + lotto + "' ";
+		
+		if (old_prezzo != null && !old_prezzo.isEmpty())
+			sql_update += "AND prezzo = " + old_prezzo;
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE prodotti_in "
-					+ "SET prezzo = " + prezzo + " "
-					+ "WHERE codice_prodotto = '" + codice + "' "
-					+ "AND codice_fornitore = '" + fornitore + "' "
-					+ "AND id_arrivo = " + id_ddt + " "
-					+ "AND lotto = '" + lotto + "' ";
-			
-			if (old_prezzo != null && !old_prezzo.isEmpty())
-				sql_update += "AND prezzo = " + old_prezzo;
 			
 			con.update(sql_update);
 			con.close();
@@ -247,7 +230,8 @@ public class ControlloDDTSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo updatePrezzoProdottiIn in ControlloDDTSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_update);
 			
 			return false;
 		}
@@ -255,13 +239,14 @@ public class ControlloDDTSing
 	
 	public boolean updateDatiDDT(int id_ddt, String new_ddt_num, String new_ddt_data, String new_data_arrivo)
 	{
+		String sql_update = "UPDATE prodotti_arrivo "
+				+ "SET ddt_numero = '" + new_ddt_num + "', ddt_data = '" + new_ddt_data + "', "
+				+ "data_arrivo = '" + new_data_arrivo + "' "
+				+ "WHERE id = " + id_ddt;
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_update = "UPDATE prodotti_arrivo "
-					+ "SET ddt_numero = '" + new_ddt_num + "', ddt_data = '" + new_ddt_data + "', "
-					+ "data_arrivo = '" + new_data_arrivo + "' "
-					+ "WHERE id = " + id_ddt;
 			
 			con.update(sql_update);
 			con.close();
@@ -271,7 +256,8 @@ public class ControlloDDTSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo updateDatiDDT in ControlloDDTSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_update);
 			
 			return false;
 		}

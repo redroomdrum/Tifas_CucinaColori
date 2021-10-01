@@ -22,6 +22,8 @@ import jfx_table_row.DocumentiProdottiTRow;
 import metodiFX.utils.AutoCompleteCBoxListener;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
+import network.NetLogger;
+import network.beans.LogType;
 import schede.beans.ProdottoScheda;
 import sing.FornitoreSing;
 import sing.MSDS_Sing;
@@ -188,8 +190,8 @@ public class DocumentiProdottiController implements Initializable
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
-				CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo jtDataViewMouseClick in DocumentiProdottiController");
-				CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+				NetLogger.getInstance().addLogString("Errore nel metodo jtDataViewMouseClick in DocumentiProdottiController");
+				NetLogger.getInstance().addExceptionLogString(LogType.IO_EXC, ex, "InfoProdotti.fxml");
 			}
 		}
 	}

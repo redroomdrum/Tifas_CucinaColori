@@ -5,6 +5,8 @@ import export_prodotti.beans.EXP_Prodotto2Lotto;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -27,6 +29,7 @@ public class EXP_LottiProdotti
 	private final Metodi met = new Metodi();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final TreeMap<String, EXP_Prodotto2Lotto> hm_dati = new TreeMap<>();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private String s_nome_file = "";
 	private boolean kg = false;
 	
@@ -49,19 +52,22 @@ public class EXP_LottiProdotti
 	
 	private void getDatiKG()
 	{
+		String sql = "SELECT ap.codice, ap.nome, f.nome, SUM(pm.numero_lotti * pm.peso_lotto) "
+				+ "FROM archivio_prodotti ap "
+				+ "INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto "
+				+ "INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice "
+				+ "LEFT JOIN prodotti_magazzino pm ON pm.codice_prodotto = ap2f.codice_prodotto AND pm.codice_fornitore = f.codice "
+				+ "WHERE ap.codice != 'temp' "
+				+ "AND ap.nome != '' "
+				+ "GROUP BY ap.codice, ap.nome, f.nome "
+				+ "ORDER BY ap.nome";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql = "SELECT ap.codice, ap.nome, f.nome, SUM(pm.numero_lotti * pm.peso_lotto) "
-					+ "FROM archivio_prodotti ap "
-					+ "INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto "
-					+ "INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice "
-					+ "LEFT JOIN prodotti_magazzino pm ON pm.codice_prodotto = ap2f.codice_prodotto AND pm.codice_fornitore = f.codice "
-					+ "WHERE ap.codice != 'temp' "
-					+ "AND ap.nome != '' "
-					+ "GROUP BY ap.codice, ap.nome, f.nome "
-					+ "ORDER BY ap.nome";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql);
+			
+			con.close();
 			
 			if (!v_res.isEmpty())
 			{
@@ -88,32 +94,33 @@ public class EXP_LottiProdotti
 						hm_dati.put(map_key, p2l);
 				}
 			}
-			
-			con.close();
 		}
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDatiKG in EXP_LottiProdotti");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getDatiKG in EXP_LottiProdotti");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql);
 		}
 	}
 	
 	private void getDati()
 	{
+		String sql = "SELECT ap.codice, ap.nome, f.nome, pm.lotto, SUM(pm.numero_lotti) "
+				+ "FROM archivio_prodotti ap "
+				+ "INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto "
+				+ "INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice "
+				+ "LEFT JOIN prodotti_magazzino pm ON pm.codice_prodotto = ap2f.codice_prodotto AND pm.codice_fornitore = f.codice "
+				+ "WHERE ap.codice != 'temp' "
+				+ "AND ap.nome != '' "
+				+ "GROUP BY ap.codice, ap.nome, f.nome, pm.lotto "
+				+ "ORDER BY ap.nome";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql = "SELECT ap.codice, ap.nome, f.nome, pm.lotto, SUM(pm.numero_lotti) "
-					+ "FROM archivio_prodotti ap "
-					+ "INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto "
-					+ "INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice "
-					+ "LEFT JOIN prodotti_magazzino pm ON pm.codice_prodotto = ap2f.codice_prodotto AND pm.codice_fornitore = f.codice "
-					+ "WHERE ap.codice != 'temp' "
-					+ "AND ap.nome != '' "
-					+ "GROUP BY ap.codice, ap.nome, f.nome, pm.lotto "
-					+ "ORDER BY ap.nome";
 			Vector<Hashtable<String, String>> v_res = con.getResult(sql);
+			
+			con.close();
 			
 			if (!v_res.isEmpty())
 				for (Hashtable<String, String> ht : v_res)
@@ -140,14 +147,12 @@ public class EXP_LottiProdotti
 					else
 						hm_dati.put(map_key, p2l);
 				}
-			
-			con.close();
 		}
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getDati in EXP_LottiProdotti");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getDati in EXP_LottiProdotti");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql);
 		}
 	}
 	
@@ -259,8 +264,8 @@ public class EXP_LottiProdotti
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo creaExcel in EXP_LottiProdotti");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo creaExcel in EXP_LottiProdotti");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "");
 		}
 	}
 	

@@ -76,35 +76,7 @@ public class ControlloDDTProdottoController implements Initializable
 	@FXML
 	private void confermaBtnClick(MouseEvent event)
 	{
-		String qta_ordine = jta_qta_ordine.getText().trim().replace(",", ".");
 		String prezzo = jtf_prezzo.getText().trim().replace(",", ".");
-		
-		/*if (!qta_ordine.equals(dataView.getQtaOrdine()))
-		{
-			try
-			{
-				Double.parseDouble(qta_ordine);
-			}
-			catch (NumberFormatException e)
-			{
-				DialogCreator.showAlertDialog("Attenzione",
-						"La nuova quantità dell'ordine deve essere un numero",
-						"", Alert.AlertType.WARNING);
-				
-				return;
-			}
-			
-			if (!controlloDDTSing.changeQtaOrdinata(dataView.getCodice(),
-					fornitore.getCodice(), dataView.getNumOrdine(),
-					Double.toString(metodi.approssimaDouble(Double.parseDouble(qta_ordine), 2)), id_arrivo))
-			{
-				DialogCreator.showAlertDialog("Errore",
-						"Si è verificato un errore durante la modifica dei dati dell'arrivo selezionato",
-						"", Alert.AlertType.ERROR);
-				
-				return;
-			}
-		}*/
 		
 		if (!prezzo.equals(dataView.getPrezzoKg()))
 		{

@@ -6,6 +6,8 @@ import adr.beans.ADR_Trasporto;
 import device.utils.CustomLogger;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -18,6 +20,7 @@ import java.util.TreeMap;
 public class SingADR
 {
 	private static SingADR instance = null;
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final ArrayList<ADR_Classi> al_classi = new ArrayList<>();
 	private final ArrayList<ADR_Trasporto> al_trasporto = new ArrayList<>();
@@ -40,11 +43,12 @@ public class SingADR
 	
 	private void loadClassi()
 	{
+		String sql_select = "SELECT * "
+				+ "FROM archivio_prodotti_adr_classi";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * "
-					+ "FROM archivio_prodotti_adr_classi";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -65,17 +69,19 @@ public class SingADR
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo loadClassi in SingADR");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
 	private void loadTrasporto()
 	{
+		String sql_select = "SELECT * "
+				+ "FROM archivio_prodotti_adr_trasporto";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * "
-					+ "FROM archivio_prodotti_adr_trasporto";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -96,17 +102,19 @@ public class SingADR
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo loadTrasporto in SingADR");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
 	private void loadImballaggio()
 	{
+		String sql_select = "SELECT * "
+				+ "FROM archivio_prodotti_adr_imballaggio";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * "
-					+ "FROM archivio_prodotti_adr_imballaggio";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -126,7 +134,8 @@ public class SingADR
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo loadTrasporto in SingADR");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	

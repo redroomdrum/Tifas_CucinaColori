@@ -4,6 +4,8 @@ import device.utils.CustomLogger;
 import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import prodotti_giac_premio.beans.PPG_ProdottoApertura;
 import sing.beans.PCC_Data;
 
@@ -18,6 +20,7 @@ public class ProdottiUsoCCSing
 	private static ProdottiUsoCCSing instance = null;
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final DateFunction dateFunction = DateFunction.getInstance();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private ArrayList<PCC_Data> al_dati = new ArrayList<>();
 	
 	private ProdottiUsoCCSing()
@@ -37,13 +40,14 @@ public class ProdottiUsoCCSing
 	{
 		al_dati = new ArrayList<>();
 		
+		String sql_select = "SELECT * " +
+				"FROM prodotti_uso_cc " +
+				"WHERE 1 = 1 " +
+				"ORDER BY id_prodotto, codice_fornitore, data_inserimento";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * " +
-					"FROM prodotti_uso_cc " +
-					"WHERE 1 = 1 " +
-					"ORDER BY id_prodotto, codice_fornitore, data_inserimento";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -58,33 +62,33 @@ public class ProdottiUsoCCSing
 					pccData.setPesoLotto(Double.parseDouble(tm_res.get("peso_lotto")));
 					
 					String data_inserimento = tm_res.get("data_inserimento");
-					String pattern = "yyyy-MM-dd HH:mm:ss";
+					StringBuilder pattern = new StringBuilder("yyyy-MM-dd HH:mm:ss");
 					
 					if (data_inserimento.contains("."))
 					{
-						pattern = "yyyy-MM-dd HH:mm:ss.";
+						pattern = new StringBuilder("yyyy-MM-dd HH:mm:ss.");
 						
 						for (int i = 0; i < data_inserimento.split("\\.")[1].length(); i++)
-							pattern += "S";
+							pattern.append("S");
 					}
 					
-					pccData.setDataInserimento(dateFunction.string2LocalDateTime(data_inserimento, pattern));
+					pccData.setDataInserimento(dateFunction.string2LocalDateTime(data_inserimento, pattern.toString()));
 					pccData.setCollocazione(tm_res.get("collocazione"));
 					
 					if (tm_res.get("data_fine") != null && !tm_res.get("data_fine").isEmpty())
 					{
 						String data_fine = tm_res.get("data_fine");
-						pattern = "yyyy-MM-dd HH:mm:ss";
+						pattern = new StringBuilder("yyyy-MM-dd HH:mm:ss");
 						
 						if (data_fine.contains("."))
 						{
-							pattern = "yyyy-MM-dd HH:mm:ss.";
+							pattern = new StringBuilder("yyyy-MM-dd HH:mm:ss.");
 							
 							for (int i = 0; i < data_fine.split("\\.")[1].length(); i++)
-								pattern += "S";
+								pattern.append("S");
 						}
 						
-						pccData.setDataFine(dateFunction.string2LocalDateTime(data_fine, pattern));
+						pccData.setDataFine(dateFunction.string2LocalDateTime(data_fine, pattern.toString()));
 					}
 					
 					pccData.setCodiceFornitore(tm_res.get("codice_fornitore"));
@@ -95,7 +99,8 @@ public class ProdottiUsoCCSing
 		catch (SQLException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			netLogger.addLogString("Errore nel metodo loadDati in ProdottiUsoCCSing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 		}
 	}
 	

@@ -3,6 +3,8 @@ package export_prodotti.generator;
 import cucinacolorigestione.beans.Prodotto;
 import device.utils.CustomLogger;
 import my.metodi.Metodi;
+import network.NetLogger;
+import network.beans.LogType;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
@@ -56,8 +58,8 @@ public class EXP_ProdottiUso
 		catch (IOException e)
 		{
 			e.printStackTrace();
-			CustomLogger.getInstance().addLogString("Errore nel metodo creaExcel della classe EXP_ProdottiUso");
-			CustomLogger.getInstance().addIOExceptionLog(e, nome_file);
+			NetLogger.getInstance().addLogString("Errore nel metodo creaExcel della classe EXP_ProdottiUso");
+			NetLogger.getInstance().addExceptionLogString(LogType.IO_EXC, e, "");
 		}
 	}
 	

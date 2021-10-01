@@ -4,6 +4,8 @@ import device.utils.CustomLogger;
 import frasi_rischio.beans.FR_Frasi;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -19,6 +21,7 @@ public class FR_Sing
 	private final TreeMap<String, ArrayList<FR_Frasi>> tm_dati = new TreeMap<>();
 	private final TreeMap<String, ArrayList<FR_Frasi>> tm_lista_frasi = new TreeMap<>();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	
 	private FR_Sing()
 	{
@@ -36,14 +39,15 @@ public class FR_Sing
 	
 	private void loadListaProdotti2Frasi()
 	{
+		String sql_select = "SELECT p2f.codice_prodotto, p2f.codice_fornitore, "
+				+ " pf.codice, pf.tipo, pf.nota, pf.attivo "
+				+ "FROM prodotti2frasi p2f, prodotti_frasi pf "
+				+ "WHERE p2f.valore = pf.codice "
+				+ "ORDER BY p2f.codice_prodotto, pf.codice";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT p2f.codice_prodotto, p2f.codice_fornitore, "
-					+ " pf.codice, pf.tipo, pf.nota, pf.attivo "
-					+ "FROM prodotti2frasi p2f, prodotti_frasi pf "
-					+ "WHERE p2f.valore = pf.codice "
-					+ "ORDER BY p2f.codice_prodotto, pf.codice";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -70,19 +74,21 @@ public class FR_Sing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo loadListaProdotti2Frasi in FR_Sing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
 	private void loadListaFrasi()
 	{
+		String sql_select = "SELECT * "
+				+ "FROM prodotti_frasi "
+				+ "WHERE attivo = 't' "
+				+ "ORDER BY codice";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT * "
-					+ "FROM prodotti_frasi "
-					+ "WHERE attivo = 't' "
-					+ "ORDER BY codice";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -105,7 +111,8 @@ public class FR_Sing
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo loadListaProdotti2Frasi in FR_Sing");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	

@@ -14,6 +14,8 @@ import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 
 import java.net.URL;
 import java.sql.SQLException;
@@ -89,14 +91,15 @@ public class StoricoApertureController implements Initializable
 	
 	private void loadDati()
 	{
+		String sql_select = "SELECT lotto, collocazione, peso_lotto, data_inserimento, data_fine " +
+				"FROM prodotti_uso_cc " +
+				"WHERE id_prodotto = '" + codiceProdotto + "' " +
+				"AND codice_fornitore = '" + codiceFornitore + "' " +
+				"ORDER BY data_inserimento";
+		
 		try
 		{
 		    ConnessionePG con = new ConnessionePG(dbTifas);
-		    String sql_select = "SELECT lotto, collocazione, peso_lotto, data_inserimento, data_fine " +
-				    "FROM prodotti_uso_cc " +
-				    "WHERE id_prodotto = '" + codiceProdotto + "' " +
-				    "AND codice_fornitore = '" + codiceFornitore + "' " +
-				    "ORDER BY data_inserimento";
 		    ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 		    
 		    con.close();
@@ -169,7 +172,8 @@ public class StoricoApertureController implements Initializable
 		catch (SQLException e)
 		{
 		    e.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(e,"");
+			NetLogger.getInstance().addLogString("Errore nel metodo loadDati in StoricoApertureController");
+			NetLogger.getInstance().addExceptionLogString(LogType.SQL_EXC, e, sql_select);
 		}
 	}
 	

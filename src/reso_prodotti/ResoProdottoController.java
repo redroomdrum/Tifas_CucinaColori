@@ -22,6 +22,8 @@ import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FornitoreSing;
 
 import java.io.IOException;
@@ -40,6 +42,7 @@ public class ResoProdottoController implements Initializable
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final FornitoreSing fornitoreSing = FornitoreSing.getInstance(false);
 	private final Metodi met = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	private ArrayList<StoricoResiTRow> al_data = new ArrayList<>();
 	
 	@FXML
@@ -140,19 +143,19 @@ public class ResoProdottoController implements Initializable
 	private void loadData()
 	{
 		al_data = new ArrayList<>();
+		String sql_select = "SELECT po.id, po.codice_prodotto, po.peso, po.data_uscita, "
+				+ "po.data_bolla, po.motivazione, po.lotto, po.codice_fornitore, po.bolla_numero, "
+				+ "ap.nome "
+				+ "FROM prodotti_out po, archivio_prodotti ap, archivio_prodotti2fornitore ap2f "
+				+ "WHERE po.codice_prodotto = ap.codice "
+				+ "AND po.codice_fornitore = ap2f.codice_fornitore "
+				+ "AND po.codice_prodotto = ap2f.codice_prodotto "
+				+ "AND ap.codice = ap2f.codice_prodotto "
+				+ "ORDER BY po.data_uscita DESC";
 		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			String sql_select = "SELECT po.id, po.codice_prodotto, po.peso, po.data_uscita, "
-					+ "po.data_bolla, po.motivazione, po.lotto, po.codice_fornitore, po.bolla_numero, "
-					+ "ap.nome "
-					+ "FROM prodotti_out po, archivio_prodotti ap, archivio_prodotti2fornitore ap2f "
-					+ "WHERE po.codice_prodotto = ap.codice "
-					+ "AND po.codice_fornitore = ap2f.codice_fornitore "
-					+ "AND po.codice_prodotto = ap2f.codice_prodotto "
-					+ "AND ap.codice = ap2f.codice_prodotto "
-					+ "ORDER BY po.data_uscita DESC";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			
 			con.close();
@@ -197,8 +200,8 @@ public class ResoProdottoController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo loadData in ResoProdottoController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo loadData in ResoProdottoController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -285,8 +288,8 @@ public class ResoProdottoController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo newResoBtnClick in ResoProdottoController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo newResoBtnClick in ResoProdottoController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ResoProdottoInserisci.fxml");
 		}
 	}
 }

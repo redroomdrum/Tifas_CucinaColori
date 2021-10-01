@@ -21,10 +21,6 @@ import java.util.TreeMap;
 
 public class EXP_SceltaExportMensileController implements Initializable
 {
-	private final Metodi met = new Metodi();
-	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private TreeMap<String, EXP_ProdottoInfo> hm_dati = new TreeMap<>();
-	private String s_file_dest = "";
 	private String tipo = "";
 	
 	@FXML
@@ -114,8 +110,8 @@ public class EXP_SceltaExportMensileController implements Initializable
 			
 			if (tipo.equals("Consumo"))
 			{
-				String data_start = "";
-				String data_end = "";
+				String data_start;
+				String data_end;
 				
 				if (!all_year)
 				{

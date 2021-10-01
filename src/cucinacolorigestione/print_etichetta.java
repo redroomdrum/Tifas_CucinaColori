@@ -3,6 +3,8 @@ package cucinacolorigestione;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FornitoreSing;
 
 import javax.swing.*;
@@ -53,6 +55,7 @@ public class print_etichetta implements Printable
 			catch (PrinterException e)
 			{
 				e.printStackTrace();
+				NetLogger.getInstance().addLogString("Errore nel metodo print_etichette in print_etichetta: " + e.getMessage());
 			}
 	}
 	
@@ -62,22 +65,22 @@ public class print_etichetta implements Printable
 		
 		Hashtable ht = null;
 		
+		String s_sql =
+				" SELECT ap.nome, cc.lotto "
+						+ " FROM archivio_prodotti ap, prodotti_uso_cc cc "
+						+ " WHERE ap.codice = cc.id_prodotto "
+						+ " and cc.id_prodotto = '" + s_codice_prodotto + "' "
+						+ " AND cc.codice_fornitore = '" + s_codice_fornitore + "'"
+						+ " AND cc.collocazione = '" + s_posizione + "' "
+						+ "ORDER BY cc.data_inserimento DESC ";
+		
+		Vector v_par = new Vector();
+		v_par.add("nome");
+		v_par.add("lotto");
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			
-			String s_sql =
-					" SELECT ap.nome, cc.lotto "
-							+ " FROM archivio_prodotti ap, prodotti_uso_cc cc "
-							+ " WHERE ap.codice = cc.id_prodotto "
-							+ " and cc.id_prodotto = '" + s_codice_prodotto + "' "
-							+ " AND cc.codice_fornitore = '" + s_codice_fornitore + "'"
-							+ " AND cc.collocazione = '" + s_posizione + "' "
-							+ "ORDER BY cc.data_inserimento DESC ";
-			
-			Vector v_par = new Vector();
-			v_par.add("nome");
-			v_par.add("lotto");
 			
 			Vector v_res = con.getResult(s_sql, v_par);
 			ht = (Hashtable) v_res.get(0);
@@ -88,6 +91,8 @@ public class print_etichetta implements Printable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
+			NetLogger.getInstance().addLogString("Errore nel metodo print in print_etichetta");
+			NetLogger.getInstance().addExceptionLogString(LogType.SQL_EXC, ex, s_sql);
 		}
 		
 		

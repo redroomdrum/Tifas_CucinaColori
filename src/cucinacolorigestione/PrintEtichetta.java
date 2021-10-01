@@ -1,5 +1,7 @@
 package cucinacolorigestione;
 
+import network.NetLogger;
+import network.beans.LogType;
 import org.apache.pdfbox.pdmodel.PDDocument;
 
 import javax.print.PrintService;
@@ -23,7 +25,6 @@ public class PrintEtichetta
 	
 	public void run()
 	{
-		
 		boolean silentPrint = true;
 		String printerindx = "1";
 		
@@ -39,6 +40,8 @@ public class PrintEtichetta
 			catch (IOException ex)
 			{
 				ex.printStackTrace();
+				NetLogger.getInstance().addLogString("Errore nel metodo run in PrintEtichetta");
+				NetLogger.getInstance().addExceptionLogString(LogType.IO_EXC, ex, "");
 			}
 			
 			PrinterJob printJob = PrinterJob.getPrinterJob();
@@ -58,6 +61,7 @@ public class PrintEtichetta
 						catch (PrinterException ex)
 						{
 							ex.printStackTrace();
+							NetLogger.getInstance().addLogString("Errore nel metodo run in PrintEtichetta: " + ex.getMessage());
 						}
 					}
 				}
@@ -72,6 +76,7 @@ public class PrintEtichetta
 				catch (java.awt.print.PrinterException ex)
 				{
 					ex.printStackTrace();
+					NetLogger.getInstance().addLogString("Errore nel metodo run in PrintEtichetta: " + ex.getMessage());
 				}
 			}
 			else
@@ -83,6 +88,7 @@ public class PrintEtichetta
 				catch (java.awt.print.PrinterException ex)
 				{
 					ex.printStackTrace();
+					NetLogger.getInstance().addLogString("Errore nel metodo run in PrintEtichetta: " + ex.getMessage());
 				}
 			}
 		}
@@ -97,6 +103,7 @@ public class PrintEtichetta
 				catch (IOException ex)
 				{
 					ex.printStackTrace();
+					NetLogger.getInstance().addLogString("Errore nel metodo run in PrintEtichetta: " + ex.getMessage());
 				}
 			}
 		}

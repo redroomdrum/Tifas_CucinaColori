@@ -19,6 +19,8 @@ import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.Metodi;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FR_Sing;
 
 import java.io.IOException;
@@ -97,7 +99,7 @@ public class FR_ShowController implements Initializable
 				row.setTipo(frase.getTipo());
 				
 				String nota_def = frase.getNota();
-				String nota = "";
+				StringBuilder nota = new StringBuilder();
 				
 				if (!frase.isAttivo())
 					nota_def += " (Non più in vigore)";
@@ -107,12 +109,12 @@ public class FR_ShowController implements Initializable
 				for (int i = 0; i < al_split.size(); i++)
 				{
 					if (i == 0)
-						nota += al_split.get(i);
+						nota.append(al_split.get(i));
 					else
-						nota += "\n" + al_split.get(i);
+						nota.append("\n").append(al_split.get(i));
 				}
 				
-				row.setNota(nota);
+				row.setNota(nota.toString());
 				
 				al_data.add(row);
 			}
@@ -150,8 +152,8 @@ public class FR_ShowController implements Initializable
 		catch (IOException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo modificaBtnClick in FR_ShowController");
-			CustomLogger.getInstance("CucinaColoriGestione").addIOExceptionLog(ex,"");
+			NetLogger.getInstance().addLogString("Errore nel metodo modificaBtnClick in FR_ShowController");
+			NetLogger.getInstance().addExceptionLogString(LogType.IO_EXC, ex, "FR_InserisciFrasi.fxml");
 		}
 	}
 }

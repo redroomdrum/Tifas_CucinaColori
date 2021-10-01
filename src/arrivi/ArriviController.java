@@ -16,6 +16,8 @@ import metodiFX.utils.LoadingWindow;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
+import network.NetLogger;
+import network.beans.LogType;
 import sing.FornitoreSing;
 
 import javax.swing.*;
@@ -28,6 +30,7 @@ public class ArriviController implements Initializable
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private final Metodi metodi = new Metodi();
+	private final NetLogger netLogger = NetLogger.getInstance();
 	
 	@FXML
 	private Button jb_cerca;
@@ -115,70 +118,70 @@ public class ArriviController implements Initializable
 	
 	private void getListaOrdini()
 	{
+		String s_nome = "";
+		String s_temp_nome = jtf_prodotto.getText().toUpperCase();
+		
+		for (int i = 0; i < s_temp_nome.split(" ").length; i++)
+			s_nome += s_temp_nome.split(" ")[i] + "%";
+		
+		Vector<String> v_par = new Vector<>();
+		v_par.add("id");
+		v_par.add("nome");
+		v_par.add("fornitore");
+		v_par.add("lotto");
+		v_par.add("num lotti");
+		v_par.add("peso lotto");
+		v_par.add("peso tot");
+		v_par.add("data arrivo");
+		v_par.add("id ordine");
+		v_par.add("ddt arrivo");
+		v_par.add("ddt data arrivo");
+		
+		String s_sql = "SELECT ap.codice, ap.nome, f.nome,  pi.lotto, pi.numero_lotti, pi.peso_lotto, " +
+				"pi.numero_lotti * pi.peso_lotto as peso_tot, pi.data_arrivo, pi.id_ordine, " +
+				"pa.ddt_numero, pa.ddt_data " +
+				"FROM archivio_prodotti ap " +
+				"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
+				"INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice " +
+				"INNER JOIN prodotti_ordine po ON ap2f.codice_prodotto = po.id_prodotto " +
+				"AND ap2f.codice_fornitore = po.codice_fornitore " +
+				"INNER JOIN prodotti_in pi ON pi.codice_prodotto = po.id_prodotto " +
+				"AND pi.codice_fornitore = po.codice_fornitore AND po.id = pi.id_ordine " +
+				"LEFT JOIN prodotti_arrivo pa ON pa.id = pi.id_arrivo " +
+				"WHERE ap.codice IS NOT NULL ";
+		
+		if (!jtf_prodotto.getText().isEmpty())
+			s_sql += "AND (ap.nome LIKE '%" + s_nome + "%' OR "
+					+ "ap.codice LIKE '%" + s_nome + "%') ";
+		
+		if (jcb_fornitore.getSelectionModel().getSelectedItem() != null &&
+				!jcb_fornitore.getSelectionModel().getSelectedItem().isEmpty())
+			s_sql += "AND f.nome = '" +
+					jcb_fornitore.getSelectionModel().getSelectedItem() + "' ";
+		
+		if (jdc_inizio.getValue() != null)
+			s_sql += "AND pi.data_arrivo >= '" +
+					dateFunction.localDate2String(jdc_inizio.getValue(), "yyyy-MM-dd") + " 00:00:00' ";
+		
+		if (jdc_fine.getValue() != null)
+			s_sql += "AND pi.data_arrivo <= '" +
+					dateFunction.localDate2String(jdc_fine.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
+		
+		if (!jtf_ddt_num.getText().isEmpty())
+			s_sql += "AND pa.ddt_numero = '" + jtf_ddt_num.getText().trim() + "' ";
+		
+		if (jdc_ddt_inizio.getValue() != null)
+			s_sql += "AND pa.ddt_data >= '" +
+					dateFunction.localDate2String(jdc_ddt_inizio.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
+		
+		if (jdc_ddt_fine.getValue() != null)
+			s_sql += "AND pa.ddt_data <= '" +
+					dateFunction.localDate2String(jdc_ddt_fine.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
+		
+		s_sql += "ORDER BY pi.data_arrivo DESC, po.data_ordine DESC, f.nome";
+		
 		try
 		{
-			String s_nome = "";
-			String s_temp_nome = jtf_prodotto.getText().toUpperCase();
-			
-			for (int i = 0; i < s_temp_nome.split(" ").length; i++)
-				s_nome += s_temp_nome.split(" ")[i] + "%";
-			
-			Vector<String> v_par = new Vector<>();
-			v_par.add("id");
-			v_par.add("nome");
-			v_par.add("fornitore");
-			v_par.add("lotto");
-			v_par.add("num lotti");
-			v_par.add("peso lotto");
-			v_par.add("peso tot");
-			v_par.add("data arrivo");
-			v_par.add("id ordine");
-			v_par.add("ddt arrivo");
-			v_par.add("ddt data arrivo");
-			
-			String s_sql = "SELECT ap.codice, ap.nome, f.nome,  pi.lotto, pi.numero_lotti, pi.peso_lotto, " +
-					"pi.numero_lotti * pi.peso_lotto as peso_tot, pi.data_arrivo, pi.id_ordine, " +
-					"pa.ddt_numero, pa.ddt_data " +
-					"FROM archivio_prodotti ap " +
-					"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
-					"INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice " +
-					"INNER JOIN prodotti_ordine po ON ap2f.codice_prodotto = po.id_prodotto " +
-					"AND ap2f.codice_fornitore = po.codice_fornitore " +
-					"INNER JOIN prodotti_in pi ON pi.codice_prodotto = po.id_prodotto " +
-					"AND pi.codice_fornitore = po.codice_fornitore AND po.id = pi.id_ordine " +
-					"LEFT JOIN prodotti_arrivo pa ON pa.id = pi.id_arrivo " +
-					"WHERE ap.codice IS NOT NULL ";
-			
-			if (!jtf_prodotto.getText().isEmpty())
-				s_sql += "AND (ap.nome LIKE '%" + s_nome + "%' OR "
-						+ "ap.codice LIKE '%" + s_nome + "%') ";
-			
-			if (jcb_fornitore.getSelectionModel().getSelectedItem() != null &&
-					!jcb_fornitore.getSelectionModel().getSelectedItem().isEmpty())
-				s_sql += "AND f.nome = '" +
-						jcb_fornitore.getSelectionModel().getSelectedItem() + "' ";
-			
-			if (jdc_inizio.getValue() != null)
-				s_sql += "AND pi.data_arrivo >= '" +
-						dateFunction.localDate2String(jdc_inizio.getValue(), "yyyy-MM-dd") + " 00:00:00' ";
-			
-			if (jdc_fine.getValue() != null)
-				s_sql += "AND pi.data_arrivo <= '" +
-						dateFunction.localDate2String(jdc_fine.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
-			
-			if (!jtf_ddt_num.getText().isEmpty())
-				s_sql += "AND pa.ddt_numero = '" + jtf_ddt_num.getText().trim() + "' ";
-			
-			if (jdc_ddt_inizio.getValue() != null)
-				s_sql += "AND pa.ddt_data >= '" +
-						dateFunction.localDate2String(jdc_ddt_inizio.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
-			
-			if (jdc_ddt_fine.getValue() != null)
-				s_sql += "AND pa.ddt_data <= '" +
-						dateFunction.localDate2String(jdc_ddt_fine.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
-			
-			s_sql += "ORDER BY pi.data_arrivo DESC, po.data_ordine DESC, f.nome";
-			
 			ConnessionePG conPG = new ConnessionePG(dbTifas);
 			Vector<Hashtable<String, String>> v_res = conPG.getResult(s_sql, v_par);
 			
@@ -224,8 +227,8 @@ public class ArriviController implements Initializable
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
-			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore nel metodo getListaOrdini in ArriviController");
-			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+			netLogger.addLogString("Errore nel metodo getListaOrdini in ArriviController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, s_sql);
 		}
 	}
 	
