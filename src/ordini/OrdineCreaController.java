@@ -755,7 +755,7 @@ public class OrdineCreaController implements Initializable
 				+ "richiesti siete pregati di scrivere a "
 				+ "<a href=\"mailto:tifasspa@virgilio.it\">tifasspa@virgilio.it</a>, "
 				+ "<a href=\"mailto:domenico@tifas.it\">domenico@tifas.it</a>, "
-				+ "<a href=\"mailto:e.scudella@elleaciti.com\">e.scudella@elleaciti.com</a><br/>"
+				+ "<a href=\"mailto:e.scudella@elleacitilab.com\">e.scudella@elleaciti.com</a><br/>"
 				+ "</p><br/>"
 				+ "<b>CONDIZIONI DI FORNITURA - CODIFICA E NUMERO DEI LOTTI</b><br/>"
 				+ "<p>"

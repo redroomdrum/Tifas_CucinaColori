@@ -203,6 +203,13 @@ public class CaricaDati
 						
 						tm_insert.put("qta", Double.toString( d_val));
 						tm_insert.put("data_giacenza", data_giac);
+						tm_insert.put("lotto", getLottoProdotto(codice_prodotto, al_fornitore.get(0).getCodice()));
+						
+						if (tm_insert.get("lotto") == null)
+						{
+							System.err.println("ERRORE: " + tm_insert);
+							continue;
+						}
 						
 						if (d_val != 0)
 							al_insert.add(tm_insert);
@@ -222,6 +229,34 @@ public class CaricaDati
 			ex.printStackTrace();
 			CustomLogger.getInstance("CucinaColoriGestione").addLogString("Errore caricamento dati db Paradox in db Tifas: " + ex.getMessage());
 			CustomLogger.getInstance("CucinaColoriGestione").addSQLExceptionLog(ex,"");
+		}
+	}
+	
+	private String getLottoProdotto(String codice, String fornitore)
+	{
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String sql_select = "SELECT lotto " +
+					"FROM prodotti_uso_cc " +
+					"WHERE id_prodotto = '" + codice + "' " +
+					"AND codice_fornitore = '" + fornitore + "' " +
+					"AND collocazione = 'Silos' " +
+					"ORDER BY data_inserimento DESC";
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
+			
+			con.close();
+			
+			if (al_res != null && !al_res.isEmpty())
+				return al_res.get(0).get("lotto");
+			
+			return null;
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			
+			return null;
 		}
 	}
 }
