@@ -139,7 +139,11 @@ public class EXP_ArriviFattureDDTController implements Initializable
 			calendar.set(Calendar.MONTH, Integer.parseInt(mese) - 1);
 			
 			tm_out.put("inizio", anno + "-" + mese + "-01");
-			tm_out.put("fine", anno + "-" + mese + "-" + calendar.getActualMaximum(Calendar.DAY_OF_MONTH));
+			
+			if (!mese.equals("2"))
+				tm_out.put("fine", anno + "-" + mese + "-" + calendar.getActualMaximum(Calendar.DAY_OF_MONTH));
+			else
+				tm_out.put("fine", anno + "-02-28");
 		}
 		
 		return tm_out;
