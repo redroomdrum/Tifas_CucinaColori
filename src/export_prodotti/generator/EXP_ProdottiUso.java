@@ -1,7 +1,6 @@
 package export_prodotti.generator;
 
 import cucinacolorigestione.beans.Prodotto;
-import device.utils.CustomLogger;
 import my.metodi.Metodi;
 import network.NetLogger;
 import network.beans.LogType;

@@ -1,6 +1,5 @@
 package arrivi;
 
-import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;

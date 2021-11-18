@@ -3,7 +3,6 @@ package adr;
 import adr.beans.ADR_Classi;
 import adr.beans.ADR_Imballaggio;
 import adr.beans.ADR_Trasporto;
-import device.utils.CustomLogger;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;

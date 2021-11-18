@@ -1,6 +1,5 @@
 package sing;
 
-import device.utils.CustomLogger;
 import frasi_rischio.beans.FR_Frasi;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;

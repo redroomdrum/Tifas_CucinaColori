@@ -3,7 +3,6 @@ package sing;
 import adr.beans.ADR_Classi;
 import adr.beans.ADR_Imballaggio;
 import adr.beans.ADR_Trasporto;
-import device.utils.CustomLogger;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 import network.NetLogger;

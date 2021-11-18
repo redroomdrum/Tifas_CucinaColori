@@ -1,6 +1,5 @@
 package prodotti_giac_premio;
 
-import device.utils.CustomLogger;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;

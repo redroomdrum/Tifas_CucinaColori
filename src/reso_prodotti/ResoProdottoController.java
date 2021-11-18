@@ -1,7 +1,6 @@
 package reso_prodotti;
 
 import cucinacolorigestione.CucinaColoriGestione;
-import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -18,7 +17,6 @@ import jfx_table_row.StoricoResiTRow;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.AutoCompleteCBoxListener;
 import metodiFX.utils.DateFunction;
-import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;

@@ -1,7 +1,6 @@
 package ordini;
 
 import cucinacolorigestione.beans.Prodotto;
-import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import javafx.beans.value.ObservableValueBase;
 import javafx.collections.FXCollections;

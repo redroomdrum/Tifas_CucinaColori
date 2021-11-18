@@ -1,6 +1,5 @@
 package frasi_rischio.query;
 
-import device.utils.CustomLogger;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 import network.NetLogger;

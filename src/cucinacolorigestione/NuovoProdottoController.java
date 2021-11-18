@@ -1,6 +1,5 @@
 package cucinacolorigestione;
 
-import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import info_prod.InfoProdottiController;
 import javafx.event.ActionEvent;

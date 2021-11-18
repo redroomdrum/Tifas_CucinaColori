@@ -1,6 +1,5 @@
 package cucinacolorigestione;
 
-import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;

@@ -1,7 +1,6 @@
 package frasi_rischio;
 
 import cucinacolorigestione.CucinaColoriGestione;
-import device.utils.CustomLogger;
 import frasi_rischio.beans.FR_Frasi;
 import frasi_rischio.query.FR_GestioneQ;
 import frasi_rischio.trow.FR_GestioneFrasiTRow;

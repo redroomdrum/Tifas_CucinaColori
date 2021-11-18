@@ -2,7 +2,6 @@ package arrivi;
 
 import arrivi.beans.InserimentoArriviData;
 import arrivi.beans.InserimentoArriviProdotto;
-import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DateFunction;

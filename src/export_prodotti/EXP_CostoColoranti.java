@@ -1,6 +1,5 @@
 package export_prodotti;
 
-import device.utils.CustomLogger;
 import export_prodotti.beans.EXP_Prodotto;
 import export_prodotti.beans.EXP_Prodotto2RepartoPerc;
 import my.metodi.ConnessionePG;

@@ -1,6 +1,5 @@
 package sing;
 
-import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import fornitore.beans.FornitoreProdotto;
 import my.metodi.ConnessionePG;

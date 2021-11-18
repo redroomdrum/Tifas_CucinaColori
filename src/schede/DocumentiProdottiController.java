@@ -1,7 +1,6 @@
 package schede;
 
 import cucinacolorigestione.CucinaColoriGestione;
-import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import info_prod.InfoProdottiController;
 import javafx.beans.property.SimpleBooleanProperty;

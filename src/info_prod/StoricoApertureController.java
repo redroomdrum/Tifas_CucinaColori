@@ -1,6 +1,5 @@
 package info_prod;
 
-import device.utils.CustomLogger;
 import info_prod.beans.StoricoApertureDati;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;

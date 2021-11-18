@@ -1,14 +1,15 @@
 package export_prodotti;
 
-import device.utils.CustomLogger;
 import export_prodotti.beans.ArriviFattureDDTMapKey;
 import export_prodotti.beans.ArriviFattureDDTMapValue;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.input.MouseEvent;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
@@ -30,6 +31,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public class EXP_ArriviFattureDDTController implements Initializable
@@ -46,6 +49,12 @@ public class EXP_ArriviFattureDDTController implements Initializable
 	@FXML
 	private ComboBox<String> jcb_mese;
 	@FXML
+	private ComboBox<String> jcbTipoDate;
+	@FXML
+	private DatePicker jdcInizio;
+	@FXML
+	private DatePicker jdcFine;
+	@FXML
 	private Button jb_crea_export;
 	
 	@Override
@@ -59,6 +68,12 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		jcb_tipo.getItems().clear();
 		jcb_mese.getItems().clear();
 		jcb_anno.getItems().clear();
+		jcbTipoDate.getItems().clear();
+		
+		jcbTipoDate.getItems().add("");
+		jcbTipoDate.getItems().add("Per mese");
+		jcbTipoDate.getItems().add("Per anno");
+		jcbTipoDate.getItems().add("Personalizzato");
 		
 		jcb_tipo.getItems().add("Coloranti");
 		jcb_tipo.getItems().add("Prodotti");
@@ -66,33 +81,9 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		
 		jcb_tipo.getSelectionModel().select("Coloranti e prodotti");
 		
-		jcb_mese.getItems().add("");
+		setFiltriDate(null);
 		
-		for (int i = 1; i <= 12; i++)
-			jcb_mese.getItems().add(Integer.toString(i));
 		
-		jcb_anno.getItems().add("");
-		
-		for (int i = getMinAnnoDDT(); i <= Calendar.getInstance().get(Calendar.YEAR); i++)
-			jcb_anno.getItems().add(Integer.toString(i));
-		
-		int current_month = Calendar.getInstance().get(Calendar.MONTH) + 1;
-		
-		if (current_month == 1)
-		{
-			int prec_anno = Calendar.getInstance().get(Calendar.YEAR) - 1;
-			
-			if (jcb_anno.getItems().contains(Integer.toString(prec_anno)))
-			{
-				jcb_mese.getSelectionModel().select("12");
-				jcb_anno.getSelectionModel().select(Integer.toString(prec_anno));
-			}
-		}
-		else
-		{
-			jcb_mese.getSelectionModel().select(Integer.toString(current_month - 1));
-			jcb_anno.getSelectionModel().select(Integer.toString(Calendar.getInstance().get(Calendar.YEAR)));
-		}
 	}
 	
 	private int getMinAnnoDDT()
@@ -155,27 +146,91 @@ public class EXP_ArriviFattureDDTController implements Initializable
 		JFrame loadingWindow = new LoadingWindow().getInitWindow();
 		Platform.runLater(() ->
 		{
+			String sel_tipo_date = jcbTipoDate.getSelectionModel().getSelectedItem();
 			String sel_anno = jcb_anno.getSelectionModel().getSelectedItem();
 			String sel_mese = jcb_mese.getSelectionModel().getSelectedItem();
+			LocalDate ld_start = jdcInizio.getValue();
+			LocalDate ld_end = jdcFine.getValue();
 			String sel_tipo = jcb_tipo.getSelectionModel().getSelectedItem();
 			
-			if (sel_anno == null || sel_anno.isEmpty() || sel_tipo == null || sel_tipo.isEmpty())
+			if (sel_tipo_date == null || sel_tipo_date.isEmpty())
 			{
 				loadingWindow.dispose();
 				DialogCreator.showAlertDialog("Attenzione",
-						"Anno o tipo di export mancante",
+						"Selezionare il tipo di date per la generazione dell'export",
 						"", Alert.AlertType.WARNING);
 				
 				return;
 			}
 			
-			creaExcel(getDati(sel_anno, sel_mese, sel_tipo));
+			if (sel_tipo == null || sel_tipo.isEmpty())
+			{
+				loadingWindow.dispose();
+				DialogCreator.showAlertDialog("Attenzione",
+						"Tipo di export mancante",
+						"", Alert.AlertType.WARNING);
+				
+				return;
+			}
+			
+			switch (sel_tipo_date)
+			{
+				case "Per mese":
+					if (sel_anno == null || sel_anno.isEmpty() || sel_mese == null || sel_mese.isEmpty())
+					{
+						loadingWindow.dispose();
+						DialogCreator.showAlertDialog("Attenzione",
+								"Anno o mese mancanti",
+								"", Alert.AlertType.WARNING);
+						
+						return;
+					}
+					break;
+				case "Per anno":
+					if (sel_anno == null || sel_anno.isEmpty())
+					{
+						loadingWindow.dispose();
+						DialogCreator.showAlertDialog("Attenzione",
+								"Anno mancante",
+								"", Alert.AlertType.WARNING);
+						
+						return;
+					}
+					break;
+				case "Personalizzato":
+					if (ld_start == null || ld_end == null)
+					{
+						loadingWindow.dispose();
+						DialogCreator.showAlertDialog("Attenzione",
+								"Data di inizio o di fine mancante",
+								"", Alert.AlertType.WARNING);
+						
+						return;
+					}
+					
+					if (ld_end.isBefore(ld_start))
+					{
+						loadingWindow.dispose();
+						DialogCreator.showAlertDialog("Attenzione",
+								"La data di inizio non può essere successiva a quella di fine",
+								"", Alert.AlertType.WARNING);
+						
+						return;
+					}
+					break;
+				default:
+					loadingWindow.dispose();
+					return;
+			}
+			
+			creaExcel(getDati(sel_tipo_date, sel_anno, sel_mese, ld_start, ld_end, sel_tipo));
 			
 			loadingWindow.dispose();
 		});
 	}
 	
-	private TreeMap<ArriviFattureDDTMapKey, ArrayList<ArriviFattureDDTMapValue>> getDati(String anno, String mese, String tipo)
+	private TreeMap<ArriviFattureDDTMapKey, ArrayList<ArriviFattureDDTMapValue>> getDati(
+			String tipo_date, String anno, String mese, LocalDate ld_inizio, LocalDate ld_fine, String tipo)
 	{
 		TreeMap<ArriviFattureDDTMapKey, ArrayList<ArriviFattureDDTMapValue>> tm_out = new TreeMap<>(
 				Comparator.comparing(ArriviFattureDDTMapKey::getCodiceFornitore)
@@ -193,10 +248,28 @@ public class EXP_ArriviFattureDDTController implements Initializable
 				"AND pi.codice_prodotto = ap.codice " +
 				"AND ap.codice = ap2f.codice_prodotto " +
 				"AND f.codice = ap2f.codice_fornitore ";
-		TreeMap<String, String> tm_date_filtro = getDateFiltro(anno, mese);
 		
-		sql_select += "AND pa.ddt_data >= '" + tm_date_filtro.get("inizio") + "' " +
-				"AND pa.ddt_data <= '" + tm_date_filtro.get("fine") + "' ";
+		switch (tipo_date)
+		{
+			case "Per mese":
+				TreeMap<String, String> tm_date_filtro = getDateFiltro(anno, mese);
+		
+				sql_select += "AND pa.ddt_data >= '" + tm_date_filtro.get("inizio") + "' " +
+						"AND pa.ddt_data <= '" + tm_date_filtro.get("fine") + "' ";
+				break;
+			case "Per anno":
+				TreeMap<String, String> tm_date_filtro_anno = getDateFiltro(anno, null);
+				
+				sql_select += "AND pa.ddt_data >= '" + tm_date_filtro_anno.get("inizio") + "' " +
+						"AND pa.ddt_data <= '" + tm_date_filtro_anno.get("fine") + "' ";
+				break;
+			case "Personalizzato":
+				sql_select += "AND pa.ddt_data >= '" + ld_inizio.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + "' " +
+						"AND pa.ddt_data <= '" + ld_fine.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + "' ";
+				break;
+			default:
+				break;
+		}
 		
 		if (tipo.equals("Coloranti"))
 			sql_select += "AND ap.tipo = 'colorante' ";
@@ -451,5 +524,100 @@ public class EXP_ArriviFattureDDTController implements Initializable
 			sheet.addMergedRegion(new CellRangeAddress(tm_mr.get("inizio"), tm_mr.get("fine"), 0, 0));
 		
 		return sheet;
+	}
+	
+	private void setFiltriDate(String tipo)
+	{
+		jcb_mese.getItems().clear();
+		jcb_anno.getItems().clear();
+		jdcInizio.setValue(null);
+		jdcFine.setValue(null);
+		
+		if (tipo == null)
+		{
+			jcb_mese.setDisable(true);
+			jcb_anno.setDisable(true);
+			jdcInizio.setDisable(true);
+			jdcFine.setDisable(true);
+		}
+		else
+		{
+			switch (tipo)
+			{
+				case "Per mese":
+					jcb_anno.setDisable(false);
+					jcb_mese.setDisable(false);
+					jdcInizio.setDisable(true);
+					jdcFine.setDisable(true);
+					
+					jcb_mese.getItems().add("");
+					jcb_anno.getItems().add("");
+					
+					for (int i = 1; i <= 12; i++)
+						jcb_mese.getItems().add(Integer.toString(i));
+					
+					for (int i = getMinAnnoDDT(); i <= Calendar.getInstance().get(Calendar.YEAR); i++)
+						jcb_anno.getItems().add(Integer.toString(i));
+					
+					int current_month = Calendar.getInstance().get(Calendar.MONTH) + 1;
+					
+					if (current_month == 1)
+					{
+						int prec_anno = Calendar.getInstance().get(Calendar.YEAR) - 1;
+						
+						if (jcb_anno.getItems().contains(Integer.toString(prec_anno)))
+						{
+							jcb_mese.getSelectionModel().select("12");
+							jcb_anno.getSelectionModel().select(Integer.toString(prec_anno));
+						}
+					}
+					else
+					{
+						jcb_mese.getSelectionModel().select(Integer.toString(current_month - 1));
+						jcb_anno.getSelectionModel().select(Integer.toString(Calendar.getInstance().get(Calendar.YEAR)));
+					}
+					break;
+				case "Per anno":
+					jcb_anno.setDisable(false);
+					jcb_mese.setDisable(true);
+					jdcInizio.setDisable(true);
+					jdcFine.setDisable(true);
+					
+					jcb_anno.getItems().add("");
+					
+					for (int i = getMinAnnoDDT(); i <= Calendar.getInstance().get(Calendar.YEAR); i++)
+						jcb_anno.getItems().add(Integer.toString(i));
+					
+					jcb_anno.getSelectionModel().select(Integer.toString(Calendar.getInstance().get(Calendar.YEAR)));
+					break;
+				case "Personalizzato":
+					jcb_mese.setDisable(true);
+					jcb_anno.setDisable(true);
+					jdcInizio.setDisable(false);
+					jdcFine.setDisable(false);
+					break;
+				default:
+					jcb_mese.setDisable(true);
+					jcb_anno.setDisable(true);
+					jdcInizio.setDisable(true);
+					jdcFine.setDisable(true);
+					break;
+			}
+		}
+	}
+	
+	@FXML
+	private void jcbTipoDateItemChange(ActionEvent event)
+	{
+		String sel_item = jcbTipoDate.getSelectionModel().getSelectedItem();
+		
+		if (sel_item == null || sel_item.isEmpty())
+		{
+			setFiltriDate(null);
+			
+			return;
+		}
+		
+		setFiltriDate(sel_item);
 	}
 }

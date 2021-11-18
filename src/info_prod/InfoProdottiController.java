@@ -6,7 +6,6 @@ import adr.beans.ADR_Imballaggio;
 import adr.beans.ADR_Trasporto;
 import cucinacolorigestione.*;
 import cucinacolorigestione.beans.Prodotto;
-import device.utils.CustomLogger;
 import frasi_rischio.FR_ShowController;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
@@ -51,6 +50,7 @@ public class InfoProdottiController implements Initializable
 {
 	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private final String dbLab = SwitchDB.getIstance().getDbLab();
 	private final String path_sicurezza = "\\\\192.168.1.5\\Schede\\SCHEDE DI SICUREZZA\\";
 	private final String path_tecnica = "\\\\192.168.1.5\\Schede\\SCHEDE TECNICHE\\";
 	private final MachineConfig mc = MachineConfig.getInstanceData();
@@ -1332,30 +1332,92 @@ public class InfoProdottiController implements Initializable
 			return null;
 	}
 	
-	private String generaSeriale(String lotto, String codice, String fornitore)
+	private Integer getMaxIdTifas()
 	{
+		String select_oid = "SELECT MAX(oid) FROM prodotti_prelievi";
+		
 		try
 		{
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			
-			String insert = "INSERT INTO prodotti_prelievi "
-					+ " (id_prodotto, lotto, codice_fornitore) "
-					+ " VALUES ('" + codice + "',"
-					+ "'" + lotto + "', "
-					+ "'" + FornitoreSing.getInstance(false).getFornitoreByNome(fornitore).getCodice() + "')";
-			
-			con.update(insert);
-			
-			String select_oid = "SELECT currval('prodotti_prelievi_oid_seq')";
 			Vector<String> v_par = new Vector<>();
 			
 			v_par.add("id");
 			
 			Vector<Hashtable<String, String>> v_res_id = con.getResult(select_oid, v_par);
 			
+			int i_out = Integer.parseInt(v_res_id.get(0).get("id"));
+			
 			con.close();
 			
-			return v_res_id.get(0).get("id");
+			return i_out;
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			netLogger.addLogString("Errore nel metodo getMaxIdTifas in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, select_oid);
+			
+			return null;
+		}
+	}
+	
+	private Integer getMaxIdLab()
+	{
+		String select_oid = "SELECT MAX(oid) FROM campione_prodotto";
+		
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbLab);
+			Vector<String> v_par = new Vector<>();
+			
+			v_par.add("id");
+			
+			Vector<Hashtable<String, String>> v_res_id = con.getResult(select_oid, v_par);
+			
+			int i_out = Integer.parseInt(v_res_id.get(0).get("id"));
+			
+			con.close();
+			
+			return i_out;
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			netLogger.addLogString("Errore nel metodo getMaxIdLab in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, e, select_oid);
+			
+			return null;
+		}
+	}
+	
+	private String generaSeriale(String lotto, String codice, String fornitore)
+	{
+		Integer id_tifas = getMaxIdTifas();
+		Integer id_lab = getMaxIdLab();
+		
+		if (id_tifas == null || id_lab == null)
+			return null;
+		
+		int i_out;
+		
+		if (id_tifas > id_lab)
+			i_out = id_tifas + 1;
+		else
+			i_out = id_lab + 1;
+			
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			String insert = "INSERT INTO prodotti_prelievi "
+					+ " (id_prodotto, lotto, codice_fornitore, oid) "
+					+ " VALUES ('" + codice + "',"
+					+ "'" + lotto + "', "
+					+ "'" + FornitoreSing.getInstance(false).getFornitoreByNome(fornitore).getCodice() + "', " + i_out + ")";
+			
+			con.update(insert);
+			con.close();
+			
+			return Integer.toString(i_out);
 		}
 		catch (SQLException ex)
 		{

@@ -1,6 +1,5 @@
 package cucinacolorigestione;
 
-import device.utils.CustomLogger;
 import export_prodotti.EXP_LottiProdotti;
 import export_prodotti.EXP_SceltaExportController;
 import export_prodotti.EXP_SceltaExportMensileController;

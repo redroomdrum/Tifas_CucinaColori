@@ -8,7 +8,10 @@ import com.itextpdf.text.pdf.Barcode39;
 import com.itextpdf.text.pdf.BaseFont;
 import com.itextpdf.text.pdf.PdfContentByte;
 import com.itextpdf.text.pdf.PdfWriter;
+import my.metodi.ConnessionePG;
+import my.metodi.MachineConfig;
 import my.metodi.Metodi;
+import my.metodi.SwitchDB;
 import network.NetLogger;
 
 import java.io.File;
@@ -16,9 +19,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.TreeMap;
+import java.util.*;
 
 public class CreatePDFEtichettaS
 {
@@ -202,9 +203,100 @@ public class CreatePDFEtichettaS
 		al.add(tm.get("fornitore"));
 		al.add(tm.get("classe"));
 		al.add(tm.get("lotto"));
+		//TODO: decommentare
 		al.add(sdf.format(d));
+		//TODO: rimuovere
+		//al.add(tm.get("data"));
 		
 		run(al);
+	}
+	
+	public static void main(String[] args) throws Exception
+	{
+		SwitchDB.getIstance().setDbTifas("tifas");
+		int oid_campione_old = 2521;
+		MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
+		TreeMap<String, String> tm_prod = getDatiProd(oid_campione_old);
+		
+		if (tm_prod == null)
+			return;
+		
+		Integer oid_prel = getMaxOidPrelievo();
+		
+		if (oid_prel == null)
+			return;
+		
+		oid_prel += 1;
+		
+		if (!updateRowPrelievo(oid_campione_old, oid_prel))
+			return;
+		
+		tm_prod.put("barcode", oid_prel.toString());
+		
+		CreatePDFEtichettaS cp = new CreatePDFEtichettaS(tm_prod);
+		PrintEtichetta pe = new PrintEtichetta();
+		
+		pe.setPrinter(MachineConfig.getInstanceData().
+				getValoreByParametro("nome stampante etichette"));
+		pe.setPath(cp.getPathEtichetta());
+		pe.run();
+	}
+	
+	private static boolean updateRowPrelievo(int barcode_old, int barcode_new) throws Exception
+	{
+		ConnessionePG con = new ConnessionePG(SwitchDB.getIstance().getDbTifas());
+		String sql_update = "UPDATE prodotti_prelievi " +
+				"SET oid = " + barcode_new + " " +
+				"WHERE oid = " + barcode_old;
+		
+		con.update(sql_update);
+		con.close();
+		
+		return true;
+	}
+	
+	private static Integer getMaxOidPrelievo() throws Exception
+	{
+		ConnessionePG con = new ConnessionePG(SwitchDB.getIstance().getDbTifas());
+		String sql_select = "SELECT MAX(oid) FROM prodotti_prelievi";
+		Vector<Hashtable<String, String>> al_res = con.getResult(sql_select);
+		
+		con.close();
+		
+		if (al_res == null || al_res.size() != 1)
+			return null;
+			
+		return Integer.parseInt(al_res.get(0).get("MAX(oid)"));
+	}
+	
+	private static TreeMap<String, String> getDatiProd(int id_campione) throws Exception
+	{
+		ConnessionePG con = new ConnessionePG(SwitchDB.getIstance().getDbTifas());
+		String sql_select = "SELECT ap.codice, ap.nome, f.nome, ap.classe, pp.lotto, pp.data " +
+				"FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f, prodotti_prelievi pp " +
+				"WHERE ap.codice = ap2f.codice_prodotto " +
+				"AND ap2f.codice_fornitore = f.codice " +
+				"AND pp.id_prodotto = ap2f.codice_prodotto " +
+				"AND pp.codice_fornitore = ap2f.codice_fornitore " +
+				"AND pp.oid = " + id_campione;
+		ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
+		
+		con.close();
+		
+		if (al_res == null || al_res.size() != 1)
+			return null;
+		
+		TreeMap<String, String> tm_data = al_res.get(0);
+		TreeMap<String, String> tm_out = new TreeMap<>();
+		
+		tm_out.put("codice", tm_data.get("ap.codice"));
+		tm_out.put("nome", tm_data.get("ap.nome"));
+		tm_out.put("fornitore", tm_data.get("f.nome"));
+		tm_out.put("classe", tm_data.get("ap.classe").toUpperCase());
+		tm_out.put("lotto", tm_data.get("pp.lotto"));
+		tm_out.put("data", tm_data.get("pp.data").split("\\.")[0]);
+		
+		return tm_out;
 	}
 	
 	Date d = new Date();

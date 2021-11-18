@@ -2,7 +2,6 @@ package scarico_prodotti;
 
 import cucinacolorigestione.CucinaColoriGestione;
 import cucinacolorigestione.beans.Prodotto;
-import device.utils.CustomLogger;
 import fornitore.beans.Fornitore;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;

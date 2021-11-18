@@ -1,7 +1,6 @@
 package sing;
 
 import cucinacolorigestione.beans.Prodotto;
-import device.utils.CustomLogger;
 import fornitore.beans.FornitoreProdotto;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;

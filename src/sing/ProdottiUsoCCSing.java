@@ -1,6 +1,5 @@
 package sing;
 
-import device.utils.CustomLogger;
 import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;

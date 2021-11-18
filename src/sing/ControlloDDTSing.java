@@ -2,7 +2,6 @@ package sing;
 
 import arrivi.beans.ControlloDDTDati;
 import arrivi.beans.ControlloDDTOrdine;
-import device.utils.CustomLogger;
 import metodiFX.utils.DateFunction;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;

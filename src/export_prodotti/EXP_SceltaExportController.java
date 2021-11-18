@@ -1,7 +1,6 @@
 package export_prodotti;
 
 import export_prodotti.beans.EXP_ExportType;
-import export_prodotti.beans.EXP_ProdottoInfo;
 import export_prodotti.generator.EXP_GiacExport;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -11,8 +10,6 @@ import javafx.scene.input.MouseEvent;
 import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
 import metodiFX.utils.LoadingWindow;
-import my.metodi.Metodi;
-import my.metodi.SwitchDB;
 
 import javax.swing.*;
 import java.net.URL;
@@ -20,7 +17,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.ResourceBundle;
-import java.util.TreeMap;
 
 public class EXP_SceltaExportController implements Initializable
 {
