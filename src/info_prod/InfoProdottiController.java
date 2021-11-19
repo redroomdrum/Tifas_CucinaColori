@@ -1363,7 +1363,7 @@ public class InfoProdottiController implements Initializable
 	
 	private Integer getMaxIdLab()
 	{
-		String select_oid = "SELECT MAX(oid) FROM campione_prodotto";
+		String select_oid = "SELECT MAX(id) FROM campione_prodotto";
 		
 		try
 		{
