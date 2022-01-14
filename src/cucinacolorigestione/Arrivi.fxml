@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.Cursor?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
+
 <AnchorPane id="AnchorPane" prefHeight="700.0" prefWidth="1275.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="arrivi.ArriviController">
    <children>
       <Button fx:id="jb_cerca" layoutX="14.0" layoutY="641.0" mnemonicParsing="false" onMouseClicked="#cercaBtnClick" prefWidth="144.0" text="CERCA" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0">
@@ -56,7 +57,7 @@
       <ComboBox fx:id="jcb_fornitore" layoutX="125.0" layoutY="521.0" prefWidth="220.0" AnchorPane.bottomAnchor="147.0" AnchorPane.leftAnchor="170.0" />
       <TextField fx:id="jtf_prodotto" layoutX="125.0" layoutY="486.0" prefWidth="220.0" AnchorPane.bottomAnchor="187.0" AnchorPane.leftAnchor="170.0" />
       <TextField fx:id="jtf_ddt_num" layoutX="125.0" layoutY="486.0" prefWidth="220.0" AnchorPane.bottomAnchor="147.0" AnchorPane.leftAnchor="595.0" />
-      <TableView fx:id="jt_view" layoutX="18.0" layoutY="14.0" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="235.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+      <TableView fx:id="jt_view" layoutX="18.0" layoutY="14.0" onMouseClicked="#jtViewMouseClick" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.bottomAnchor="235.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
          <columns>
             <TableColumn fx:id="colCodice" editable="false" maxWidth="75.0" minWidth="75.0" prefWidth="75.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
             <TableColumn fx:id="colNome" editable="false" maxWidth="300.0" minWidth="300.0" prefWidth="300.0" resizable="false" sortable="false" text="Nome" />

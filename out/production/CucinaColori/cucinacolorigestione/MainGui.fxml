@@ -151,7 +151,7 @@
                     </font>
                 </Button>
 
-                <Button fx:id="jb_segnalazioni" layoutX="14.0" layoutY="14.0" mnemonicParsing="false" onMouseClicked="#segnalazioniBtnClick" prefHeight="30.0" prefWidth="344.0" text="SEGNALAZIONI" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="366.0">
+                <Button fx:id="jb_silos" layoutX="14.0" layoutY="14.0" mnemonicParsing="false" onMouseClicked="#silosBtnClick" prefHeight="30.0" prefWidth="344.0" text="GESTIONE SILOS" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="366.0">
                     <cursor>
                         <Cursor fx:constant="HAND" />
                     </cursor>

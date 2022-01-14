@@ -194,7 +194,11 @@ public class CaricaDati
 						TreeMap<String, String> tm_insert = new TreeMap<>();
 						
 						tm_insert.put("codice_prodotto", codice_prodotto);
-						tm_insert.put("codice_fornitore", al_fornitore.get(0).getCodice());
+						
+						if (codice_prodotto.equals("505057"))
+							tm_insert.put("codice_fornitore", "20002809");
+						else
+							tm_insert.put("codice_fornitore", al_fornitore.get(0).getCodice());
 						
 						double d_val = metodi.approssimaDouble(silosData.getQta(), 2);
 						

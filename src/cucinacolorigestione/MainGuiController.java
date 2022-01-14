@@ -82,7 +82,7 @@ public class MainGuiController implements Initializable
 	@FXML
 	private Button jb_frasi_rischio;
 	@FXML
-	private Button jb_segnalazioni;
+	private Button jb_silos;
 	@FXML
 	private TableView<ToDoOrdiniTRow> jt_todo_ordini;
 	@FXML
@@ -122,7 +122,7 @@ public class MainGuiController implements Initializable
 				jb_new_prod.setDisable(true);
 				jb_scarico_prod.setDisable(true);
 				jb_frasi_rischio.setDisable(true);
-				jb_segnalazioni.setDisable(true);
+				jb_silos.setDisable(true);
 				break;
 			case 2:
 				jb_ins_arrivo.setDisable(true);
@@ -139,6 +139,7 @@ public class MainGuiController implements Initializable
 				jb_new_prod.setDisable(true);
 				jb_scarico_prod.setDisable(true);
 				jb_frasi_rischio.setDisable(true);
+				jb_silos.setDisable(true);
 				break;
 			case 1:
 			case 5:
@@ -147,11 +148,13 @@ public class MainGuiController implements Initializable
 				jb_ins_giac.setDisable(true);
 				jb_new_prod.setDisable(true);
 				jb_frasi_rischio.setDisable(true);
+				jb_silos.setDisable(true);
 				break;
 			case 3:
 				jb_giac_mensile.setDisable(true);
 				jb_pesata_ricetta.setDisable(true);
 				jb_new_prod.setDisable(true);
+				jb_silos.setDisable(true);
 				break;
 			case 6:
 				jb_ins_arrivo.setDisable(true);
@@ -160,11 +163,13 @@ public class MainGuiController implements Initializable
 				jb_ins_giac.setDisable(true);
 				jb_premio.setDisable(true);
 				jb_new_prod.setDisable(true);
+				jb_silos.setDisable(true);
 				break;
 			case 7:
 				jb_giac_mensile.setDisable(true);
 				jb_pesata_ricetta.setDisable(true);
 				jb_ins_giac.setDisable(true);
+				jb_silos.setDisable(true);
 				break;
 			case 9:
 				jb_giac_mensile.setDisable(true);
@@ -175,6 +180,8 @@ public class MainGuiController implements Initializable
 			default:
 				break;
 		}
+		
+		jb_silos.setVisible(false);
 	}
 	
 	@FXML
@@ -794,14 +801,6 @@ public class MainGuiController implements Initializable
 		});
 	}
 	
-	@FXML
-	private void segnalazioniBtnClick(MouseEvent mouseEvent)
-	{
-		Reporter reporter = new Reporter();
-		
-		reporter.open("CucinaColoriGestione");
-	}
-	
 	private void setTableToDoOrdini()
 	{
 		jt_todo_ordini.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
@@ -932,5 +931,37 @@ public class MainGuiController implements Initializable
 			netLogger.addLogString("Errore nel metodo fillTableToDoOrdini in MainGuiController");
 			netLogger.addExceptionLogString(LogType.SQL_EXC, e, "");
 		}
+	}
+	
+	@FXML
+	private void silosBtnClick(MouseEvent event)
+	{
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
+		{
+			try
+			{
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("SILOS_Gestione.fxml"));
+				Parent root = loader.load();
+				
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				stage_new.show();
+				
+				loadingWindow.dispose();
+			}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				netLogger.addLogString("Errore nel metodo silosBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "SILOS_Gestione.fxml");
+				
+				loadingWindow.dispose();
+			}
+		});
 	}
 }

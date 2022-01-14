@@ -1,4 +1,4 @@
-package export_prodotti;
+package export_prodotti.generator;
 
 import export_prodotti.beans.EXP_Prodotto;
 import export_prodotti.beans.EXP_Prodotto2RepartoPerc;

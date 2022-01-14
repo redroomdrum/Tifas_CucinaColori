@@ -1,5 +1,6 @@
 package arrivi;
 
+import arrivi.query.ArriviQ;
 import fornitore.beans.Fornitore;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -10,27 +11,17 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import jfx_table_row.ArriviTRow;
-import metodiFX.utils.DateFunction;
+import metodiFX.login.singleton.UserSing;
+import metodiFX.utils.DialogCreator;
 import metodiFX.utils.LoadingWindow;
-import my.metodi.ConnessionePG;
-import my.metodi.Metodi;
-import my.metodi.SwitchDB;
-import network.NetLogger;
-import network.beans.LogType;
 import sing.FornitoreSing;
 
 import javax.swing.*;
 import java.net.URL;
-import java.sql.SQLException;
 import java.util.*;
 
 public class ArriviController implements Initializable
 {
-	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
-	private final DateFunction dateFunction = DateFunction.getInstance();
-	private final Metodi metodi = new Metodi();
-	private final NetLogger netLogger = NetLogger.getInstance();
-	
 	@FXML
 	private Button jb_cerca;
 	@FXML
@@ -75,9 +66,22 @@ public class ArriviController implements Initializable
 	@Override
 	public void initialize(URL url, ResourceBundle rb)
 	{
+		if (UserSing.getInstance(false, "").getUtenteLoggato().getIdGruppo() != 8 && UserSing.getInstance(false, "").getUtenteLoggato().getIdGruppo() != 4)
+			jt_view.setOnMouseClicked(null);
+		
 		initCBoxFornitore();
 		setTableArrivi();
-		getListaOrdini();
+		
+		ArrayList<ArriviTRow> al_data = ArriviQ.getListaOrdini(jtf_prodotto.getText().trim().toUpperCase(),
+				jcb_fornitore.getSelectionModel().getSelectedItem(), jdc_inizio.getValue(), jdc_fine.getValue(),
+				jtf_ddt_num.getText(), jdc_ddt_inizio.getValue(), jdc_ddt_fine.getValue());
+		
+		if (al_data != null)
+		{
+			ObservableList<ArriviTRow> data = FXCollections.observableArrayList(al_data);
+			
+			jt_view.setItems(data);
+		}
 	}
 	
 	private void initCBoxFornitore()
@@ -115,130 +119,69 @@ public class ArriviController implements Initializable
 		colNumOrdine.setCellValueFactory(new PropertyValueFactory<>("numOrdine"));
 	}
 	
-	private void getListaOrdini()
-	{
-		String s_nome = "";
-		String s_temp_nome = jtf_prodotto.getText().toUpperCase();
-		
-		for (int i = 0; i < s_temp_nome.split(" ").length; i++)
-			s_nome += s_temp_nome.split(" ")[i] + "%";
-		
-		Vector<String> v_par = new Vector<>();
-		v_par.add("id");
-		v_par.add("nome");
-		v_par.add("fornitore");
-		v_par.add("lotto");
-		v_par.add("num lotti");
-		v_par.add("peso lotto");
-		v_par.add("peso tot");
-		v_par.add("data arrivo");
-		v_par.add("id ordine");
-		v_par.add("ddt arrivo");
-		v_par.add("ddt data arrivo");
-		
-		String s_sql = "SELECT ap.codice, ap.nome, f.nome,  pi.lotto, pi.numero_lotti, pi.peso_lotto, " +
-				"pi.numero_lotti * pi.peso_lotto as peso_tot, pi.data_arrivo, pi.id_ordine, " +
-				"pa.ddt_numero, pa.ddt_data " +
-				"FROM archivio_prodotti ap " +
-				"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
-				"INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice " +
-				"INNER JOIN prodotti_ordine po ON ap2f.codice_prodotto = po.id_prodotto " +
-				"AND ap2f.codice_fornitore = po.codice_fornitore " +
-				"INNER JOIN prodotti_in pi ON pi.codice_prodotto = po.id_prodotto " +
-				"AND pi.codice_fornitore = po.codice_fornitore AND po.id = pi.id_ordine " +
-				"LEFT JOIN prodotti_arrivo pa ON pa.id = pi.id_arrivo " +
-				"WHERE ap.codice IS NOT NULL ";
-		
-		if (!jtf_prodotto.getText().isEmpty())
-			s_sql += "AND (ap.nome LIKE '%" + s_nome + "%' OR "
-					+ "ap.codice LIKE '%" + s_nome + "%') ";
-		
-		if (jcb_fornitore.getSelectionModel().getSelectedItem() != null &&
-				!jcb_fornitore.getSelectionModel().getSelectedItem().isEmpty())
-			s_sql += "AND f.nome = '" +
-					jcb_fornitore.getSelectionModel().getSelectedItem() + "' ";
-		
-		if (jdc_inizio.getValue() != null)
-			s_sql += "AND pi.data_arrivo >= '" +
-					dateFunction.localDate2String(jdc_inizio.getValue(), "yyyy-MM-dd") + " 00:00:00' ";
-		
-		if (jdc_fine.getValue() != null)
-			s_sql += "AND pi.data_arrivo <= '" +
-					dateFunction.localDate2String(jdc_fine.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
-		
-		if (!jtf_ddt_num.getText().isEmpty())
-			s_sql += "AND pa.ddt_numero = '" + jtf_ddt_num.getText().trim() + "' ";
-		
-		if (jdc_ddt_inizio.getValue() != null)
-			s_sql += "AND pa.ddt_data >= '" +
-					dateFunction.localDate2String(jdc_ddt_inizio.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
-		
-		if (jdc_ddt_fine.getValue() != null)
-			s_sql += "AND pa.ddt_data <= '" +
-					dateFunction.localDate2String(jdc_ddt_fine.getValue(), "yyyy-MM-dd") + " 23:59:59' ";
-		
-		s_sql += "ORDER BY pi.data_arrivo DESC, po.data_ordine DESC, f.nome";
-		
-		try
-		{
-			ConnessionePG conPG = new ConnessionePG(dbTifas);
-			Vector<Hashtable<String, String>> v_res = conPG.getResult(s_sql, v_par);
-			
-			conPG.close();
-			
-			ArrayList<ArriviTRow> al_data = new ArrayList<>();
-			
-			if (v_res != null && !v_res.isEmpty())
-				for (Hashtable<String, String> ht_temp : v_res)
-				{
-					ArriviTRow row = new ArriviTRow();
-					
-					row.setCodice(ht_temp.get("id"));
-					row.setNome(ht_temp.get("nome"));
-					row.setFornitore(ht_temp.get("fornitore"));
-					row.setNumLotti(ht_temp.get("num lotti"));
-					
-					if (ht_temp.get("peso lotto") != null)
-						row.setPesoLotto(Double.toString(
-								metodi.approssimaDouble(Double.parseDouble(ht_temp.get("peso lotto")), 2)));
-					
-					if (ht_temp.get("peso tot") != null)
-						row.setTotQta(Double.toString(
-								metodi.approssimaDouble(Double.parseDouble(ht_temp.get("peso tot")), 2)));
-					
-					row.setLotto(ht_temp.get("lotto"));
-					row.setDataArrivo(ht_temp.get("data arrivo"));
-					row.setNumOrdine(ht_temp.get("id ordine"));
-					
-					if (ht_temp.get("ddt arrivo") != null)
-					{
-						row.setNumBollaArrivo(ht_temp.get("ddt arrivo"));
-						row.setDataBollaArrivo(ht_temp.get("ddt data arrivo"));
-					}
-					
-					al_data.add(row);
-				}
-			
-			ObservableList<ArriviTRow> data = FXCollections.observableArrayList(al_data);
-			
-			jt_view.setItems(data);
-		}
-		catch (SQLException ex)
-		{
-			ex.printStackTrace();
-			netLogger.addLogString("Errore nel metodo getListaOrdini in ArriviController");
-			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, s_sql);
-		}
-	}
-	
 	@FXML
 	private void cercaBtnClick(MouseEvent event)
 	{
 		JFrame loadingWindow = new LoadingWindow().getInitWindow();
 		Platform.runLater(() ->
 		{
-			getListaOrdini();
+			ArrayList<ArriviTRow> al_data = ArriviQ.getListaOrdini(jtf_prodotto.getText().trim().toUpperCase(),
+					jcb_fornitore.getSelectionModel().getSelectedItem(), jdc_inizio.getValue(), jdc_fine.getValue(),
+					jtf_ddt_num.getText(), jdc_ddt_inizio.getValue(), jdc_ddt_fine.getValue());
+			
+			if (al_data != null)
+			{
+				ObservableList<ArriviTRow> data = FXCollections.observableArrayList(al_data);
+				
+				jt_view.setItems(data);
+			}
+			
 			loadingWindow.dispose();
 		});
+	}
+	
+	@FXML
+	private void jtViewMouseClick(MouseEvent event)
+	{
+		if (event.getClickCount() != 2)
+			return;
+		
+		ArriviTRow sel_row = jt_view.getSelectionModel().getSelectedItem();
+		
+		if (sel_row == null)
+			return;
+		
+		String lotto_new = DialogCreator.showInputDialog("Cambio lotto",
+				"Inserisci il nuovo lotto del prodotto selezionato", "");
+		
+		if (lotto_new == null || lotto_new.trim().isEmpty())
+			return;
+		
+		Boolean b_res = DialogCreator.showConfirmDialog("Conferma cambio lotto",
+				"Sei sicuro di voler modificare il lotto del prodotto selezionato?", "",
+				"Si", "No");
+		
+		if (b_res == null || !b_res)
+			return;
+		
+		String cod_prod = sel_row.getCodice();
+		String old_lotto = sel_row.getLotto();
+		String cod_for = FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice();
+		boolean b_update = ArriviQ.updateLotto(cod_prod, cod_for, sel_row.getIdArrivo(), old_lotto, lotto_new);
+		
+		if (!b_update)
+		{
+			DialogCreator.showAlertDialog("Errore",
+					"Errore durante l'aggiornamento del lotto del prodotto selezionato",
+					"", Alert.AlertType.ERROR);
+			
+			return;
+		}
+		
+		DialogCreator.showAlertDialog("",
+				"Aggiornamento lotto avvenuto con successo",
+				"", Alert.AlertType.INFORMATION);
+		
+		cercaBtnClick(null);
 	}
 }

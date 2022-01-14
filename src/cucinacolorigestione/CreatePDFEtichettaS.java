@@ -1,9 +1,6 @@
 package cucinacolorigestione;
 
-import com.itextpdf.text.Document;
-import com.itextpdf.text.DocumentException;
-import com.itextpdf.text.Image;
-import com.itextpdf.text.Rectangle;
+import com.itextpdf.text.*;
 import com.itextpdf.text.pdf.Barcode39;
 import com.itextpdf.text.pdf.BaseFont;
 import com.itextpdf.text.pdf.PdfContentByte;
@@ -13,11 +10,13 @@ import my.metodi.MachineConfig;
 import my.metodi.Metodi;
 import my.metodi.SwitchDB;
 import network.NetLogger;
+import network.beans.LogType;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -66,7 +65,6 @@ public class CreatePDFEtichettaS
 			int i_2 = met.approssimaIntero(d_2, 1);
 			
 			Rectangle pagesize = new Rectangle(i_1, i_2);
-			
 			Document d = new Document(pagesize);
 			
 			PdfWriter writer = PdfWriter.getInstance(d,
@@ -214,7 +212,8 @@ public class CreatePDFEtichettaS
 	public static void main(String[] args) throws Exception
 	{
 		SwitchDB.getIstance().setDbTifas("tifas");
-		int oid_campione_old = 2521;
+		SwitchDB.getIstance().setDbLab("laboratorio");
+		int oid_campione_old = 3644;
 		MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
 		TreeMap<String, String> tm_prod = getDatiProd(oid_campione_old);
 		
@@ -255,18 +254,76 @@ public class CreatePDFEtichettaS
 		return true;
 	}
 	
+	private static Integer getMaxIdTifas()
+	{
+		String select_oid = "SELECT MAX(oid) FROM prodotti_prelievi";
+		
+		try
+		{
+			ConnessionePG con = new ConnessionePG(SwitchDB.getIstance().getDbTifas());
+			Vector<String> v_par = new Vector<>();
+			
+			v_par.add("id");
+			
+			Vector<Hashtable<String, String>> v_res_id = con.getResult(select_oid, v_par);
+			
+			int i_out = Integer.parseInt(v_res_id.get(0).get("id"));
+			
+			con.close();
+			
+			return i_out;
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			
+			return null;
+		}
+	}
+	
+	private static Integer getMaxIdLab()
+	{
+		String select_oid = "SELECT MAX(id) FROM campione_prodotto";
+		
+		try
+		{
+			ConnessionePG con = new ConnessionePG(SwitchDB.getIstance().getDbLab());
+			Vector<String> v_par = new Vector<>();
+			
+			v_par.add("id");
+			
+			Vector<Hashtable<String, String>> v_res_id = con.getResult(select_oid, v_par);
+			
+			int i_out = Integer.parseInt(v_res_id.get(0).get("id"));
+			
+			con.close();
+			
+			return i_out;
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			
+			return null;
+		}
+	}
+	
 	private static Integer getMaxOidPrelievo() throws Exception
 	{
-		ConnessionePG con = new ConnessionePG(SwitchDB.getIstance().getDbTifas());
-		String sql_select = "SELECT MAX(oid) FROM prodotti_prelievi";
-		Vector<Hashtable<String, String>> al_res = con.getResult(sql_select);
+		Integer id_tifas = getMaxIdTifas();
+		Integer id_lab = getMaxIdLab();
 		
-		con.close();
-		
-		if (al_res == null || al_res.size() != 1)
+		if (id_tifas == null || id_lab == null)
 			return null;
-			
-		return Integer.parseInt(al_res.get(0).get("MAX(oid)"));
+		
+		int i_out;
+		
+		if (id_tifas > id_lab)
+			i_out = id_tifas + 1;
+		else
+			i_out = id_lab + 1;
+		
+		return i_out;
 	}
 	
 	private static TreeMap<String, String> getDatiProd(int id_campione) throws Exception

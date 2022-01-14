@@ -1,9 +1,9 @@
-package export_prodotti.generator;
+package export_prodotti.beans;
 
 /**
  * @author t.bernasconi
  */
-public class EXP_GiacProdottoExcelProduzione
+public class EXP_GiacProdottoExcel
 {
 	private String codice = "";
 	private String nome = "";

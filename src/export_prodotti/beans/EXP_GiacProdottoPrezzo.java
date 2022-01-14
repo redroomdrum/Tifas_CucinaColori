@@ -1,4 +1,4 @@
-package export_prodotti.generator;
+package export_prodotti.beans;
 
 public class EXP_GiacProdottoPrezzo
 {

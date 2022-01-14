@@ -85,7 +85,7 @@ public class AnagraficaFornitoriController implements Initializable
 			case 3:
 			case 5:
 			case 6:
-			case 8:
+			/*case 8:
 				jb_salva.setDisable(true);
 				jb_elimina.setDisable(true);
 				jb_nuovo.setDisable(true);
@@ -94,7 +94,7 @@ public class AnagraficaFornitoriController implements Initializable
 				jta_mail.setEditable(false);
 				jta_msds_mail.setEditable(false);
 				jtf_telefono.setEditable(false);
-				break;
+				break;*/
 			default:
 				break;
 		}

@@ -7,6 +7,7 @@ import javafx.beans.property.SimpleStringProperty;
  */
 public class ArriviTRow
 {
+	private int idArrivo = -1;
 	private SimpleStringProperty codice = new SimpleStringProperty("");
 	private SimpleStringProperty nome = new SimpleStringProperty("");
 	private SimpleStringProperty fornitore = new SimpleStringProperty("");
@@ -18,6 +19,16 @@ public class ArriviTRow
 	private SimpleStringProperty numOrdine = new SimpleStringProperty("");
 	private SimpleStringProperty numBollaArrivo = new SimpleStringProperty("");
 	private SimpleStringProperty dataBollaArrivo = new SimpleStringProperty("");
+	
+	public int getIdArrivo()
+	{
+		return idArrivo;
+	}
+	
+	public void setIdArrivo(int idArrivo)
+	{
+		this.idArrivo = idArrivo;
+	}
 	
 	public String getCodice()
 	{

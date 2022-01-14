@@ -1,4 +1,4 @@
-package export_prodotti.generator;
+package export_prodotti.beans;
 
 import java.util.TreeMap;
 

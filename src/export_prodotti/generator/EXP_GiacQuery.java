@@ -1,6 +1,8 @@
 package export_prodotti.generator;
 
 import export_prodotti.beans.EXP_ExportType;
+import export_prodotti.beans.EXP_GiacProdottoExcelProduzione;
+import export_prodotti.beans.EXP_GiacProdottoStock;
 import my.metodi.ConnessionePG;
 import my.metodi.SwitchDB;
 import network.NetLogger;

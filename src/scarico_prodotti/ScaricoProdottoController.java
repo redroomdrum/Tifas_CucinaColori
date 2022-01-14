@@ -111,6 +111,19 @@ public class ScaricoProdottoController implements Initializable
 		al_btn_lotti.add(jb_lotto_8);
 	}
 	
+	public void selColorante(String codice)
+	{
+		jtf_prod.setText(codice);
+		
+		ricercaColorante(jtf_prod.getText().toUpperCase());
+		
+		if (jt_view.getItems().size() == 1)
+		{
+			jt_view.getSelectionModel().select(0);
+			jtViewMouseClick(null);
+		}
+	}
+	
 	public void setForReso(boolean isForReso)
 	{
 		this.isForReso = isForReso;

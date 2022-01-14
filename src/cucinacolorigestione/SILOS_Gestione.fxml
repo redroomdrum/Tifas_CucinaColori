@@ -1,0 +1,1549 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane prefHeight="900.0" prefWidth="1820.0" xmlns="http://javafx.com/javafx/11.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="silos.controller.SILOS_GestioneController">
+   <children>
+      <Label layoutX="14.0" layoutY="14.0" text="Gestione Silos" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+         <font>
+            <Font name="Verdana Bold" size="18.0" />
+         </font>
+      </Label>
+      <ImageView fitHeight="840.0" fitWidth="1320.0" layoutX="14.0" layoutY="50.0" onMouseClicked="#mainContainerMouseClick" pickOnBounds="true" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="416.0" AnchorPane.topAnchor="50.0">
+         <image>
+            <Image url="@../img/cc.PNG" />
+         </image>
+         <cursor>
+            <Cursor fx:constant="DEFAULT" />
+         </cursor>
+      </ImageView>
+      <ImageView fx:id="imgSilos_L1" fitHeight="356.0" fitWidth="370.0" layoutX="415.0" layoutY="183.0" onMouseClicked="#gsMouseClick" pickOnBounds="true" preserveRatio="true" AnchorPane.leftAnchor="43.0" AnchorPane.topAnchor="70.0">
+         <image>
+            <Image url="@../img/gs_20.png" />
+         </image>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </ImageView>
+      <ImageView fx:id="imgSilos_L2" fitHeight="356.0" fitWidth="370.0" layoutX="492.0" layoutY="70.0" onMouseClicked="#gsMouseClick" pickOnBounds="true" preserveRatio="true" AnchorPane.rightAnchor="963.8949279785156" AnchorPane.topAnchor="70.0">
+         <image>
+            <Image url="@../img/gs_20.png" />
+         </image>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </ImageView>
+      <ImageView fx:id="imgSilos_L3" fitHeight="356.0" fitWidth="370.0" layoutX="415.0" layoutY="183.0" onMouseClicked="#gsMouseClick" pickOnBounds="true" preserveRatio="true" AnchorPane.rightAnchor="520.0" AnchorPane.topAnchor="70.0">
+         <image>
+            <Image url="@../img/gs_20.png" />
+         </image>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </ImageView>
+      <ImageView fx:id="imgSilos_U1" fitHeight="443.0" fitWidth="439.0" layoutX="128.0" layoutY="470.0" onMouseClicked="#gsMouseClick" pickOnBounds="true" preserveRatio="true" AnchorPane.bottomAnchor="27.0" AnchorPane.leftAnchor="128.0">
+         <image>
+            <Image url="@../img/gs_30.png" />
+         </image>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </ImageView>
+      <ImageView fx:id="imgSilos_U2" fitHeight="443.0" fitWidth="439.0" layoutX="128.0" layoutY="470.0" onMouseClicked="#gsMouseClick" pickOnBounds="true" preserveRatio="true" AnchorPane.bottomAnchor="27.0" AnchorPane.leftAnchor="617.0">
+         <image>
+            <Image url="@../img/gs_30.png" />
+         </image>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </ImageView>
+
+      <!--region Silos L1-->
+      <Circle fx:id="cs_L1_41" fill="#24e14d" layoutX="230.0" layoutY="402.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_42" fill="#e11a1a" layoutX="279.0" layoutY="392.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_43" fill="#e11a1a" layoutX="322.0" layoutY="366.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_44" fill="#e11a1a" layoutX="354.0" layoutY="329.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_45" fill="#e11a1a" layoutX="371.0" layoutY="287.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_46" fill="#e11a1a" layoutX="376.0" layoutY="242.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_47" fill="#e11a1a" layoutX="366.0" layoutY="194.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_48" fill="#e11a1a" layoutX="342.0" layoutY="150.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_49" fill="#e11a1a" layoutX="306.0" layoutY="118.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_50" fill="#e11a1a" layoutX="266.0" layoutY="100.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_51" fill="#e11a1a" layoutX="218.0" layoutY="96.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_52" fill="#e11a1a" layoutX="169.0" layoutY="106.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_53" fill="#e11a1a" layoutX="125.0" layoutY="131.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_54" fill="#e11a1a" layoutX="92.0" layoutY="169.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_55" fill="#e11a1a" layoutX="74.0" layoutY="211.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_56" fill="#e11a1a" layoutX="68.0" layoutY="256.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_57" fill="#e11a1a" layoutX="78.0" layoutY="303.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_58" fill="#e11a1a" layoutX="103.0" layoutY="347.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_59" fill="#e11a1a" layoutX="140.0" layoutY="379.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L1_60" fill="#e11a1a" layoutX="182.0" layoutY="398.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <!--endregion-->
+
+      <!--region Silos L2-->
+      <Circle fx:id="cs_L2_21" fill="#26e04f" layoutX="678.0" layoutY="402.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_22" fill="#e11a1a" layoutX="727.0" layoutY="392.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_23" fill="#e11a1a" layoutX="770.0" layoutY="366.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_24" fill="#e11a1a" layoutX="802.0" layoutY="329.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_25" fill="#e11a1a" layoutX="819.0" layoutY="287.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_26" fill="#e11a1a" layoutX="824.0" layoutY="242.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_27" fill="#e11a1a" layoutX="814.0" layoutY="194.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_28" fill="#e11a1a" layoutX="790.0" layoutY="150.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_29" fill="#e11a1a" layoutX="754.0" layoutY="118.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_30" fill="#e11a1a" layoutX="714.0" layoutY="100.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_31" fill="#e11a1a" layoutX="666.0" layoutY="96.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_32" fill="#e11a1a" layoutX="617.0" layoutY="106.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_33" fill="#e11a1a" layoutX="573.0" layoutY="131.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_34" fill="#e11a1a" layoutX="540.0" layoutY="169.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_35" fill="#e11a1a" layoutX="522.0" layoutY="211.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_36" fill="#e11a1a" layoutX="516.0" layoutY="256.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_37" fill="#e11a1a" layoutX="526.0" layoutY="303.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_38" fill="#e11a1a" layoutX="551.0" layoutY="347.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_39" fill="#e11a1a" layoutX="588.0" layoutY="379.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L2_40" fill="#e11a1a" layoutX="630.0" layoutY="398.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <!--endregion-->
+
+      <!--region Silos L3-->
+      <Circle fx:id="cs_L3_1" fill="#24e14d" layoutX="1122.0" layoutY="402.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_2" fill="#e11a1a" layoutX="1171.0" layoutY="392.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_3" fill="#e11a1a" layoutX="1214.0" layoutY="366.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_4" fill="#e11a1a" layoutX="1246.0" layoutY="329.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_5" fill="#e11a1a" layoutX="1263.0" layoutY="287.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_6" fill="#e11a1a" layoutX="1268.0" layoutY="242.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_7" fill="#e11a1a" layoutX="1258.0" layoutY="194.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_8" fill="#e11a1a" layoutX="1234.0" layoutY="150.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_9" fill="#e11a1a" layoutX="1198.0" layoutY="118.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_10" fill="#e11a1a" layoutX="1158.0" layoutY="100.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_11" fill="#e11a1a" layoutX="1110.0" layoutY="96.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_12" fill="#e11a1a" layoutX="1061.0" layoutY="106.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_13" fill="#e11a1a" layoutX="1017.0" layoutY="131.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_14" fill="#e11a1a" layoutX="984.0" layoutY="169.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_15" fill="#e11a1a" layoutX="966.0" layoutY="211.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_16" fill="#e11a1a" layoutX="960.0" layoutY="256.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_17" fill="#e11a1a" layoutX="970.0" layoutY="303.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_18" fill="#e11a1a" layoutX="995.0" layoutY="347.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_19" fill="#e11a1a" layoutX="1032.0" layoutY="379.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_L3_20" fill="#e11a1a" layoutX="1074.0" layoutY="398.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <!--endregion-->
+
+      <!--region Silos U1-->
+      <Circle fx:id="cs_U1_61" fill="#24e14d" layoutX="370.0" layoutY="850.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_62" fill="#e11a1a" layoutX="409.0" layoutY="842.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_63" fill="#e11a1a" layoutX="446.0" layoutY="825.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_64" fill="#e11a1a" layoutX="477.0" layoutY="801.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_65" fill="#e11a1a" layoutX="504.0" layoutY="771.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_66" fill="#e11a1a" layoutX="523.0" layoutY="735.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_67" fill="#e11a1a" layoutX="534.0" layoutY="697.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_68" fill="#e11a1a" layoutX="538.0" layoutY="657.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_69" fill="#e11a1a" layoutX="534.0" layoutY="614.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_70" fill="#e11a1a" layoutX="522.0" layoutY="574.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_71" fill="#e11a1a" layoutX="502.0" layoutY="539.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_72" fill="#e11a1a" layoutX="476.0" layoutY="509.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_73" fill="#e11a1a" layoutX="444.0" layoutY="486.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_74" fill="#e11a1a" layoutX="407.0" layoutY="470.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_75" fill="#e11a1a" layoutX="367.0" layoutY="462.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_76" fill="#e11a1a" layoutX="326.0" layoutY="462.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_77" fill="#e11a1a" layoutX="288.0" layoutY="470.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_78" fill="#e11a1a" layoutX="251.0" layoutY="487.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_79" fill="#e11a1a" layoutX="219.0" layoutY="510.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_80" fill="#e11a1a" layoutX="193.0" layoutY="541.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_81" fill="#e11a1a" layoutX="174.0" layoutY="577.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_82" fill="#e11a1a" layoutX="163.0" layoutY="615.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_83" fill="#e11a1a" layoutX="159.0" layoutY="655.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_84" fill="#e11a1a" layoutX="162.0" layoutY="698.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_85" fill="#e11a1a" layoutX="175.0" layoutY="738.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_86" fill="#e11a1a" layoutX="194.0" layoutY="772.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_87" fill="#e11a1a" layoutX="220.0" layoutY="802.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_88" fill="#e11a1a" layoutX="253.0" layoutY="826.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_89" fill="#e11a1a" layoutX="290.0" layoutY="842.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U1_90" fill="#e11a1a" layoutX="330.0" layoutY="850.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <!--endregion-->
+
+      <!--region Silos U2-->
+      <Circle fx:id="cs_U2_91" fill="#24e14d" layoutX="859.0" layoutY="850.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_92" fill="#e11a1a" layoutX="898.0" layoutY="842.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_93" fill="#e11a1a" layoutX="935.0" layoutY="825.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_94" fill="#e11a1a" layoutX="966.0" layoutY="801.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_95" fill="#e11a1a" layoutX="993.0" layoutY="771.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_96" fill="#e11a1a" layoutX="1012.0" layoutY="735.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_97" fill="#e11a1a" layoutX="1023.0" layoutY="697.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_98" fill="#e11a1a" layoutX="1027.0" layoutY="657.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_99" fill="#e11a1a" layoutX="1023.0" layoutY="614.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_100" fill="#e11a1a" layoutX="1011.0" layoutY="574.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_101" fill="#e11a1a" layoutX="991.0" layoutY="539.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_102" fill="#e11a1a" layoutX="965.0" layoutY="509.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_103" fill="#e11a1a" layoutX="933.0" layoutY="486.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_104" fill="#e11a1a" layoutX="896.0" layoutY="470.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_105" fill="#e11a1a" layoutX="856.0" layoutY="462.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_106" fill="#e11a1a" layoutX="815.0" layoutY="462.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_107" fill="#e11a1a" layoutX="777.0" layoutY="470.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_108" fill="#e11a1a" layoutX="740.0" layoutY="487.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_109" fill="#e11a1a" layoutX="708.0" layoutY="510.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_110" fill="#e11a1a" layoutX="682.0" layoutY="541.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_111" fill="#e11a1a" layoutX="663.0" layoutY="577.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_112" fill="#e11a1a" layoutX="652.0" layoutY="615.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_113" fill="#e11a1a" layoutX="648.0" layoutY="655.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_114" fill="#e11a1a" layoutX="651.0" layoutY="698.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_115" fill="#e11a1a" layoutX="664.0" layoutY="738.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_116" fill="#e11a1a" layoutX="683.0" layoutY="772.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_117" fill="#e11a1a" layoutX="708.0" layoutY="802.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_118" fill="#e11a1a" layoutX="742.0" layoutY="826.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_119" fill="#e11a1a" layoutX="779.0" layoutY="842.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <Circle fx:id="cs_U2_120" fill="#e11a1a" layoutX="819.0" layoutY="850.0" onMouseClicked="#gsSilosMouseClick" radius="19.0" stroke="BLACK" strokeType="INSIDE">
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor></Circle>
+      <!--endregion-->
+
+      <!--region Label silos-->
+      <Label fx:id="lbl_L3_silos_1" layoutX="1116.0" layoutY="394.0" onMouseClicked="#lblSilosMouseClick" text="1">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_2" layoutX="1166.0" layoutY="384.0" onMouseClicked="#lblSilosMouseClick" text="2">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_3" layoutX="1209.0" layoutY="357.0" onMouseClicked="#lblSilosMouseClick" text="3">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_4" layoutX="1241.0" layoutY="320.0" onMouseClicked="#lblSilosMouseClick" text="4">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_5" layoutX="1258.0" layoutY="278.0" onMouseClicked="#lblSilosMouseClick" text="5">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_6" layoutX="1263.0" layoutY="233.0" onMouseClicked="#lblSilosMouseClick" text="6">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_7" layoutX="1253.0" layoutY="185.0" onMouseClicked="#lblSilosMouseClick" text="7">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_8" layoutX="1229.0" layoutY="141.0" onMouseClicked="#lblSilosMouseClick" text="8">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_9" layoutX="1193.0" layoutY="109.0" onMouseClicked="#lblSilosMouseClick" text="9">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_10" layoutX="1148.0" layoutY="91.0" onMouseClicked="#lblSilosMouseClick" text="10">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_11" layoutX="1100.0" layoutY="87.0" onMouseClicked="#lblSilosMouseClick" text="11">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_12" layoutX="1051.0" layoutY="97.0" onMouseClicked="#lblSilosMouseClick" text="12">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_13" layoutX="1007.0" layoutY="122.0" onMouseClicked="#lblSilosMouseClick" text="13">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_14" layoutX="975.0" layoutY="160.0" onMouseClicked="#lblSilosMouseClick" text="14">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_15" layoutX="956.0" layoutY="202.0" onMouseClicked="#lblSilosMouseClick" text="15">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_16" layoutX="950.0" layoutY="247.0" onMouseClicked="#lblSilosMouseClick" text="16">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_17" layoutX="960.0" layoutY="294.0" onMouseClicked="#lblSilosMouseClick" text="17">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_18" layoutX="985.0" layoutY="339.0" onMouseClicked="#lblSilosMouseClick" text="18">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_19" layoutX="1022.0" layoutY="370.0" onMouseClicked="#lblSilosMouseClick" text="19">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L3_silos_20" layoutX="1064.0" layoutY="389.0" onMouseClicked="#lblSilosMouseClick" text="20">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_21" layoutX="668.0" layoutY="393.0" onMouseClicked="#lblSilosMouseClick" text="21">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_22" layoutX="717.0" layoutY="383.0" onMouseClicked="#lblSilosMouseClick" text="22">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_23" layoutX="761.0" layoutY="357.0" onMouseClicked="#lblSilosMouseClick" text="23">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_24" layoutX="792.0" layoutY="320.0" onMouseClicked="#lblSilosMouseClick" text="24">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_25" layoutX="809.0" layoutY="278.0" onMouseClicked="#lblSilosMouseClick" text="25">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_26" layoutX="814.0" layoutY="233.0" onMouseClicked="#lblSilosMouseClick" text="26">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_27" layoutX="804.0" layoutY="185.0" onMouseClicked="#lblSilosMouseClick" text="27">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_28" layoutX="780.0" layoutY="141.0" onMouseClicked="#lblSilosMouseClick" text="28">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_29" layoutX="744.0" layoutY="109.0" onMouseClicked="#lblSilosMouseClick" text="29">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_30" layoutX="704.0" layoutY="90.0" onMouseClicked="#lblSilosMouseClick" text="30">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_31" layoutX="656.0" layoutY="87.0" onMouseClicked="#lblSilosMouseClick" text="31">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_32" layoutX="607.0" layoutY="96.0" onMouseClicked="#lblSilosMouseClick" text="32">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_33" layoutX="563.0" layoutY="122.0" onMouseClicked="#lblSilosMouseClick" text="33">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_34" layoutX="530.0" layoutY="160.0" onMouseClicked="#lblSilosMouseClick" text="34">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_35" layoutX="511.0" layoutY="202.0" onMouseClicked="#lblSilosMouseClick" text="35">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_36" layoutX="506.0" layoutY="247.0" onMouseClicked="#lblSilosMouseClick" text="36">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_37" layoutX="516.0" layoutY="294.0" onMouseClicked="#lblSilosMouseClick" text="37">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_38" layoutX="541.0" layoutY="338.0" onMouseClicked="#lblSilosMouseClick" text="38">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_39" layoutX="578.0" layoutY="370.0" onMouseClicked="#lblSilosMouseClick" text="39">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L2_silos_40" layoutX="619.0" layoutY="389.0" onMouseClicked="#lblSilosMouseClick" text="40">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_41" layoutX="220.0" layoutY="393.0" onMouseClicked="#lblSilosMouseClick" text="41">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_42" layoutX="269.0" layoutY="384.0" onMouseClicked="#lblSilosMouseClick" text="42">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_43" layoutX="312.0" layoutY="357.0" onMouseClicked="#lblSilosMouseClick" text="43">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_44" layoutX="344.0" layoutY="320.0" onMouseClicked="#lblSilosMouseClick" text="44">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_45" layoutX="361.0" layoutY="278.0" onMouseClicked="#lblSilosMouseClick" text="45">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_46" layoutX="366.0" layoutY="233.0" onMouseClicked="#lblSilosMouseClick" text="46">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_47" layoutX="356.0" layoutY="185.0" onMouseClicked="#lblSilosMouseClick" text="47">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_48" layoutX="332.0" layoutY="141.0" onMouseClicked="#lblSilosMouseClick" text="48">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_49" layoutX="296.0" layoutY="109.0" onMouseClicked="#lblSilosMouseClick" text="49">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_50" layoutX="256.0" layoutY="90.0" onMouseClicked="#lblSilosMouseClick" text="50">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_51" layoutX="209.0" layoutY="87.0" onMouseClicked="#lblSilosMouseClick" text="51">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_52" layoutX="159.0" layoutY="97.0" onMouseClicked="#lblSilosMouseClick" text="52">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_53" layoutX="115.0" layoutY="122.0" onMouseClicked="#lblSilosMouseClick" text="53">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_54" layoutX="82.0" layoutY="160.0" onMouseClicked="#lblSilosMouseClick" text="54">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_55" layoutX="63.0" layoutY="202.0" onMouseClicked="#lblSilosMouseClick" text="55">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_56" layoutX="58.0" layoutY="247.0" onMouseClicked="#lblSilosMouseClick" text="56">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_57" layoutX="68.0" layoutY="294.0" onMouseClicked="#lblSilosMouseClick" text="57">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_58" layoutX="92.0" layoutY="338.0" onMouseClicked="#lblSilosMouseClick" text="58">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_59" layoutX="130.0" layoutY="370.0" onMouseClicked="#lblSilosMouseClick" text="59">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_L1_silos_60" layoutX="172.0" layoutY="389.0" onMouseClicked="#lblSilosMouseClick" text="60">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_61" layoutX="360.0" layoutY="841.0" onMouseClicked="#lblSilosMouseClick" text="61">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_62" layoutX="399.0" layoutY="833.0" onMouseClicked="#lblSilosMouseClick" text="62">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_63" layoutX="436.0" layoutY="817.0" onMouseClicked="#lblSilosMouseClick" text="63">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_64" layoutX="467.0" layoutY="792.0" onMouseClicked="#lblSilosMouseClick" text="64">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_65" layoutX="494.0" layoutY="762.0" onMouseClicked="#lblSilosMouseClick" text="65">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_66" layoutX="513.0" layoutY="726.0" onMouseClicked="#lblSilosMouseClick" text="66">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_67" layoutX="525.0" layoutY="688.0" onMouseClicked="#lblSilosMouseClick" text="67">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_68" layoutX="528.0" layoutY="649.0" onMouseClicked="#lblSilosMouseClick" text="68">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_69" layoutX="524.0" layoutY="605.0" onMouseClicked="#lblSilosMouseClick" text="69">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_70" layoutX="513.0" layoutY="565.0" onMouseClicked="#lblSilosMouseClick" text="70">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_71" layoutX="493.0" layoutY="530.0" onMouseClicked="#lblSilosMouseClick" text="71">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_72" layoutX="466.0" layoutY="500.0" onMouseClicked="#lblSilosMouseClick" text="72">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_73" layoutX="434.0" layoutY="477.0" onMouseClicked="#lblSilosMouseClick" text="73">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_74" layoutX="397.0" layoutY="461.0" onMouseClicked="#lblSilosMouseClick" text="74">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_75" layoutX="357.0" layoutY="452.0" onMouseClicked="#lblSilosMouseClick" text="75">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_76" layoutX="316.0" layoutY="452.0" onMouseClicked="#lblSilosMouseClick" text="76">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_77" layoutX="278.0" layoutY="461.0" onMouseClicked="#lblSilosMouseClick" text="77">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_78" layoutX="241.0" layoutY="478.0" onMouseClicked="#lblSilosMouseClick" text="78">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_79" layoutX="210.0" layoutY="501.0" onMouseClicked="#lblSilosMouseClick" text="79">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_80" layoutX="183.0" layoutY="532.0" onMouseClicked="#lblSilosMouseClick" text="80">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_81" layoutX="165.0" layoutY="568.0" onMouseClicked="#lblSilosMouseClick" text="81">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_82" layoutX="153.0" layoutY="605.0" onMouseClicked="#lblSilosMouseClick" text="82">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_83" layoutX="149.0" layoutY="646.0" onMouseClicked="#lblSilosMouseClick" text="83">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_84" layoutX="152.0" layoutY="688.0" onMouseClicked="#lblSilosMouseClick" text="84">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_85" layoutX="165.0" layoutY="729.0" onMouseClicked="#lblSilosMouseClick" text="85">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_86" layoutX="184.0" layoutY="762.0" onMouseClicked="#lblSilosMouseClick" text="86">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_87" layoutX="210.0" layoutY="792.0" onMouseClicked="#lblSilosMouseClick" text="87">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_88" layoutX="243.0" layoutY="816.0" onMouseClicked="#lblSilosMouseClick" text="88">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_89" layoutX="280.0" layoutY="833.0" onMouseClicked="#lblSilosMouseClick" text="89">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U1_silos_90" layoutX="320.0" layoutY="842.0" onMouseClicked="#lblSilosMouseClick" text="90">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_91" layoutX="849.0" layoutY="842.0" onMouseClicked="#lblSilosMouseClick" text="91">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_92" layoutX="888.0" layoutY="832.0" onMouseClicked="#lblSilosMouseClick" text="92">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_93" layoutX="925.0" layoutY="817.0" onMouseClicked="#lblSilosMouseClick" text="93">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_94" layoutX="956.0" layoutY="792.0" onMouseClicked="#lblSilosMouseClick" text="94">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_95" layoutX="983.0" layoutY="762.0" onMouseClicked="#lblSilosMouseClick" text="95">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_96" layoutX="1002.0" layoutY="726.0" onMouseClicked="#lblSilosMouseClick" text="96">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_97" layoutX="1013.0" layoutY="688.0" onMouseClicked="#lblSilosMouseClick" text="97">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_98" layoutX="1017.0" layoutY="649.0" onMouseClicked="#lblSilosMouseClick" text="98">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_99" layoutX="1013.0" layoutY="606.0" onMouseClicked="#lblSilosMouseClick" text="99">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_100" layoutX="997.0" layoutY="565.0" onMouseClicked="#lblSilosMouseClick" text="100">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_101" layoutX="976.0" layoutY="530.0" onMouseClicked="#lblSilosMouseClick" text="101">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_102" layoutX="951.0" layoutY="500.0" onMouseClicked="#lblSilosMouseClick" text="102">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_103" layoutX="918.0" layoutY="478.0" onMouseClicked="#lblSilosMouseClick" text="103">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_104" layoutX="881.0" layoutY="461.0" onMouseClicked="#lblSilosMouseClick" text="104">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_105" layoutX="840.0" layoutY="452.0" onMouseClicked="#lblSilosMouseClick" text="105">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_106" layoutX="800.0" layoutY="452.0" onMouseClicked="#lblSilosMouseClick" text="106">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_107" layoutX="762.0" layoutY="461.0" onMouseClicked="#lblSilosMouseClick" text="107">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_108" layoutX="725.0" layoutY="477.0" onMouseClicked="#lblSilosMouseClick" text="108">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_109" layoutX="693.0" layoutY="501.0" onMouseClicked="#lblSilosMouseClick" text="109">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_110" layoutX="667.0" layoutY="532.0" onMouseClicked="#lblSilosMouseClick" text="110">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_111" layoutX="648.0" layoutY="568.0" onMouseClicked="#lblSilosMouseClick" text="111">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_112" layoutX="637.0" layoutY="605.0" onMouseClicked="#lblSilosMouseClick" text="112">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_113" layoutX="634.0" layoutY="646.0" onMouseClicked="#lblSilosMouseClick" text="113">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_114" layoutX="636.0" layoutY="689.0" onMouseClicked="#lblSilosMouseClick" text="114">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_115" layoutX="649.0" layoutY="729.0" onMouseClicked="#lblSilosMouseClick" text="115">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_116" layoutX="667.0" layoutY="763.0" onMouseClicked="#lblSilosMouseClick" text="116">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_117" layoutX="693.0" layoutY="792.0" onMouseClicked="#lblSilosMouseClick" text="117">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_118" layoutX="727.0" layoutY="816.0" onMouseClicked="#lblSilosMouseClick" text="118">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_119" layoutX="764.0" layoutY="833.0" onMouseClicked="#lblSilosMouseClick" text="119">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <Label fx:id="lbl_U2_silos_120" layoutX="804.0" layoutY="842.0" onMouseClicked="#lblSilosMouseClick" text="120">
+         <font>
+            <Font name="Verdana Bold" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Label>
+      <!--endregion-->
+
+      <TableView fx:id="jtSilosData" layoutX="1353.0" layoutY="50.0" onMouseClicked="#jtSilosMouseClick" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 13px;" AnchorPane.bottomAnchor="50.0" AnchorPane.leftAnchor="1353.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="50.0">
+         <columns>
+            <TableColumn fx:id="colIdSilos" editable="false" maxWidth="60.0" minWidth="60.0" prefWidth="60.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Silos" />
+            <TableColumn fx:id="colCodiceProd" editable="false" maxWidth="90.0" minWidth="90.0" prefWidth="90.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
+            <TableColumn fx:id="colNomeProd" editable="false" maxWidth="285.0" minWidth="285.0" prefWidth="285.0" resizable="false" sortable="false" style="-fx-alignment: CENTER_LEFT;" text="Nome" />
+         </columns>
+      </TableView>
+      <Button fx:id="jbEditColorante" layoutX="1754.0" layoutY="849.0" mnemonicParsing="false" onMouseClicked="#jbEditColoranteClick" prefWidth="200.0" text="Modifica colorante" AnchorPane.bottomAnchor="14.0" AnchorPane.rightAnchor="14.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="jbRemoveColorante" layoutX="1754.0" layoutY="849.0" mnemonicParsing="false" onMouseClicked="#jbRemoveColoranteClick" prefWidth="200.0" text="Rimuovi colorante" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="1353.0">
+         <font>
+            <Font name="Verdana" size="14.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+
+   </children>
+</AnchorPane>

@@ -1,6 +1,7 @@
 package export_prodotti;
 
 import export_prodotti.beans.EXP_ExportType;
+import export_prodotti.generator.EXP_CostoColoranti;
 import export_prodotti.generator.EXP_GiacExport;
 import javafx.application.Platform;
 import javafx.fxml.FXML;

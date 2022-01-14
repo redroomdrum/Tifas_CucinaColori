@@ -1,6 +1,6 @@
 package export_prodotti.generator;
 
-import export_prodotti.beans.EXP_ExportType;
+import export_prodotti.beans.*;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
 import my.metodi.OpenDocument;

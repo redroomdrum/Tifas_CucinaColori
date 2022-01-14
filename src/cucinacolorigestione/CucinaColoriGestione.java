@@ -23,9 +23,13 @@ public class CucinaColoriGestione extends Application
 {
 	public static void main(String[] args)
 	{
+		//TODO: modificare database
 		SwitchDB.getIstance().setDbTifas("tifas");
 		SwitchDB.getIstance().setDbLab("laboratorio");
+		//SwitchDB.getIstance().setDbTifas("test-tifas");
+		//SwitchDB.getIstance().setDbLab("test-lab");
 		
+		//CARICAMENTO DATI (QTA) PRODOTTI SILOS
 		if (args != null && args.length > 0) //path del db: solo path della cartella in cui c'è il db, non il file del db
 		{
 			String db_path = "";
@@ -84,7 +88,7 @@ public class CucinaColoriGestione extends Application
 		ControllerTemplate controllerTemplate = new ControllerTemplate();
 		
 		controllerTemplate.setFxmlLocation(new FXMLLoader(CucinaColoriGestione.class.getResource("MainGui.fxml")));
-		controllerTemplate.setFormTitle("Cucina Colori Gestione - v. 3.0.5");
+		controllerTemplate.setFormTitle("Cucina Colori Gestione - v. 3.1.0");
 		
 		Login login = new Login();
 		
