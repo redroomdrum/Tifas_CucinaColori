@@ -462,6 +462,16 @@ public class PPG_ShowDataTableController implements Initializable
 		tm_dati_prod.put("dati", al_dati);
 	}
 	
+	private String getDataGiacStart()
+	{
+		LocalDate ld_now = LocalDate.now();
+		
+		if (ld_now.getMonthValue() > 2)
+			return jcb_anno.getSelectionModel().getSelectedItem() + "-01-01";
+		
+		return (Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem()) - 1) + "-12-01";
+	}
+	
 	private ArrayList<PPG_ProdottoDati> getDati()
 	{
 		ArrayList<PPG_ProdottoDati> al_dati_prod = new ArrayList<>();
@@ -486,7 +496,7 @@ public class PPG_ShowDataTableController implements Initializable
 				"AND ap.id_progr_cc IS NULL " +
 				"AND ap.in_produzione = 't' " +
 				"AND ap.codice NOT LIKE 'TEMP%' " +
-				"AND pg.data_giacenza >= '" + jcb_anno.getSelectionModel().getSelectedItem() + "-01-01' " +
+				"AND pg.data_giacenza >= '" + getDataGiacStart() + "' " +
 				"AND pg.data_giacenza <= '" + jcb_anno.getSelectionModel().getSelectedItem() + "-12-31' " +
 				"ORDER BY codice, pnome, fnome";
 		Vector<String> v_par = new Vector<>();
