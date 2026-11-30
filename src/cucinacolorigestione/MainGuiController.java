@@ -3,6 +3,7 @@ package cucinacolorigestione;
 import export_prodotti.EXP_LottiProdotti;
 import export_prodotti.EXP_SceltaExportController;
 import export_prodotti.EXP_SceltaExportMensileController;
+import export_prodotti.generator.EXP_ProdottiNonInUso;
 import export_prodotti.generator.EXP_ProdottiUso;
 import info_prod.InfoProdottiController;
 import javafx.application.Platform;
@@ -19,9 +20,10 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
+import javafx.util.Pair;
 import jfx_table_row.ToDoOrdiniTRow;
-import metodiFX.gh_reporter.gui.Reporter;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import metodiFX.utils.LoadingWindow;
@@ -31,12 +33,14 @@ import my.metodi.OpenDocument;
 import my.metodi.SwitchDB;
 import network.NetLogger;
 import network.beans.LogType;
+import utils.CustomDialogCreator;
 
 import javax.swing.*;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.ResourceBundle;
@@ -82,7 +86,15 @@ public class MainGuiController implements Initializable
 	@FXML
 	private Button jb_frasi_rischio;
 	@FXML
-	private Button jb_silos;
+	private Button jb_ordine_sciogliture;
+	@FXML
+	private Button jb_ZHDC;
+	@FXML
+	
+	private AnchorPane paneLaboratorio;
+	@FXML
+	private Button jb_laboratorio;
+	
 	@FXML
 	private TableView<ToDoOrdiniTRow> jt_todo_ordini;
 	@FXML
@@ -97,9 +109,17 @@ public class MainGuiController implements Initializable
 	@Override
 	public void initialize(URL location, ResourceBundle resources)
 	{
+		
 		setPermessiAccesso();
 		setTableToDoOrdini();
 		fillTableToDoOrdini();
+		SwitchDB.getIstance().setDbSap("sap");
+		Class c = MainGuiController.class;
+		String p = c.getProtectionDomain().getCodeSource().getLocation().getPath();
+		System.out.println("Path Assoluto: " + p);
+		if(p.contains("elleaciti") || p.contains("Carrer")){
+			paneLaboratorio.setVisible(true);
+		}
 	}
 	
 	private void setPermessiAccesso()
@@ -122,7 +142,8 @@ public class MainGuiController implements Initializable
 				jb_new_prod.setDisable(true);
 				jb_scarico_prod.setDisable(true);
 				jb_frasi_rischio.setDisable(true);
-				jb_silos.setDisable(true);
+				jb_ordine_sciogliture.setDisable(true);
+				jb_ZHDC.setDisable(true);
 				break;
 			case 2:
 				jb_ins_arrivo.setDisable(true);
@@ -139,22 +160,25 @@ public class MainGuiController implements Initializable
 				jb_new_prod.setDisable(true);
 				jb_scarico_prod.setDisable(true);
 				jb_frasi_rischio.setDisable(true);
-				jb_silos.setDisable(true);
+				jb_ordine_sciogliture.setDisable(true);
+				jb_ZHDC.setDisable(true);
 				break;
 			case 1:
+				break;
 			case 5:
 				jb_giac_mensile.setDisable(true);
 				jb_pesata_ricetta.setDisable(true);
 				jb_ins_giac.setDisable(true);
 				jb_new_prod.setDisable(true);
 				jb_frasi_rischio.setDisable(true);
-				jb_silos.setDisable(true);
+				jb_ordine_sciogliture.setDisable(true);
+				jb_ZHDC.setDisable(true);
 				break;
 			case 3:
 				jb_giac_mensile.setDisable(true);
 				jb_pesata_ricetta.setDisable(true);
 				jb_new_prod.setDisable(true);
-				jb_silos.setDisable(true);
+				jb_ordine_sciogliture.setDisable(true);
 				break;
 			case 6:
 				jb_ins_arrivo.setDisable(true);
@@ -163,25 +187,29 @@ public class MainGuiController implements Initializable
 				jb_ins_giac.setDisable(true);
 				jb_premio.setDisable(true);
 				jb_new_prod.setDisable(true);
-				jb_silos.setDisable(true);
+				jb_ordine_sciogliture.setDisable(true);
+				jb_ZHDC.setDisable(true);
 				break;
 			case 7:
 				jb_giac_mensile.setDisable(true);
 				jb_pesata_ricetta.setDisable(true);
 				jb_ins_giac.setDisable(true);
-				jb_silos.setDisable(true);
+				jb_ordine_sciogliture.setDisable(true);
+				jb_ZHDC.setDisable(true);
 				break;
 			case 9:
 				jb_giac_mensile.setDisable(true);
 				jb_ins_giac.setDisable(true);
 				jb_premio.setDisable(true);
 				jb_new_prod.setDisable(true);
+				jb_ZHDC.setDisable(true);
 				break;
 			default:
 				break;
 		}
 		
-		jb_silos.setVisible(false);
+		//jb_silos.setVisible(false);
+		paneLaboratorio.setVisible(false);
 	}
 	
 	@FXML
@@ -321,7 +349,9 @@ public class MainGuiController implements Initializable
 	@FXML
 	private void pesaturaRicettaBtnClick(MouseEvent me)
 	{
-		new ricetta_time();
+		//new ricetta_time(); //e.c.
+		String uLog = userSing.getUtenteLoggato().getUsername();
+		new ricetta_time_new(uLog);
 	}
 	
 	@FXML
@@ -462,6 +492,7 @@ public class MainGuiController implements Initializable
 		
 		al_opz.add("");
 		al_opz.add("Prodotti in uso");
+		al_opz.add("Prodotti NON in uso");
 		al_opz.add("Esistenza magazzino");
 		al_opz.add("Esistenza magazzino - lotti");
 		al_opz.add("Consumo");
@@ -475,6 +506,7 @@ public class MainGuiController implements Initializable
 		{
 			al_opz.add("Fatture arrivi");
 			al_opz.add("Giacenza");
+			al_opz.add("Giacenza - FISCALE"); //Enrico
 		}
 		
 		String sel_opz = DialogCreator.showChoiceDialog("",
@@ -496,6 +528,25 @@ public class MainGuiController implements Initializable
 						new OpenDocument(new File(file_uso));
 						
 						loadingUso.dispose();
+					});
+					break;
+
+				case "Prodotti NON in uso":
+
+					Pair<LocalDate,LocalDate> range =  CustomDialogCreator.showIntervalDatePicker("Seleziona il range di fine utilizzo", "Range");
+
+					if (range == null)
+						return;
+					JFrame loadingNonUso = new LoadingWindow().getInitWindow();
+					Platform.runLater(() ->
+					{
+						EXP_ProdottiNonInUso exp_prodottiUso = new EXP_ProdottiNonInUso();
+
+						String file_uso = exp_prodottiUso.run(range.getKey(), range.getValue());
+
+						new OpenDocument(new File(file_uso));
+
+						loadingNonUso.dispose();
 					});
 					break;
 				case "Esistenza magazzino":
@@ -609,6 +660,26 @@ public class MainGuiController implements Initializable
 						ex.printStackTrace();
 						netLogger.addLogString("Errore nel metodo reportBtnClick in MainGuiController");
 						netLogger.addExceptionLogString(LogType.IO_EXC, ex, "EXP_Giacenze.fxml");
+					}
+					break;
+				case "Giacenza - FISCALE":
+					try
+					{
+						FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("EXP_GiacenzeFiscale.fxml"));
+						Parent root = loader.load();
+						Scene scene = new Scene(root);
+						Stage stage_new = new Stage();
+						
+						stage_new.setScene(scene);
+						stage_new.setResizable(false);
+						stage_new.centerOnScreen();
+						stage_new.show();
+					}
+					catch (IOException ex)
+					{
+						ex.printStackTrace();
+						netLogger.addLogString("Errore nel metodo reportBtnClick in MainGuiController");
+						netLogger.addExceptionLogString(LogType.IO_EXC, ex, "EXP_GiacenzeFiscale.fxml");
 					}
 					break;
 				default:
@@ -934,14 +1005,14 @@ public class MainGuiController implements Initializable
 	}
 	
 	@FXML
-	private void silosBtnClick(MouseEvent event)
+	private void ordineBtnClick(MouseEvent event)
 	{
 		JFrame loadingWindow = new LoadingWindow().getInitWindow();
 		Platform.runLater(() ->
 		{
 			try
 			{
-				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("SILOS_Gestione.fxml"));
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("TINT_OrdinaTintura.fxml"));
 				Parent root = loader.load();
 				
 				Scene scene = new Scene(root);
@@ -958,7 +1029,69 @@ public class MainGuiController implements Initializable
 			{
 				ex.printStackTrace();
 				netLogger.addLogString("Errore nel metodo silosBtnClick in MainGuiController");
-				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "SILOS_Gestione.fxml");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "TINT_OrdinaTintura.fxml");
+				
+				loadingWindow.dispose();
+			}
+		});
+	}
+	
+	@FXML
+	private void zdhcBtnClick(MouseEvent event)
+	{
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
+		{
+			try
+			{
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("ZDHC_Prodotti.fxml"));
+				Parent root = loader.load();
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				stage_new.show();
+				
+				loadingWindow.dispose();
+			}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				netLogger.addLogString("Errore nel metodo gestioneOrdiniBtnClick in MainGuiController");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "ZDHC_Prodotti.fxml");
+				
+				loadingWindow.dispose();
+			}
+		});
+	}
+	
+	@FXML
+	private void laboratorioBtnClick(MouseEvent event)
+	{
+		JFrame loadingWindow = new LoadingWindow().getInitWindow();
+		Platform.runLater(() ->
+		{
+			try
+			{
+				FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("LAB_MainGui.fxml"));
+				Parent root = loader.load();
+				Scene scene = new Scene(root);
+				Stage stage_new = new Stage();
+				
+				stage_new.setScene(scene);
+				stage_new.setResizable(false);
+				stage_new.centerOnScreen();
+				stage_new.show();
+				
+				loadingWindow.dispose();
+			}
+			catch (IOException ex)
+			{
+				ex.printStackTrace();
+				netLogger.addLogString("Errore nel metodo laboratorioBtnClick in LAB_MainGui");
+				netLogger.addExceptionLogString(LogType.IO_EXC, ex, "LAB_MainGui.fxml");
 				
 				loadingWindow.dispose();
 			}

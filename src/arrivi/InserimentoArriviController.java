@@ -562,7 +562,15 @@ public class InserimentoArriviController implements Initializable
 	@FXML
 	private void annullaInserimento(MouseEvent me)
 	{
+		String curr_sel_fornitore = jcb_fornitore.getSelectionModel().getSelectedItem();
+		
 		resetView();
+		
+		if (curr_sel_fornitore != null && !curr_sel_fornitore.trim().isEmpty())
+		{
+			jcb_fornitore.getSelectionModel().select(curr_sel_fornitore);
+			fornitoreItemChanged(null);
+		}
 	}
 	
 	@FXML

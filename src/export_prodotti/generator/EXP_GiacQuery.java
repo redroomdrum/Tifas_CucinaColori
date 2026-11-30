@@ -29,6 +29,7 @@ public class EXP_GiacQuery
 	private TreeMap<String, EXP_GiacProdottoStock> tm_dati_cc = new TreeMap<>();
 	private TreeMap<String, EXP_GiacProdottoStock> tm_uscite = new TreeMap<>();
 	private TreeMap<String, EXP_GiacProdottoExcelProduzione> tm_produzione = new TreeMap<>();
+	private TreeMap<String, EXP_GiacProdottoExcelProduzione> tm_gia_iniz = new TreeMap<>();
 	
 	public EXP_GiacQuery(EXP_ExportType exportType, String tipo_export)
 	{
@@ -43,7 +44,9 @@ public class EXP_GiacQuery
 		tm_dati_mag = new TreeMap<>();
 		tm_dati_in = new TreeMap<>();
 		tm_dati_cc = new TreeMap<>();
+		tm_gia_iniz = new TreeMap<>();
 		
+		loadDatiGiacenzaIniziale(data);
 		loadDatiProdottiMag();
 		loadDatiProdottiIn(comparatore);
 		loadDatiProdottiCC(comparatore);
@@ -127,6 +130,46 @@ public class EXP_GiacQuery
 			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 			
 			return null;
+		}
+	}
+	
+	private void loadDatiGiacenzaIniziale(String data_inizio)
+	{
+		String sql_select = "SELECT apgf.codice_prodotto, apgf.nome,  apgf.qta_giacenza " +
+				"FROM archivio_prodotti_giacenze_fiscale apgf " +
+				"WHERE apgf.codice_prodotto != '1' " +
+				"AND apgf.data_giacenza_fiscale = '" + data_inizio + "' " +
+			"GROUP BY apgf.codice_prodotto, apgf.nome, apgf.qta_giacenza ";
+		
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			Vector<Hashtable<String, String>> v_res = con.getResult(sql_select);
+			
+			con.close();
+			
+			for (Hashtable<String, String> ht : v_res)
+			{
+				String codice = ht.get("apgf.codice_prodotto");
+				String nome = ht.get("apgf.nome");
+				String key = codice ;
+				double qta = Double.parseDouble(ht.get("apgf.qta_giacenza"));
+				
+				EXP_GiacProdottoExcelProduzione pep = new EXP_GiacProdottoExcelProduzione();
+				
+				pep.setCodice(codice);
+				pep.setNome(nome);
+				pep.setQta(qta);
+				
+				tm_gia_iniz.put(key, pep);
+				
+			}
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo loadDatiProdottiMag in EXP_GiacQuery");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sql_select);
 		}
 	}
 	
@@ -642,5 +685,10 @@ public class EXP_GiacQuery
 	public TreeMap<String, EXP_GiacProdottoStock> getDatiUscite()
 	{
 		return tm_uscite;
+	}
+	
+	public TreeMap<String, EXP_GiacProdottoExcelProduzione> getGiacenzaIniziale()
+	{
+		return tm_gia_iniz;
 	}
 }

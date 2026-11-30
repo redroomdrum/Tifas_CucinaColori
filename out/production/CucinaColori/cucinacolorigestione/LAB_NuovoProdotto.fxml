@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane id="AnchorPane" prefHeight="554.0" prefWidth="1002.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="laboratorio.LAB_NuovoProdottoController">
+   <children>
+      <Label layoutX="14.0" layoutY="14.0" text="Inserimento nuovo prodotto" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="14.0">
+         <font>
+            <Font name="Verdana Bold" size="16.0" />
+         </font>
+      </Label>
+      <Button fx:id="jb_annulla" layoutX="15.0" layoutY="522.0" mnemonicParsing="false" onMouseClicked="#annullaBtnClick" prefWidth="250.0" text="Annulla" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="14.0">
+         <font>
+            <Font name="Verdana" size="16.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="jb_reset" layoutX="376.0" layoutY="508.0" mnemonicParsing="false" onMouseClicked="#resetBtnClick" prefWidth="250.0" text="Pulisci" AnchorPane.bottomAnchor="14.0" AnchorPane.leftAnchor="376.0">
+         <font>
+            <Font name="Verdana" size="16.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="jb_inserisci" layoutX="352.0" layoutY="520.0" mnemonicParsing="false" onMouseClicked="#inserisciBtnClick" prefWidth="250.0" text="Inserisci" AnchorPane.bottomAnchor="14.0" AnchorPane.rightAnchor="14.0">
+         <font>
+            <Font name="Verdana" size="16.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <AnchorPane layoutY="41.0" prefHeight="270.0" prefWidth="982.0" style="-fx-border-color: black;" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="50.0">
+         <children>
+            <Label alignment="CENTER_RIGHT" layoutX="16.0" layoutY="57.0" prefHeight="28.0" prefWidth="70.0" text="Codice:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="55.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </Label>
+            <TextField fx:id="jtf_codice" layoutX="67.0" layoutY="47.0" prefWidth="200.0" AnchorPane.leftAnchor="90.0" AnchorPane.topAnchor="55.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </TextField>
+            <Label alignment="CENTER_RIGHT" layoutX="322.0" layoutY="57.0" prefHeight="28.0" prefWidth="108.0" text="Nome:" AnchorPane.leftAnchor="321.0" AnchorPane.topAnchor="56.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </Label>
+            <TextField fx:id="jtf_nome" layoutX="380.0" layoutY="52.0" prefWidth="360.0" AnchorPane.leftAnchor="440.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="55.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </TextField>
+            <Label alignment="CENTER_RIGHT" layoutX="324.0" layoutY="109.0" prefHeight="28.0" prefWidth="108.0" text="Fornitore:" AnchorPane.leftAnchor="323.0" AnchorPane.topAnchor="108.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </Label>
+            <ComboBox fx:id="jcb_fornitore" editable="true" layoutX="600.0" layoutY="374.0" prefWidth="360.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="440.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="105.0" />
+            <Label layoutX="324.0" layoutY="158.0" prefHeight="28.0" prefWidth="108.0" text="Nome comune:" AnchorPane.leftAnchor="323.0" AnchorPane.topAnchor="157.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </Label>
+            <TextField fx:id="jtf_nome_comune" layoutX="358.0" layoutY="150.0" prefWidth="360.0" AnchorPane.leftAnchor="440.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="155.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </TextField>
+            <Label alignment="CENTER" layoutX="15.0" layoutY="14.0" text="Dati identificativi di base" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+               <font>
+                  <Font name="Verdana Bold" size="14.0" />
+               </font>
+            </Label>
+            <Label alignment="CENTER_RIGHT" layoutX="323.0" layoutY="207.0" prefHeight="28.0" prefWidth="108.0" text="CASS:" AnchorPane.leftAnchor="322.0" AnchorPane.topAnchor="206.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </Label>
+            <ComboBox fx:id="jcb_cass" editable="true" layoutX="418.0" layoutY="197.0" prefWidth="360.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="440.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="205.0" />
+         </children>
+      </AnchorPane>
+      <AnchorPane layoutX="12.0" layoutY="329.0" prefHeight="159.0" prefWidth="982.0" style="-fx-border-color: black;">
+         <children>
+            <Label alignment="CENTER_RIGHT" layoutX="14.0" layoutY="50.0" prefWidth="110.0" text="Note:" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="50.0">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+            </Label>
+            <TextArea fx:id="jta_note" layoutX="125.0" layoutY="49.0" prefHeight="100.0" prefWidth="200.0" wrapText="true" AnchorPane.leftAnchor="125.0" AnchorPane.rightAnchor="21.0" AnchorPane.topAnchor="49.0" />
+            <Label alignment="CENTER" layoutX="56.0" layoutY="32.0" text="Altri dati identificativi" AnchorPane.leftAnchor="14.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0">
+               <font>
+                  <Font name="Verdana Bold" size="14.0" />
+               </font>
+            </Label>
+         </children>
+      </AnchorPane>
+   </children>
+</AnchorPane>

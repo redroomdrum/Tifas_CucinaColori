@@ -162,6 +162,7 @@ public class PPG_ShowDataTable extends javax.swing.JFrame
 		    + "AND pg.codice_prodotto IN (" + s_in_prod + ") "
 		    + "AND pg.data_giacenza >= '" + anno + "-01-01' "
 		    + "AND pg.data_giacenza <= '" + anno + "-12-31' "
+		    + "AND f.attivo = 't' "
 		    + "ORDER BY pg.data_giacenza";
 	    System.out.println(sql_select);
 	    Vector v_res = con.getResult(sql_select);

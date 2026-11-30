@@ -80,7 +80,7 @@ public class EXP_GiacenzeController implements Initializable
 			String data_start = "";
 			String data_end = "";
 			
-			if (!all_year)
+			if (all_year == false)
 			{
 				int mese = Integer.parseInt(jcb_mese.getSelectionModel().getSelectedItem());
 				

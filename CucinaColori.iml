@@ -40,5 +40,7 @@
     <orderEntry type="library" name="jackson-databind-2.12.3" level="project" />
     <orderEntry type="library" name="github-api-1.127" level="project" />
     <orderEntry type="library" name="controlsfx-8.40.18" level="project" />
+    <orderEntry type="library" name="mssql-jdbc-8.4.1.jre8" level="project" />
+    <orderEntry type="library" name="commons-validator-1.6" level="project" />
   </component>
 </module>

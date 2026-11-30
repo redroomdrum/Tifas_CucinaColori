@@ -205,6 +205,7 @@ public class ShowNormativaProdotto extends javax.swing.JFrame
             String s_opz = "<html>";
             
             if (al.size() == 1)
+
                 s_opz += al.get(0);
             else if (al.isEmpty())
             {

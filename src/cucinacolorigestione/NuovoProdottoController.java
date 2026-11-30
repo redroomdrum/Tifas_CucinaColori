@@ -21,6 +21,9 @@ import sing.NuovoProdottoSing;
 
 import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.ResourceBundle;
@@ -39,8 +42,13 @@ public class NuovoProdottoController implements Initializable
 	private TextField jtf_codice;
 	@FXML
 	private TextField jtf_nome;
+	private String jtf_nome_old = "";
+
 	@FXML
 	private ComboBox<String> jcb_fornitore;
+
+	private String jcb_fornitore_old;
+
 	@FXML
 	private ComboBox<String> jcb_tipo;
 	@FXML
@@ -75,9 +83,7 @@ public class NuovoProdottoController implements Initializable
 	private Button jb_reset;
 	@FXML
 	private Button jb_inserisci;
-	@FXML
-	private Button jb_copia;
-	
+
 	@Override
 	public void initialize(URL url, ResourceBundle rb)
 	{
@@ -142,13 +148,19 @@ public class NuovoProdottoController implements Initializable
 		jcb_classe.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.classe", ""));
 		jcb_classe_spec.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.classe_spec", ""));
 		jtf_nome.setText(tm_prod_edit.getOrDefault("ap.nome", ""));
-		
+
+		jtf_nome_old = tm_prod_edit.getOrDefault("ap.nome", "");
+
+
 		Fornitore fornitore = FornitoreSing.getInstance(false).getFornitoreByCodice(
 				tm_prod_edit.getOrDefault("ap2f.codice_fornitore", ""));
 		
-		if (fornitore != null)
+		if (fornitore != null) {
 			jcb_fornitore.getSelectionModel().select(fornitore.getNome());
-		
+			jcb_fornitore_old = fornitore.getNome();
+		}
+
+
 		jtf_nome_comune.setText(tm_prod_edit.getOrDefault("ap.nome_comune", ""));
 		jcb_stato_fisico.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.stato_fisico", ""));
 		jcb_classe_chimica.getSelectionModel().select(tm_prod_edit.getOrDefault("ap.class_chimica", ""));
@@ -167,6 +179,7 @@ public class NuovoProdottoController implements Initializable
 		initView();
 		jtf_codice.setText("");
 		jtf_nome.setText("");
+		jtf_nome_old = "";
 		jtf_nome_comune.setText("");
 		jtf_color_index.setText("");
 		jtf_nome_color_index.setText("");
@@ -327,6 +340,26 @@ public class NuovoProdottoController implements Initializable
 	@FXML
 	private void inserisciBtnClick(MouseEvent event)
 	{
+
+		if (isModifica){
+			// MG CHECK SE HO MODIFICATO IL FORNITORE, SE HO TOCCATO QUELLO ALLORA E' UNA INSERT.
+			String nuovoFornitore = jcb_fornitore.getSelectionModel().getSelectedItem() == null ? "" :jcb_fornitore.getSelectionModel().getSelectedItem();
+
+			if (!nuovoFornitore.trim().equals(jcb_fornitore_old)){
+
+				Boolean ret = DialogCreator.showConfirmDialog("Attenzione",
+						"E' stato cambiato il fornitore dell'articolo, si desidera inserire un nuovo fornitore ?",
+						"", "SI, Crea nuovo", "No");
+				if (!ret) {
+					jcb_fornitore.getSelectionModel().select(jcb_fornitore_old);
+					isModifica = true;
+				}else {
+					isModifica = false;
+				}
+			}
+
+		}
+
 		String codice = jtf_codice.getText();
 		String nome = jtf_nome.getText();
 		String fornitore = jcb_fornitore.getSelectionModel().getSelectedItem() == null ? "" :
@@ -484,7 +517,7 @@ public class NuovoProdottoController implements Initializable
 		}
 		else
 		{
-			if (!sing.insertProdotto(tm_ap, tm_ap2f))
+			if (!sing.insertProdotto(tm_ap, tm_ap2f,isModifica))
 			{
 				DialogCreator.showAlertDialog("Errore",
 						"Si è verificato un errore imprevisto durante l'inserimento del nuovo prodotto",
@@ -493,6 +526,28 @@ public class NuovoProdottoController implements Initializable
 				return;
 			}
 		}
+
+
+
+		if (!jtf_nome.getText().equals(jtf_nome_old)){
+			String path_sicurezza = "\\\\192.168.1.5\\Schede\\SCHEDE DI SICUREZZA\\";
+			String path_tecnica = "\\\\192.168.1.5\\Schede\\SCHEDE TECNICHE\\";
+
+			// MG TODO MODIFICA NOME DEL FILE
+			String s_path_sic = InfoProdottiController.path_sicurezza + fornitore + "\\" + jtf_nome_old + ".pdf";
+			String s_path_sic_new =  InfoProdottiController.path_sicurezza + fornitore + "\\" + jtf_nome.getText() + ".pdf";
+
+			String s_path_tec = InfoProdottiController.path_tecnica + fornitore + "\\" + jtf_nome_old + ".pdf";
+			String s_path_tec_new =  InfoProdottiController.path_tecnica + fornitore + "\\" + jtf_nome.getText() + ".pdf";
+
+			this.RinominaFiles(s_path_sic, s_path_sic_new);
+			this.RinominaFiles(s_path_tec, s_path_tec_new);
+
+			//String s_path_tec =  InfoProdottiController.path_tecnica + fornitore + "\\" + prodotto + ".pdf";
+
+		}
+
+
 		
 		DialogCreator.showAlertDialog("",
 				"Prodotto " + (isModifica ? "modificato correttamente" : "inserito correttamente nella lista dei prodotti in uso"),
@@ -528,6 +583,22 @@ public class NuovoProdottoController implements Initializable
 			ex.printStackTrace();
 			netLogger.addLogString("Errore nel metodo inserisciBtnClick in NuovoProdottoController");
 			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "InfoProdotti.fxml");
+		}
+	}
+
+	private void RinominaFiles (String s_path_sic, String s_path_sic_new){
+
+		try {
+			Path vecchio = Paths.get(s_path_sic);
+			Path nuovo = Paths.get(s_path_sic_new);
+			if (Files.exists(vecchio) && !Files.exists(nuovo)){
+				Files.copy(vecchio, nuovo);
+				Files.delete(vecchio);
+			}
+
+
+		} catch (IOException e) {
+			e.printStackTrace();
 		}
 	}
 	

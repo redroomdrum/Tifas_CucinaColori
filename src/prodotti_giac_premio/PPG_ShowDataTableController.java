@@ -415,7 +415,7 @@ public class PPG_ShowDataTableController implements Initializable
 		al_locked_col.add(1);
 		al_locked_col.add(2);
 		
-		int current_month = getCurrentMonth() + 3;
+		int current_month = getCurrentMonth() + 4;
 		int max_edit_month = current_month - 1;
 		
 		for (int i = 3; i < max_edit_month; i++)
@@ -560,6 +560,7 @@ public class PPG_ShowDataTableController implements Initializable
 		String sql_select = "SELECT pg.codice_prodotto, pg.data_giacenza, pg.qta, f.nome, pg.ts_inserimento, pg.lotto "
 				+ "FROM prodotti_giacenza_new pg, fornitore f "
 				+ "WHERE pg.codice_fornitore = f.codice "
+				+ "AND f.attivo = 't' "
 				+ "AND pg.codice_prodotto IN (" + getInClauseProdotti() + ") "
 				+ "ORDER BY pg.data_giacenza";
 		
@@ -857,7 +858,8 @@ public class PPG_ShowDataTableController implements Initializable
 	private void colMeseEditStart(TableColumn.CellEditEvent<PPG_TableTRow, String> event)
 	{
 		if (al_locked_col.contains(event.getTablePosition().getColumn()) ||
-				Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem()) != getCurrentYear())
+				Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem()) != getCurrentYear() &&
+				!(Integer.parseInt(jcb_anno.getSelectionModel().getSelectedItem()) == (getCurrentYear() -1)  && getCurrentMonth() == 0 ))
 			jt_view_data.edit(-1, null);
 	}
 	

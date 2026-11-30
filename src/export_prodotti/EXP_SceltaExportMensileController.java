@@ -141,8 +141,10 @@ public class EXP_SceltaExportMensileController implements Initializable
 				}
 				else
 				{
-					data_start = anno + "-01-01";
-					data_end = (anno + 1) + "-01-01";
+					//data_start = anno + "-01-01";
+					//data_end = (anno + 1) + "-01-01";
+					data_start = (anno) - 1 +  "-12-01";
+					data_end = (anno) + "-12-01";
 				}
 				
 				if (s_tipo == null || s_tipo.isEmpty())

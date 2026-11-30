@@ -120,6 +120,9 @@ public class ProdottiUsoCCSing
 	public PPG_ProdottoApertura getScatoleAperteProd(String codice_prodotto, String codice_fornitore, String lotto,
 	                                                 String max_ts, LocalDateTime current_ts)
 	{
+		if(codice_prodotto.equalsIgnoreCase("600043")){
+			codice_prodotto = codice_prodotto;
+		}
 		ArrayList<PCC_Data> al_prod_filter = getUsoCCFiltered(codice_prodotto, codice_fornitore, lotto);
 		LocalDateTime ld_max_ts = dateFunction.string2LocalDateTime(max_ts, "yyyy-MM-dd HH:mm:ss");
 		PPG_ProdottoApertura out = new PPG_ProdottoApertura();
@@ -130,7 +133,7 @@ public class ProdottiUsoCCSing
 		out.setLotto(lotto);
 		
 		for (PCC_Data data : al_prod_filter)
-			if ((data.getDataInserimento().equals(ld_max_ts) || data.getDataInserimento().isAfter(ld_max_ts)) &&
+			if ((data.getDataInserimento().equals(ld_max_ts) || data.getDataInserimento().isAfter(ld_max_ts) || data.getDataInserimento().isBefore(ld_max_ts)) &&
 					(data.getDataInserimento().equals(current_ts) || data.getDataInserimento().isBefore(current_ts)))
 				sum_qta += data.getPesoLotto();
 			

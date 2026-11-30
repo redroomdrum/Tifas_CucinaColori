@@ -98,8 +98,11 @@ public class CaricaDati
 		try
 		{
 			calendar.setTime(new SimpleDateFormat("dd-MM-yyyy").parse(metodi.getDataITACorrente(dbTifas)));
-			calendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH) - 1);
+			//calendar.set(Calendar.MONTH, calendar.get(Calendar.MONTH) - 1);
 			calendar.set(Calendar.DAY_OF_MONTH, 1);
+			
+			calendar.set(Calendar.MONTH, 11);
+			calendar.set(Calendar.YEAR, 2025);
 			
 			return new SimpleDateFormat("yyyy-MM-dd").format(calendar.getTime());
 		}
@@ -141,7 +144,7 @@ public class CaricaDati
 			Class.forName("com.googlecode.paradox.Driver");
 			Connection connection = DriverManager.getConnection("jdbc:paradox:" + databasePath);
 			Statement stmt = connection.createStatement();
-			String sql_select = "SELECT PROD, GATT " +
+			String sql_select = "SELECT  PROD, GATT " +  //NUMSIL, QTASIL
 					"FROM Stock";
 			System.out.println(sql_select);
 			ResultSet rs = stmt.executeQuery(sql_select);
@@ -205,6 +208,8 @@ public class CaricaDati
 						if (d_val != 0)
 							d_val += 2;
 						
+						System.out.println(tm_insert);
+						
 						tm_insert.put("qta", Double.toString( d_val));
 						tm_insert.put("data_giacenza", data_giac);
 						tm_insert.put("lotto", getLottoProdotto(codice_prodotto, al_fornitore.get(0).getCodice()));
@@ -215,6 +220,9 @@ public class CaricaDati
 							continue;
 						}
 						
+						System.out.println(tm_insert.get("codice_prodotto") + " " + tm_insert.get("data_giacenza") + " " + tm_insert.get("lotto"));
+						
+						
 						if (d_val != 0)
 							al_insert.add(tm_insert);
 					}
@@ -223,6 +231,7 @@ public class CaricaDati
 			
 			ConnessionePG con = new ConnessionePG(dbTifas);
 			
+			//TODO: decommentare
 			if (!al_insert.isEmpty())
 				con.insertAl(al_insert, "prodotti_giacenza_new");
 			
@@ -246,6 +255,7 @@ public class CaricaDati
 					"WHERE id_prodotto = '" + codice + "' " +
 					"AND codice_fornitore = '" + fornitore + "' " +
 					"AND collocazione = 'Silos' " +
+					"AND data_inserimento < '2021-12-31' " +
 					"ORDER BY data_inserimento DESC";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 			

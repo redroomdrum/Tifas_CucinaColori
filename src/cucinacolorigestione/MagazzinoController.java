@@ -94,6 +94,7 @@ public class MagazzinoController implements Initializable
 	{
 		jt_view_dati.getItems().clear();
 		getGiacenzaMagazzino();
+		
 	}
 	
 	private void getGiacenzaMagazzino()
@@ -103,10 +104,38 @@ public class MagazzinoController implements Initializable
 		v_par_g.add("giacenza");
 		v_par_g.add("fornitore");
 		
-		String s_sql_giacenza = "SELECT codice_prodotto, "
-				+ " SUM(numero_lotti*peso_lotto), codice_fornitore FROM prodotti_magazzino"
-				+ " GROUP BY codice_prodotto, codice_fornitore "
-				+ " ORDER BY codice_prodotto";
+		
+		String codice_prodotto_filtro = jtf_prodotto.getText();
+		
+		if (codice_prodotto_filtro != null && !codice_prodotto_filtro.isEmpty())
+			codice_prodotto_filtro = codice_prodotto_filtro.trim().replaceAll(" +", " ").trim().toUpperCase();
+		else
+			codice_prodotto_filtro = "";
+		
+		ArrayList<String> al_filtro_codice = new ArrayList<>(Arrays.asList(codice_prodotto_filtro.split(" ")));
+		String s_filtro_codice = String.join("%", al_filtro_codice);
+		
+		String s_sql_giacenza = "SELECT a.codice_prodotto, "
+				+ " SUM(a.numero_lotti*a.peso_lotto), a.codice_fornitore  "
+				
+				+ "FROM prodotti_magazzino a "
+				 + " LEFT OUTER JOIN archivio_prodotti b ON a.codice_prodotto = b.codice "
+				 + " INNER JOIN archivio_prodotti2fornitore c ON c.codice_prodotto = a.codice_prodotto"
+			     +  " INNER JOIN fornitore f ON c.codice_fornitore = f.codice  WHERE 1=1 ";
+		
+		if (!codice_prodotto_filtro.isEmpty())
+			s_sql_giacenza += " AND  (b.nome LIKE '%" + s_filtro_codice + "%' OR "
+					+ "b.codice LIKE '%" + s_filtro_codice + "%')";
+		
+		if (jb_fornitore.getSelectionModel().getSelectedItem() != null &&
+				!jb_fornitore.getSelectionModel().getSelectedItem().isEmpty())
+			s_sql_giacenza = s_sql_giacenza + " AND f.nome = '"
+					+ jb_fornitore.getSelectionModel().getSelectedItem() + "' ";
+		
+		
+		s_sql_giacenza += " GROUP BY a.codice_prodotto, a.codice_fornitore "
+				+ " ORDER BY a.codice_prodotto";
+		
 		Hashtable<String, String> ht_giacenza = new Hashtable<>();
 		
 		try
@@ -176,15 +205,7 @@ public class MagazzinoController implements Initializable
 				+ " AND ap2f.codice_fornitore = cc.codice_fornitore "
 				+ " AND cc.data_inserimento > '" + s_data_start + "' ";
 		
-		String codice_prodotto_filtro = jtf_prodotto.getText();
-		
-		if (codice_prodotto_filtro != null && !codice_prodotto_filtro.isEmpty())
-			codice_prodotto_filtro = codice_prodotto_filtro.trim().replaceAll(" +", " ").trim().toUpperCase();
-		else
-			codice_prodotto_filtro = "";
-		
-		ArrayList<String> al_filtro_codice = new ArrayList<>(Arrays.asList(codice_prodotto_filtro.split(" ")));
-		String s_filtro_codice = String.join("%", al_filtro_codice);
+
 		
 		if (!codice_prodotto_filtro.isEmpty())
 			s_sql = s_sql + " AND (ap.nome LIKE '%" + s_filtro_codice + "%' OR "
@@ -258,12 +279,14 @@ public class MagazzinoController implements Initializable
 				boolean trovato = false;
 				
 				for (MagazzinoTRow row : al_data)
+				{
 					if (row.getCodice().equals(codice_prod) && row.getFornitore().equals(fornitore))
 					{
 						trovato = true;
 						
 						break;
 					}
+				}
 				
 				if (!trovato)
 				{

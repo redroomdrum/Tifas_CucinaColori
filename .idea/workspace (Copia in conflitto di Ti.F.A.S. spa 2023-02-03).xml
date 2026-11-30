@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ArtifactsWorkspaceSettings">
+    <artifacts-to-build>
+      <artifact name="unnamed" />
+    </artifacts-to-build>
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="f3d38233-117f-4d4f-891c-3af8392a745d" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/out/production/CucinaColori/cucinacolorigestione/ShowNormativaProdotto.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/CucinaColori/cucinacolorigestione/ShowNormativaProdotto.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/CucinaColori/info_prod/InfoProdottiController.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/CucinaColori/info_prod/InfoProdottiController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/CucinaColori/jfx_table_row/NormativaProdottoTRow.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/CucinaColori/jfx_table_row/NormativaProdottoTRow.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/out/production/CucinaColori/normative/ShowNormativaProdottoController.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/CucinaColori/normative/ShowNormativaProdottoController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/cucinacolorigestione/ShowNormativaProdotto.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/cucinacolorigestione/ShowNormativaProdotto.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/info_prod/InfoProdottiController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/info_prod/InfoProdottiController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/jfx_table_row/NormativaProdottoTRow.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/jfx_table_row/NormativaProdottoTRow.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/normative/ShowNormativaProdottoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/normative/ShowNormativaProdottoController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/normative/beans/ProdottiReqDati.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/normative/beans/ProdottiReqDati.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProjectId" id="2H5CcQyn6KPncBCQrmdw1kcEE4C" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">
+    <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
+    <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$/lib/mssql-jdbc-8.4.1.jre8.jar" />
+    <property name="project.structure.last.edited" value="Libraries" />
+    <property name="project.structure.proportion" value="0.15" />
+    <property name="project.structure.side.proportion" value="0.2" />
+  </component>
+  <component name="RecentsManager">
+    <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="normative" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Application.CucinaColoriGestione">
+    <configuration name="CucinaColoriGestione" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="cucinacolorigestione.CucinaColoriGestione" />
+      <module name="CucinaColori" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="cucinacolorigestione.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="All in CucinaColori" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="CucinaColori" />
+      <option name="PACKAGE_NAME" value="" />
+      <option name="MAIN_CLASS_NAME" value="" />
+      <option name="METHOD_NAME" value="" />
+      <option name="TEST_OBJECT" value="package" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <list>
+      <item itemvalue="Application.CucinaColoriGestione" />
+      <item itemvalue="JUnit.All in CucinaColori" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Application.CucinaColoriGestione" />
+        <item itemvalue="JUnit.All in CucinaColori" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="f3d38233-117f-4d4f-891c-3af8392a745d" name="Changes" comment="" />
+      <created>1667565638616</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1667565638616</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/prodotti_giac_premio/PPG_ShowDataTableController.java</url>
+          <line>858</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/prodotti_giac_premio/PPG_ShowDataTableController.java</url>
+          <line>413</line>
+          <option name="timeStamp" value="3" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>366</line>
+          <option name="timeStamp" value="6" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>359</line>
+          <option name="timeStamp" value="7" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>394</line>
+          <option name="timeStamp" value="8" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>514</line>
+          <option name="timeStamp" value="9" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>551</line>
+          <option name="timeStamp" value="10" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>743</line>
+          <option name="timeStamp" value="13" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>776</line>
+          <option name="timeStamp" value="14" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>850</line>
+          <option name="timeStamp" value="15" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>863</line>
+          <option name="timeStamp" value="16" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>1502</line>
+          <option name="timeStamp" value="18" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>1528</line>
+          <option name="timeStamp" value="19" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>1570</line>
+          <option name="timeStamp" value="20" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/info_prod/InfoProdottiController.java</url>
+          <line>509</line>
+          <option name="timeStamp" value="21" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>jar://$PROJECT_DIR$/lib/Metodi.jar!/my/singleton/SingSapMSSQL.class</url>
+          <line>634</line>
+          <option name="timeStamp" value="30" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/cucinacolorigestione/CreatePDFEtichettaS.java</url>
+          <line>215</line>
+          <option name="timeStamp" value="32" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>jar://$PROJECT_DIR$/lib/Metodi.jar!/my/singleton/SingSapMSSQL.class</url>
+          <line>113</line>
+          <option name="timeStamp" value="33" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/export_prodotti/generator/EXP_GiacExport.java</url>
+          <line>506</line>
+          <option name="timeStamp" value="35" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/export_prodotti/generator/EXP_GiacExport.java</url>
+          <line>63</line>
+          <option name="timeStamp" value="38" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/export_prodotti/generator/EXP_GiacQuery.java</url>
+          <line>513</line>
+          <option name="timeStamp" value="39" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/export_prodotti/generator/EXP_GiacQuery.java</url>
+          <line>562</line>
+          <option name="timeStamp" value="40" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/cucinacolorigestione/CucinaColoriGestione.java</url>
+          <line>46</line>
+          <option name="timeStamp" value="41" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/silos/CaricaDati.java</url>
+          <line>226</line>
+          <option name="timeStamp" value="42" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/silos/CaricaDati.java</url>
+          <line>210</line>
+          <option name="timeStamp" value="43" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/scarico_prodotti/ScaricoProdottoController.java</url>
+          <line>523</line>
+          <option name="timeStamp" value="45" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/scarico_prodotti/ScaricoProdottoController.java</url>
+          <line>538</line>
+          <option name="timeStamp" value="48" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+    <pin-to-top-manager>
+      <pinned-members>
+        <PinnedItemInfo parentTag="jfx_table_row.NormativaProdottoTRow" memberName="anno" />
+      </pinned-members>
+    </pin-to-top-manager>
+  </component>
+  <component name="com.intellij.coverage.CoverageDataManagerImpl">
+    <SUITE FILE_PATH="coverage/CucinaColori$CucinaColoriGestione.ic" NAME="CucinaColoriGestione Coverage Results" MODIFIED="1674211764387" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false">
+      <FILTER>cucinacolorigestione.*</FILTER>
+    </SUITE>
+  </component>
+</project>

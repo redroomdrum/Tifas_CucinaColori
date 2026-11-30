@@ -23,6 +23,9 @@ import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
 import my.metodi.*;
+import my.rmi.beans.MailContent;
+import my.rmi.exception.MailAddressNotValidException;
+import my.rmi.mail.main.InviaMail;
 import network.NetLogger;
 import network.beans.LogType;
 import sing.FornitoreSing;
@@ -410,7 +413,35 @@ public class OrdineCreaController implements Initializable
 		
 		if (send_mail)
 		{
-			MyMail mail = new MyMail();
+			InviaMail inviaMail = InviaMail.getInstance();
+			MailContent mailContent = new MailContent();
+			mailContent.setSender("tifas");
+			
+			String oggetto = "ordine numero: " + new_order_id;
+			
+			if (fornitore.getNome().equals("ZAITEX"))
+				oggetto += " - magazzino Villaguardia";
+			
+			try
+			{
+				mailContent.setHtml(true);
+				mailContent.composeMail(oggetto, getTestoMail(new ArrayList<>(jt_prod_ins.getItems()), note_mail), getListaDestinatari(fornitore),getListaCC(new ArrayList<>(jt_prod_ins.getItems()), fornitore));
+				//mailContent.composeMail(oggetto, getTestoMail2(new ArrayList<>(jt_prod_ins.getItems()), note_mail), new ArrayList<String>(Arrays.asList("e.carrer@tifas.it")),new ArrayList<String>(Arrays.asList("e.carrer@tifas.it")),new ArrayList<String>(Arrays.asList("e.carrer@tifas.it")));
+			
+			}
+			catch (MailAddressNotValidException e)
+			{
+				DialogCreator.showAlertDialog("Errore",
+						"Si è verificato un errore durante l'invio della mail dell'ordine",
+						"",
+						Alert.AlertType.ERROR);
+				
+				return;
+			}
+			
+			inviaMail.send(mailContent);
+			
+			/*MyMail mail = new MyMail();
 			String oggetto = "ordine numero: " + new_order_id;
 			
 			if (fornitore.getNome().equals("ZAITEX"))
@@ -429,7 +460,8 @@ public class OrdineCreaController implements Initializable
 						Alert.AlertType.ERROR);
 				
 				return;
-			}
+			}*/
+			
 		}
 		
 		DialogCreator.showAlertDialog("",
@@ -440,6 +472,8 @@ public class OrdineCreaController implements Initializable
 		
 		stage.close();
 	}
+	
+	
 	
 	private void modificaOrdine()
 	{
@@ -696,7 +730,7 @@ public class OrdineCreaController implements Initializable
 				inserisciBtnClick(null);
 	}
 	
-	private String getTestoMail(ArrayList<OrdineCreaOrdineTRow> al_prod, String note)
+	private String getTestoMail_old(ArrayList<OrdineCreaOrdineTRow> al_prod, String note)
 	{
 		String testo = "<p>Alla cortese attenzione dell'ufficio vendite.<br/>" +
 				"Vogliate inviarci i seguenti prodotti:<br><br>";
@@ -775,6 +809,96 @@ public class OrdineCreaController implements Initializable
 		return testo;
 	}
 	
+	private String getTestoMail(ArrayList<OrdineCreaOrdineTRow> al_prod, String note)
+	{
+		String testo = "<p>Alla cortese attenzione dell'ufficio vendite.<br/>" +
+				"Vogliate inviarci i seguenti prodotti chimici:<br><br>";
+		
+		for (OrdineCreaOrdineTRow row : al_prod)
+			testo += "<b> - " + row.getNome() + ": " + row.getQta() + " kg</b><br/>";
+		
+		if (note != null && !note.isEmpty())
+			testo += "<br/>" + note + "<br/>";
+		
+		testo += "</p><br/>"
+				+ "<br/>"
+				+ "<b>CONDIZIONI DI FORNITURA - CONFORMITA' DEI CHIMICI</b><br/>"
+				+ "<p>Con la consegna dei prodotti oggetto del presente ordine,confermate che gli stessi "
+				+ "soddisfano le disposizioni piu' stringenti tra la MRSL ZDCH 3.1 e la Scheda Tecnica For Textile n.24,"
+				+ "oltre che i sottostanti limiti:"
+				+ "<ul>"
+				+ "<li>"
+				+ "contenuto di Formaldeide < ai 65 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di Clorofenoli (PCP, TeCP e TriCP) < ai 5 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di Ortofenilfenolo (OPP) < ai 50 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di Ftalati < ai 5 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di Benzeni e Tolueni clorurati < ai 5 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di Chinolina < ai 500 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di Bisfenoli (A, B, S, F, AF, P) e derivati bisfenolici < ai 10 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di Coloranti Allergenici e Coloranti Cancerogeni < ai 15 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di Ammine Aromatiche Cancerogene < ai 50 mg/kg nei coloranti acidi e premetalizzati"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di anilina libera e per scissione riduttiva (somma) <  500 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di p-fenilendiammina libera e per scissione riduttiva (somma) < ai 500 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di APs e di APEOs (per somma) < ai 250 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di Composti Organoclorurati (per somma) < ai 5 mg/kg"
+				+ "</li>"
+				+ "<li>"
+				+ "contenuto di diisocianati < allo 0,1% in peso"
+				+ "</li>"
+				+ "</ul>"
+				+ "<br/>"
+				+ "Confermate che non sono contenutene sostanze estremamente preoccupanti (SVHC) "
+				+ "e che sono rispettati i requisiti della California Proposition 65 e del Regolamento Reach "
+			+ "(in particolare agli allegati XIV, XV, XVII).<br/><br/>"
+			+ "Nel caso in cui abbiate evidenze della non conformit&agrave; (palese o sospetta) della merce ai requisiti "
+			+ "richiesti siete pregati di scrivere a "
+			+ "<a href=\"mailto:s.aschini@tifas.it\">s.aschini@tifas.it</a><br/>,"
+			+ "<a href=\"mailto:r.clerici@tifas.it\">r.clerici@tifas.it</a><br/>,"
+			+ "<a href=\"mailto:tifasspa@virgilio.it\">tifasspa@virgilio.it</a>, "
+			+ "<a href=\"mailto:domenico@tifas.it\">domenico@tifas.it</a> "
+			+ "</p><br/>"
+			+ "<b>CONDIZIONI DI FORNITURA - CODIFICA E NUMERO DEI LOTTI</b><br/>"
+			+ "<p>"
+			+ "Al fine di garantire la tracciabilit&agrave; e di razionalizzare gli acquisti, siete pregati, ove possibile, di "
+			+ "consegnare un unico lotto per fornitura accompagnato dal numero di lotto del Vostro fornitore se si tratta di una rivendita.<br/>"
+			+ "SSe possibile, vi invitiamo a consegnare lo stesso lotto della consegna precedente (fermo restando "
+			+ "che  le condizioni di fabbricazioni siano identiche)."
+			+ "<br/><br/>"
+			+ "<b>La spedizione dell'ordine sopra riportato implica che avete compreso e accettato le condizioni "
+			+ "sopra riportate.</b><br/>"
+			+ "</p>"
+			+ "<p>Questa e-mail &egrave; stata generata automaticamente ed inviata da un indirizzo di posta elettronica 'No Reply', <br>"
+			+ " non &egrave; quindi possibile rispondere direttamente, per qualsiasi richiesta non relativa alla conformit&agrave; del prodotto <br>"
+			+ " utilizzare gentilmente l'indirizzo: <a href=\"mailto:domenico@tifas.it\">domenico@tifas.it</a></p> "
+			+ "<p>Ringraziandovi anticipatamente per la vostra cortese collaborazione, porgiamo i nostri pi&ugrave; cordiali saluti<br><br></p>";
+		
+		return testo;
+	}
+	
 	private ArrayList<String> getListaDestinatari(Fornitore f)
 	{
 		ArrayList<String> al_out = new ArrayList<>();
@@ -789,7 +913,9 @@ public class OrdineCreaController implements Initializable
 	{
 		ArrayList<String> al_out = new ArrayList<>();
 		
-		al_out.add("paolo@tifas.it");
+		//al_out.add("paolo@tifas.it");
+		al_out.add("s.aschini@tifas.it");
+		al_out.add("r.clerici@tifas.it");
 		al_out.add("g.madeo@tifas.it");
 		al_out.add("domenico@tifas.it");
 		al_out.add("tifas@tifas.it");

@@ -3,6 +3,7 @@ package scarico_prodotti;
 import cucinacolorigestione.CucinaColoriGestione;
 import cucinacolorigestione.beans.Prodotto;
 import fornitore.beans.Fornitore;
+import info_prod.beans.StoricoApertureDati;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -18,8 +19,10 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import jfx_table_row.OrdineCreaRicercaTRow;
+import jfx_table_row.StoricoApertureTRow;
 import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
+import metodiFX.utils.DateFunction;
 import metodiFX.utils.DialogCreator;
 import my.metodi.ConnessionePG;
 import my.metodi.Metodi;
@@ -32,9 +35,8 @@ import sing.ListaProdottiSing;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.ResourceBundle;
-import java.util.TreeMap;
+import java.time.LocalDateTime;
+import java.util.*;
 
 public class ScaricoProdottoController implements Initializable
 {
@@ -46,6 +48,8 @@ public class ScaricoProdottoController implements Initializable
 	private final NetLogger netLogger = NetLogger.getInstance();
 	private boolean isForReso = false;
 	private TreeMap<String, String> tm_dati_reso = null;
+	private ArrayList<StoricoApertureDati> al_dati = new ArrayList<>();
+	private DateFunction dateFunction = DateFunction.getInstance();
 	
 	@FXML
 	private TextField jtf_prod;
@@ -57,8 +61,29 @@ public class ScaricoProdottoController implements Initializable
 	private TableColumn<OrdineCreaRicercaTRow, String> colNome;
 	@FXML
 	private TableColumn<OrdineCreaRicercaTRow, String> colFornitore;
+	
+	@FXML
+	private TableView<StoricoApertureTRow> jt_storico;
+	@FXML
+	private TableColumn<StoricoApertureTRow, String> colLotto;
+	@FXML
+	private TableColumn<StoricoApertureTRow, String> colPosizione;
+	@FXML
+	private TableColumn<StoricoApertureTRow, String> colKgAperti;
+	@FXML
+	private TableColumn<StoricoApertureTRow, String> colUtente;
+	@FXML
+	private TableColumn<StoricoApertureTRow, String> colDataApertura;
+	@FXML
+	private TableColumn<StoricoApertureTRow, String> colDataFine;
+	@FXML
+	private TableColumn<StoricoApertureTRow, String> colUtenteCarica;
+	
+	
 	@FXML
 	private AnchorPane paneSilos;
+	@FXML
+	private AnchorPane paneAperMag;
 	@FXML
 	private ImageView jb_fine_lotto_silos;
 	@FXML
@@ -100,6 +125,7 @@ public class ScaricoProdottoController implements Initializable
 		initTable();
 		setPermessi();
 		initView();
+		setPermessiTable();
 		
 		al_btn_lotti.add(jb_lotto_1);
 		al_btn_lotti.add(jb_lotto_2);
@@ -145,6 +171,18 @@ public class ScaricoProdottoController implements Initializable
 		colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
 		colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
 		colFornitore.setCellValueFactory(new PropertyValueFactory<>("fornitore"));
+		
+		jt_storico.getItems().clear();
+		jt_storico.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+		
+		colLotto.setCellValueFactory(new PropertyValueFactory<>("lotto"));
+		colPosizione.setCellValueFactory(new PropertyValueFactory<>("collocazione"));
+		colKgAperti.setCellValueFactory(new PropertyValueFactory<>("kgAperti"));
+		colUtente.setCellValueFactory(new PropertyValueFactory<>("utente"));
+		colUtenteCarica.setCellValueFactory(new PropertyValueFactory<>("utenteCarica"));
+		colDataApertura.setCellValueFactory(new PropertyValueFactory<>("dataApertura"));
+		colDataFine.setCellValueFactory(new PropertyValueFactory<>("dataFine"));
+		
 	}
 	
 	private void setPermessi()
@@ -166,9 +204,22 @@ public class ScaricoProdottoController implements Initializable
 			jb_lotto_8.setDisable(true);
 		}
 	}
+	private void setPermessiTable()
+	{
+		UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
+		
+		if (utente.getIdGruppo() == 1 || utente.getIdGruppo() == 3 || utente.getIdGruppo() == 4)
+		{
+			jt_storico.setVisible(true);
+		}else{
+			jt_storico.setVisible(false);
+		}
+	}
+	
 	
 	private void initView()
 	{
+
 		paneSilos.setVisible(false);
 		paneCisterna.setVisible(false);
 		paneManuale.setVisible(false);
@@ -189,6 +240,7 @@ public class ScaricoProdottoController implements Initializable
 		jb_lotto_6.setStyle("");
 		jb_lotto_7.setStyle("");
 		jb_lotto_8.setStyle("");
+		
 	}
 	
 	@FXML
@@ -211,8 +263,11 @@ public class ScaricoProdottoController implements Initializable
 		
 		initView();
 		getLottiAttuali();
+		getLottiStorico();
+		popolaTableDati();
 		getGiacenza();
 		setPermessi();
+		setPermessiTable();
 	}
 	
 	private void setFineLotto(String posizione)
@@ -434,7 +489,8 @@ public class ScaricoProdottoController implements Initializable
 				row.setCodice(p.getCodice());
 				row.setFornitore(p.getFornitore());
 				row.setNome(p.getNome());
-				
+				row.setNome(p.getNome());
+
 				al_row.add(row);
 			}
 		
@@ -563,21 +619,35 @@ public class ScaricoProdottoController implements Initializable
 			else
 				s_man = "Lotto attuale manuale: n.d.";
 			
-			String s_sql_silos = "SELECT lotto, data_inserimento "
+			/*String s_sql_silos = "SELECT lotto, data_inserimento "
 					+ " FROM prodotti_uso_cc   "
 					+ " WHERE collocazione = 'Silos' and id_prodotto = '"
 					+ codice_prodotto + "' "
 					+ " AND codice_fornitore = '" + codice_fornitore + "' "
 					+ " AND data_fine IS NULL"
-					+ " ORDER BY data_inserimento DESC";
+					+ " ORDER BY data_inserimento DESC";*/
+			String s_sql_silos = "SELECT cc.lotto, cc.data_inserimento  , ap.id_progr_cc , cc.utente_carica "
+								 + "FROM prodotti_uso_cc cc "
+			                     + "INNER JOIN archivio_prodotti ap on ( ap.codice = id_prodotto) "
+								 + " WHERE collocazione = 'Silos' and id_prodotto = '"
+								 + codice_prodotto + "' "
+								 + " AND codice_fornitore = '" + codice_fornitore + "' "
+								 + " AND data_fine IS NULL"
+								 + " ORDER BY cc.data_inserimento DESC";
+			
 			ArrayList<TreeMap<String, String>> v_res_silos = conPG.getResultAlTm(s_sql_silos);
+
 			
 			if (!v_res_silos.isEmpty())
 			{
 				TreeMap<String, String> ht_mac = v_res_silos.get(0);
 				
-				s_silos = "Lotto attuale silos: " + ht_mac.get("lotto")
-						+ " - " + ht_mac.get("data_inserimento").split("\\.")[0];
+				s_silos = "Lotto attuale silos: " + ht_mac.get("cc.lotto")
+						+ " - " + ht_mac.get("cc.data_inserimento").split("\\.")[0]
+						+ " - SILOS N° " +  ht_mac.get("ap.id_progr_cc")  ;
+				if(ht_mac.get("cc.utente_carica") != null ){
+					s_silos = s_silos +" - caricato da: " +  ht_mac.get("cc.utente_carica");
+				}
 				paneSilos.setVisible(true);
 			}
 			else
@@ -622,5 +692,137 @@ public class ScaricoProdottoController implements Initializable
 			netLogger.addLogString("Errore nel metodo getLottiAttuali in ScaricoProdottoController");
 			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, "");
 		}
+	}
+	
+	private void getLottiStorico()
+	{
+	
+		OrdineCreaRicercaTRow sel_row = jt_view.getSelectionModel().getSelectedItem();
+		
+		if (sel_row == null)
+			return;
+		
+		String codice_prodotto = sel_row.getCodice();
+		String codice_fornitore = FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice();
+		
+		String sql_select = "SELECT lotto, collocazione, peso_lotto, data_inserimento, data_fine, utente, utente_carica " +
+				"FROM prodotti_uso_cc " +
+				"WHERE id_prodotto = '" + codice_prodotto + "' " +
+				"AND codice_fornitore = '" + codice_fornitore + "' " +
+				"ORDER BY data_inserimento DESC";
+		
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
+			
+			con.close();
+			
+			if (al_res != null && !al_res.isEmpty())
+			{
+				TreeMap<String, ArrayList<StoricoApertureDati>> tm_temp = new TreeMap<>();
+				String curr_check = "";
+				
+				for (TreeMap<String, String> tm_res : al_res)
+				{
+					String lotto = tm_res.get("lotto");
+					String collocazione = tm_res.get("collocazione");
+					String data_inserimento = tm_res.get("data_inserimento");
+					String map_key = lotto + ";" + collocazione + ";" + data_inserimento;
+					boolean replace = false;
+					StoricoApertureDati storicoApertureDati = new StoricoApertureDati();
+					
+					if (curr_check.equals(map_key))
+					{
+						replace = true;
+						
+						storicoApertureDati = tm_temp.get(map_key) == null || tm_temp.get(map_key).isEmpty() ?
+								new StoricoApertureDati() :
+								tm_temp.get(map_key).get(tm_temp.get(map_key).size() - 1);
+					}
+					
+					storicoApertureDati.setLotto(lotto);
+					storicoApertureDati.setCollocazione(collocazione);
+					storicoApertureDati.addKgAperti(metodi.approssimaDouble(Double.parseDouble(tm_res.get("peso_lotto")), 2));
+					
+					if (tm_res.get("utente") != null){
+						storicoApertureDati.setUtente(tm_res.get("utente"));
+					}
+					if (tm_res.get("utente_carica") != null){
+						storicoApertureDati.setUtenteCarica(tm_res.get("utente_carica"));
+					}
+					
+					
+					
+					if (tm_res.get("data_inserimento") != null)
+					{
+						LocalDateTime ld_ins = dateFunction.string2LocalDateTime(tm_res.get("data_inserimento").split("\\.")[0], "yyyy-MM-dd HH:mm:ss");
+						
+						if (storicoApertureDati.getDataApertura() == null || storicoApertureDati.getDataApertura().isAfter(ld_ins))
+							storicoApertureDati.setDataApertura(ld_ins);
+					}
+					
+					if (tm_res.get("data_fine") != null)
+					{
+						LocalDateTime ld_fine = dateFunction.string2LocalDateTime(tm_res.get("data_fine").split("\\.")[0], "yyyy-MM-dd HH:mm:ss");
+						
+						if (storicoApertureDati.getDataFine() == null || storicoApertureDati.getDataFine().isBefore(ld_fine))
+							storicoApertureDati.setDataFine(ld_fine);
+					}
+					else
+						storicoApertureDati.setDataFine(null);
+					
+					curr_check = map_key;
+					
+					ArrayList<StoricoApertureDati> al_add = tm_temp.getOrDefault(map_key, new ArrayList<>());
+					
+					if (replace)
+						if (!al_add.isEmpty())
+							al_add.remove(al_add.size() - 1);
+					
+					al_add.add(storicoApertureDati);
+					
+					tm_temp.put(map_key, al_add);
+				}
+				
+				al_dati = new ArrayList<>();
+				
+				for (Map.Entry<String, ArrayList<StoricoApertureDati>> entry : tm_temp.entrySet())
+					al_dati.addAll(entry.getValue());
+				
+			}else{
+				al_dati = new ArrayList<>();
+			}
+			
+			al_dati.sort(Comparator.comparing(StoricoApertureDati::getDataApertura).reversed());
+		}
+		catch (SQLException e)
+		{
+			e.printStackTrace();
+			NetLogger.getInstance().addLogString("Errore nel metodo loadDati in StoricoApertureController");
+			NetLogger.getInstance().addExceptionLogString(LogType.SQL_EXC, e, sql_select);
+		}
+	}
+	
+	private void popolaTableDati()
+	{
+		ArrayList<StoricoApertureTRow> al_data = new ArrayList<>();
+		
+		for (StoricoApertureDati sad : al_dati)
+		{
+			StoricoApertureTRow sadtr = new StoricoApertureTRow();
+			
+			sadtr.setLotto(sad.getLotto());
+			sadtr.setCollocazione(sad.getCollocazione());
+			sadtr.setKgAperti(Double.toString(metodi.approssimaDouble(sad.getKgAperti(), 2)));
+			sadtr.setUtente(sad.getUtente());
+			sadtr.setUtenteCarica(sad.getUtenteCarica());
+			sadtr.setDataApertura(dateFunction.localDateTime2String(sad.getDataApertura(), "dd-MM-yyyy HH:mm:ss"));
+			sadtr.setDataFine(dateFunction.localDateTime2String(sad.getDataFine(), "dd-MM-yyyy HH:mm:ss"));
+			
+			al_data.add(sadtr);
+		}
+		
+		jt_storico.setItems(FXCollections.observableArrayList(al_data));
 	}
 }

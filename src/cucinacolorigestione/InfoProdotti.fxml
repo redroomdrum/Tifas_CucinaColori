@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
-<AnchorPane id="AnchorPane" prefHeight="740.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="info_prod.InfoProdottiController">
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane id="AnchorPane" prefHeight="757.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="info_prod.InfoProdottiController">
    <children>
       <Label layoutX="14.0" layoutY="14.0" prefHeight="32.0" prefWidth="85.0" text="Prodotto:" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="10.0">
          <font>
@@ -26,10 +35,11 @@
          <columns>
             <TableColumn fx:id="colCodice" editable="false" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
             <TableColumn fx:id="colNome" editable="false" maxWidth="470.0" minWidth="470.0" prefWidth="470.0" resizable="false" sortable="false" text="Nome" />
-            <TableColumn fx:id="colFornitore" editable="false" maxWidth="340.0" minWidth="340.0" prefWidth="340.0" resizable="false" sortable="false" text="Fornitore" />
+            <TableColumn fx:id="colFornitore" editable="false" maxWidth="300.0" minWidth="300.0" prefWidth="300.0" resizable="false" sortable="false" text="Fornitore" />
+            <TableColumn fx:id="colInUso" editable="false" maxWidth="340.0" minWidth="40.0" prefWidth="40.0" resizable="false" sortable="false" text="In Uso" />
          </columns>
       </TableView>
-      <AnchorPane layoutX="10.0" layoutY="270.0" prefWidth="200.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="290.0" AnchorPane.topAnchor="265.0">
+      <AnchorPane layoutX="10.0" layoutY="270.0" prefHeight="344.0" prefWidth="339.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="651.0" AnchorPane.topAnchor="265.0">
          <children>
             <Label fx:id="jl_codice" layoutX="6.0" layoutY="6.0" text="Codice:" AnchorPane.leftAnchor="0.0" AnchorPane.topAnchor="0.0">
                <font>
@@ -123,6 +133,14 @@
                   <Cursor fx:constant="HAND" />
                </cursor>
             </Label>
+            <Label fx:id="jl_zhdc" layoutY="323.0" onMouseClicked="#zdhcClick" text="ZDHC:">
+               <font>
+                  <Font name="Verdana" size="14.0" />
+               </font>
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+            </Label>
 			
          </children>
       </AnchorPane>
@@ -174,7 +192,7 @@
                </cursor>
             </ImageView>
          </children></Pane>
-      <Button fx:id="jb_normative" layoutX="10.0" layoutY="574.0" mnemonicParsing="false" onMouseClicked="#normativeBtnClick" prefHeight="29.0" prefWidth="260.0" text="Normative" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="600.0">
+      <Button fx:id="jb_normative" layoutX="14.0" layoutY="618.0" mnemonicParsing="false" onMouseClicked="#normativeBtnClick" prefHeight="29.0" prefWidth="260.0" text="Normative" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="618.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
@@ -182,7 +200,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="jb_pericoli" layoutX="157.0" layoutY="567.0" mnemonicParsing="false" onMouseClicked="#pericoliBtnClick" text="Indicazioni di pericolo e consigli" AnchorPane.rightAnchor="450.0" AnchorPane.topAnchor="600.0">
+      <Button fx:id="jb_pericoli" layoutX="290.0" layoutY="618.0" mnemonicParsing="false" onMouseClicked="#pericoliBtnClick" text="Indicazioni di pericolo e consigli" AnchorPane.rightAnchor="450.0" AnchorPane.topAnchor="618.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
@@ -195,7 +213,7 @@
             <Font name="Verdana" size="14.0" />
          </font>
       </TextArea>
-      <Button fx:id="jb_etichetta_campione" layoutX="727.0" layoutY="575.0" mnemonicParsing="false" onMouseClicked="#creaEtichettaCampBtnClick" prefHeight="29.0" prefWidth="285.0" text="Crea Etichetta Colorante Campione" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="575.0">
+      <Button fx:id="jb_etichetta_campione" layoutX="705.0" layoutY="580.0" mnemonicParsing="false" onMouseClicked="#creaEtichettaCampBtnClick" prefHeight="29.0" prefWidth="285.0" text="Crea Etichetta Colorante Campione" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="580.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
@@ -203,7 +221,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="jb_etichetta" layoutX="727.0" layoutY="575.0" mnemonicParsing="false" onMouseClicked="#creaEtichettaBtnClick" prefHeight="29.0" prefWidth="285.0" text="Crea Etichetta" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="615.0">
+      <Button fx:id="jb_etichetta" layoutX="705.0" layoutY="647.0" mnemonicParsing="false" onMouseClicked="#creaEtichettaBtnClick" prefHeight="29.0" prefWidth="285.0" text="Crea Etichetta" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="647.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
@@ -211,7 +229,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="jb_foglio_cis" layoutX="737.0" layoutY="585.0" mnemonicParsing="false" onMouseClicked="#stampaFoglioCisBtnClick" prefHeight="29.0" prefWidth="285.0" text="Stampa Foglio Cis" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="665.0">
+      <Button fx:id="jb_foglio_cis" layoutX="705.0" layoutY="681.0" mnemonicParsing="false" onMouseClicked="#stampaFoglioCisBtnClick" prefHeight="29.0" prefWidth="285.0" text="Stampa Foglio Cis" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="681.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
@@ -227,7 +245,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="jb_copia_prodotto" layoutX="938.0" layoutY="499.0" mnemonicParsing="false" onMouseClicked="#copiaProdottoBtnClick" prefWidth="267.0" text="Copia prodotto selezionato" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="420.0">
+      <Button fx:id="jb_copia_prodotto" layoutX="723.0" layoutY="397.0" mnemonicParsing="false" onMouseClicked="#copiaProdottoBtnClick" prefWidth="267.0" text="Copia prodotto selezionato" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="397.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
@@ -235,7 +253,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="jb_storico_aperture" layoutX="938.0" layoutY="499.0" mnemonicParsing="false" onMouseClicked="#storicoApertureBtnClick" prefWidth="267.0" text="Storico aperture" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="465.0">
+      <Button fx:id="jb_storico_aperture" layoutX="723.0" layoutY="481.0" mnemonicParsing="false" onMouseClicked="#storicoApertureBtnClick" prefWidth="267.0" text="Storico aperture" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="481.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
@@ -243,7 +261,15 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button fx:id="jb_edit_prod" layoutX="938.0" layoutY="499.0" mnemonicParsing="false" onMouseClicked="#editProdBtnClick" prefWidth="267.0" text="Modifica prodotto" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="510.0">
+      <Button fx:id="jb_edit_prod" layoutX="723.0" layoutY="520.0" mnemonicParsing="false" onMouseClicked="#editProdBtnClick" prefWidth="267.0" text="Modifica prodotto" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="520.0">
+         <font>
+            <Font name="Verdana" size="15.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <Button fx:id="jb_abilita_disabilita_prod" layoutX="723.0" layoutY="443.0" mnemonicParsing="false" onMouseClicked="#abilitaDisabilitaBtnClick" prefWidth="267.0" text="Abilita / Disabilita prodotto" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="443.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>

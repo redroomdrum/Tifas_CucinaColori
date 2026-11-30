@@ -38,12 +38,13 @@ public class ListaProdottiSing
 	private void setListaProdotti()
 	{
 		String sql_select_prodotti = "SELECT ap.codice, ap.nome, f.nome, ap.uso,"
-				+ " ap.data_eliminazione_lotto_manuale, ap.tipo, ap.classe, ap.classe_spec "
+				+ " ap.data_eliminazione_lotto_manuale, ap.tipo, ap.classe, ap.classe_spec, ap.data_fine_utilizzo "
 				+ " FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f,"
 				+ " fornitore f "
 				+ " WHERE ap.codice = ap2f.codice_prodotto "
 				+ " AND ap2f.codice_fornitore = f.codice"
 				+ " AND ap.codice != '1' "
+				+ " AND f.attivo='t' "
 				+ " ORDER BY ap.codice";
 		
 		try
@@ -64,6 +65,7 @@ public class ListaProdottiSing
 					p_temp.setUso(tm.get("ap.uso").equals("t"));
 					p_temp.setDataFineUsoManuale(tm.get("ap.data_eliminazione_lotto_manuale"));
 					p_temp.setTipo(tm.get("ap.tipo"));
+					p_temp.setDataFineUtilizzo(tm.get("ap.data_fine_utilizzo"));
 					p_temp.setClasse(tm.get("ap.classe"));
 					
 					if (tm.get("ap.classe_spec") != null)
@@ -126,6 +128,11 @@ public class ListaProdottiSing
 	public ArrayList<Prodotto> getListaProdottiInUso()
 	{
 		return prodotti_in_uso;
+	}
+
+	public ArrayList<Prodotto> getListaProdotti()
+	{
+		return prodotti_totale;
 	}
 	
 	public ArrayList<Prodotto> getProdottiRicerca(String s, boolean in_uso)

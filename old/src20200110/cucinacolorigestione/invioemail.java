@@ -24,9 +24,9 @@ import javax.swing.JPasswordField;
 public class invioemail {
 
     private static final String SMTP_HOST_NAME = "smtp.gmail.com";
-    private static final int SMTP_HOST_PORT = 465;
+    private static final int SMTP_HOST_PORT = 587;
     private static final String SMTP_AUTH_USER = "tifas.auto@gmail.com";
-    private static final String SMTP_AUTH_PWD  = "prova1234";
+    private static final String SMTP_AUTH_PWD  = "YEiQPVENYSP";
     
     public  invioemail(Vector col, Hashtable mail, int id, String note) throws MessagingException {
         

@@ -1,5 +1,6 @@
 package jfx_table_row;
 
+import com.sun.org.apache.xpath.internal.operations.Bool;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 
@@ -13,6 +14,7 @@ public class OrdineCreaRicercaTRow
     private SimpleStringProperty codice = new SimpleStringProperty("");
     private SimpleStringProperty nome = new SimpleStringProperty("");
     private SimpleStringProperty fornitore = new SimpleStringProperty("");
+    private SimpleBooleanProperty inUso = new SimpleBooleanProperty(false);
 
     public String getCodice()
     {
@@ -53,4 +55,14 @@ public class OrdineCreaRicercaTRow
 	{
 		this.checked = checked;
 	}
+
+    public void setInUso(Boolean checked)
+    {
+        this.inUso.set(checked);
+    }
+
+    public Boolean getInUso()
+    {
+      return  this.inUso.get();
+    }
 }

@@ -5,7 +5,9 @@ import my.metodi.Metodi;
 import my.metodi.MetodiAS;
 import my.metodi.SwitchDB;
 import sing.ListaProdottiSing;
+import utils.Utils;
 
+import javax.swing.*;
 import java.awt.*;
 import java.sql.SQLException;
 import java.util.Hashtable;
@@ -50,7 +52,6 @@ public class ricetta_time extends javax.swing.JFrame {
                 jt_okKeyPressed(evt);
             }
         });
-
         jLabel1.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
         jLabel1.setText("Pesatura ricette");
 
@@ -66,6 +67,7 @@ public class ricetta_time extends javax.swing.JFrame {
                 .addGap(181, 181, 181)
                 .addComponent(jLabel1)
                 .addContainerGap(496, Short.MAX_VALUE))
+
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -75,7 +77,7 @@ public class ricetta_time extends javax.swing.JFrame {
                 .addGap(33, 33, 33)
                 .addComponent(jt_ok, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(57, Short.MAX_VALUE))
-        );
+         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -100,6 +102,7 @@ public class ricetta_time extends javax.swing.JFrame {
                 ConnessionePG conPG = new ConnessionePG(dbTifas);
                 
                 String s_data = met.getTimestampNow("all");
+                String s_data_ita = Utils.getTimestampNowIta();
                 
                 //s_data = "2016-10-4 18:26:17";
                 
@@ -233,7 +236,7 @@ public class ricetta_time extends javax.swing.JFrame {
                 
                 
             jt_ok.setText("");
-            print p = new print(s_et, s_barcode, s_data);
+            print p = new print(s_et, s_barcode, s_data_ita);
             
             } catch (SQLException ex) {
                 Logger.getLogger(ricetta_time.class.getName()).log(Level.SEVERE, null, ex);

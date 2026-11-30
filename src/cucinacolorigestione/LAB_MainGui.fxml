@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="148.0" prefWidth="745.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="laboratorio.LAB_MainGuiController">
+    <children>
+        <AnchorPane prefHeight="136.0" prefWidth="735.0" style="-fx-border-color: black;" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
+            <children>
+
+                <Button fx:id="jb_info" layoutX="196.0" layoutY="83.0" mnemonicParsing="false" onMouseClicked="#infoBtnClick" prefHeight="30.0" prefWidth="344.0" text="INFO" AnchorPane.rightAnchor="195.0" AnchorPane.topAnchor="83.0">
+                    <cursor>
+                        <Cursor fx:constant="HAND" />
+                    </cursor>
+                    <font>
+                        <Font name="Verdana" size="16.0" />
+                    </font>
+                </Button>
+
+                <Button fx:id="jb_new_prod" layoutX="376.0" layoutY="21.0" mnemonicParsing="false" onMouseClicked="#nuovoProdottoBtnClick" prefHeight="30.0" prefWidth="344.0" text="INSERISCI NUOVO PRODOTTO" AnchorPane.rightAnchor="15.0" AnchorPane.topAnchor="21.0">
+                    <cursor>
+                        <Cursor fx:constant="HAND" />
+                    </cursor>
+                    <font>
+                        <Font name="Verdana" size="16.0" />
+                    </font>
+                </Button>
+
+                <Button fx:id="jb_fornitori" layoutX="14.0" layoutY="22.0" mnemonicParsing="false" onMouseClicked="#fornitoriBtnClick" prefHeight="30.0" prefWidth="344.0" text="ANAGRAFICA FORNITORI" AnchorPane.leftAnchor="14.0" AnchorPane.topAnchor="22.0">
+                    <cursor>
+                        <Cursor fx:constant="HAND" />
+                    </cursor>
+                    <font>
+                        <Font name="Verdana" size="16.0" />
+                    </font>
+                </Button>
+
+            </children>
+        </AnchorPane>
+    </children>
+</AnchorPane>

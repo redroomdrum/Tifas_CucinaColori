@@ -22,7 +22,7 @@ import java.util.ResourceBundle;
 
 public class MSDS_SetiDatiController implements Initializable
 {
-	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
+	private  String db = SwitchDB.getIstance().getDbTifas();
 	private final DateFunction dateFunction = DateFunction.getInstance();
 	private String codice_prodotto = "";
 	private String codice_fornitore = "";
@@ -41,6 +41,13 @@ public class MSDS_SetiDatiController implements Initializable
 	{
 		this.codice_prodotto = codice_prodotto;
 		this.codice_fornitore = codice_fornitore;
+	}
+	
+	public void initView(String codice_prodotto, String codice_fornitore , boolean isLab)
+	{
+		this.codice_prodotto = codice_prodotto;
+		this.codice_fornitore = codice_fornitore;
+		db =SwitchDB.getIstance().getDbLab();
 	}
 	
 	@FXML
@@ -70,7 +77,7 @@ public class MSDS_SetiDatiController implements Initializable
 		
 		try
 		{
-			ConnessionePG con = new ConnessionePG(dbTifas);
+			ConnessionePG con = new ConnessionePG(db);
 			
 			con.update(sql_update);
 			con.close();

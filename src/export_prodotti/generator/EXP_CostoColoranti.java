@@ -258,12 +258,14 @@ public class EXP_CostoColoranti
 					+ "FROM lavorazione_tintura l, tint2prod_3 t "
 					+ "WHERE t.tintura_numero = l.id_tintura "
 					+ "AND l.data_pesatura_ricetta >= '" + getData6() + "' "
+					//+ "AND l.data_pesatura_ricetta <= '" + data_fine + " 23:59:59' "
 					+ "GROUP BY l.reparto, t.prodotto_codice ";
 			
 			String sql_select_aus_jet = "SELECT l.reparto, t.prodotto_codice, SUM(t.qta) "
 					+ "FROM lavorazione_tintura l, tint2prod_aus t "
 					+ "WHERE t.tintura_numero = l.id_tintura "
 					+ "AND l.data_pesatura_ricetta >= '" + getData6() + "' "
+					//+ "AND l.data_pesatura_ricetta <= '" + data_fine + " 23:59:59' "
 					+ "GROUP BY l.reparto, t.prodotto_codice ";
 			
 			String sql_select_tot = sql_select + " UNION " + sql_select_aus_jet;

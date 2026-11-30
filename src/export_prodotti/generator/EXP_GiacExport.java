@@ -47,6 +47,7 @@ public class EXP_GiacExport
 	private TreeMap<String, EXP_GiacProdottoStock> tm_dati_in_between = new TreeMap<>();
 	private TreeMap<String, EXP_GiacProdottoExcelProduzione> tm_dati_in_prod_1 = new TreeMap<>();
 	private TreeMap<String, EXP_GiacProdottoExcelProduzione> tm_dati_in_prod_2 = new TreeMap<>();
+	private TreeMap<String, EXP_GiacProdottoExcelProduzione> tm_dati_gia_iniz= new TreeMap<>();
 	
 	public EXP_GiacExport(String data_inizio, String data_fine, EXP_ExportType exportType, String tipo_prod)
 	{
@@ -61,6 +62,7 @@ public class EXP_GiacExport
 	{
 		q.computeData(data_inizio, ">=");
 		
+		tm_dati_gia_iniz = q.getGiacenzaIniziale();
 		tm_dati_mag_1 = q.getDatiProdottiMagazzino();
 		tm_dati_in_1 = q.getDatiProdottiArrivi();
 		tm_dati_cc_1 = q.getDatiProdottiUso();
@@ -77,17 +79,19 @@ public class EXP_GiacExport
 		
 		tm_dati_in_between = q.loadDatiProdottiInBetween(data_inizio, data_fine);
 		
-		q.loadQtaInProduzione(data_inizio);
-		
+		//TODO: Sistemare con un
+		//q.loadQtaInProduzione(data_inizio);
 		tm_dati_in_prod_1 = q.getDatiInProduzione();
 		
+		//TODO: rimettere variabile
 		q.loadQtaInProduzione(data_fine);
+		//q.loadQtaInProduzione("2021-12-01"); Enrico
 		
 		tm_dati_in_prod_2 = q.getDatiInProduzione();
 		
 		calcolaTotale();
 		
-		if (exportType == EXP_ExportType.GIACENZE)
+		if (exportType == EXP_ExportType.GIACENZE || exportType == EXP_ExportType.GIACENZE_FISCALE)
 		{
 			setCorrectDataInizio();
 			setCorrectDataFine();
@@ -491,6 +495,13 @@ public class EXP_GiacExport
 				creaCellaStringa(sh, row, cs, 5, "Classe", null);
 				creaCellaStringa(sh, row, cs, 6, "Consumo", null);
 				break;
+			case GIACENZE_FISCALE:
+				creaCellaStringa(sh, row, cs, 2, "Giacenza al " + xlsx_data_inizio, null);
+				creaCellaStringa(sh, row, cs, 3, "Arrivati", null);
+				creaCellaStringa(sh, row, cs, 4, "Consumo periodo", null);
+				creaCellaStringa(sh, row, cs, 5, "Giacenza al " + xlsx_data_fine, null);
+				creaCellaStringa(sh, row, cs, 6, "Valore magazzino", null);
+				break;
 			default:
 				break;
 		}
@@ -521,8 +532,13 @@ public class EXP_GiacExport
 			double arrivi = 0d;
 			double consumo = 0d;
 			double tot_fine = 0d;
+			boolean valGiaInz=true;
 			ArrayList<String> al_fornitori = getFornitoriByProdotto(cod_prod, al_prodotti_fornitore);
 			ArrayList<EXP_GiacProdottoPrezzo> al_prezzi = new ArrayList<>();
+			
+			if(cod_prod.equalsIgnoreCase("F5403")==true){
+				valGiaInz=true;
+			}
 			
 			for (String fornitore : al_fornitori)
 			{
@@ -543,9 +559,17 @@ public class EXP_GiacExport
 					EXP_GiacProdottoStock p_in_between = tm_dati_in_between.get(key);
 					EXP_GiacProdottoExcelProduzione p_prod_1 = tm_dati_in_prod_1.get(key);
 					EXP_GiacProdottoExcelProduzione p_prod_2 = tm_dati_in_prod_2.get(key);
+					EXP_GiacProdottoExcelProduzione p_gia_iniz = tm_dati_gia_iniz.get(cod_prod);
 					
-					if (p_one != null)
-						temp_tot_inizio += p_one.getQta();
+					if (exportType == EXP_ExportType.GIACENZE_FISCALE){
+						if (p_gia_iniz != null && valGiaInz){
+							temp_tot_inizio += p_gia_iniz.getQta();
+							valGiaInz = false;
+						}
+					}else{
+						if (p_one != null)
+							temp_tot_inizio += p_one.getQta();
+					}
 					
 					if (p_two != null)
 						temp_tot_fine += p_two.getQta();
@@ -570,8 +594,11 @@ public class EXP_GiacExport
 					
 					temp_consumo += temp_tot_inizio + temp_arrivi - temp_tot_fine;
 					
-					if (temp_consumo < 0)
-						temp_consumo = 0;
+					if (exportType != EXP_ExportType.GIACENZE_FISCALE){
+						if (temp_consumo < 0)
+							temp_consumo = 0;
+					}
+
 					
 					consumo += temp_consumo;
 					tot_inizio += temp_tot_inizio;
@@ -614,7 +641,7 @@ public class EXP_GiacExport
 						consumo = 0;
 						tot_fine = 0;
 					}
-					else if (exportType == EXP_ExportType.GIACENZE)
+					else if (exportType == EXP_ExportType.GIACENZE || exportType == EXP_ExportType.GIACENZE_FISCALE)
 						al_prezzi.addAll(getListaPrezzi(cod_prod, FornitoreSing.getInstance(false).getFornitoreByNome(fornitore).getCodice(), lotto, temp_tot_fine));
 				}
 				
@@ -648,7 +675,7 @@ public class EXP_GiacExport
 				}
 			}
 			
-			if (exportType == EXP_ExportType.GIACENZE)
+			if (exportType == EXP_ExportType.GIACENZE || exportType == EXP_ExportType.GIACENZE_FISCALE)
 			{
 				double d_costo_tot = 0d;
 				TreeMap<String, ArrayList<EXP_GiacProdottoPrezzo>> tm_lotto2prezzi = getLotto2Prezzi(al_prezzi);
@@ -734,6 +761,16 @@ public class EXP_GiacExport
 				
 				start_file_name = "consumo_prodotti_lotto";
 				break;
+			case GIACENZE_FISCALE:
+				for (int i = 2; i <= 6; i++)
+					sh.setColumnWidth(i, 4200);
+				
+				sh.setColumnWidth(0, 3800);
+				sh.setColumnWidth(1, 13000);
+				
+				start_file_name = "giacenze_fiscale";
+				break;
+				
 			default:
 				break;
 		}

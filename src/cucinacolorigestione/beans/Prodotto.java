@@ -7,6 +7,7 @@ public class Prodotto
 	private String fornitore = "";
 	private boolean uso = true;
 	private String data_fine_uso_manuale = null;
+	private String data_fine_utilizzo = null;
 	private String classe = "";
 	private String classeSpec = null;
 	private String tipo = "";
@@ -61,7 +62,9 @@ public class Prodotto
 	{
 		this.data_fine_uso_manuale = data_fine_uso_manuale;
 	}
-	
+
+
+
 	public String getClasse()
 	{
 		return classe;
@@ -101,4 +104,15 @@ public class Prodotto
 	{
 		this.silos = silos;
 	}
+
+	public void setDataFineUtilizzo(String data_fine_uso_manuale)
+	{
+		this.data_fine_utilizzo = data_fine_uso_manuale;
+	}
+
+	public String getDataFineUtilizzo()
+	{
+	  	return this.data_fine_utilizzo;
+	}
+
 }

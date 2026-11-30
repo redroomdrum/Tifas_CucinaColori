@@ -1,5 +1,6 @@
 package jfx_table_row;
 
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 
 /**
@@ -16,6 +17,19 @@ public class NormativaProdottoTRow
     private SimpleStringProperty classe = new SimpleStringProperty("");
     private SimpleStringProperty conformita = new SimpleStringProperty("");
     private SimpleStringProperty commenti = new SimpleStringProperty("");
+    private SimpleBooleanProperty check = new SimpleBooleanProperty(false);
+    private SimpleStringProperty sap_codice = new SimpleStringProperty("");
+
+    public Boolean getCheck()
+    {
+        return check.get();
+    }
+
+    public void setCheck(Boolean normativa)
+    {
+        this.check.set(normativa);
+    }
+
 
     public String getNormativa()
     {
@@ -96,4 +110,16 @@ public class NormativaProdottoTRow
 	{
 		this.attiva = attiva;
 	}
+
+    public String getSap_codice() {
+        return sap_codice.get();
+    }
+
+    public SimpleStringProperty sap_codiceProperty() {
+        return sap_codice;
+    }
+
+    public void setSap_codice(String sap_codice) {
+        this.sap_codice.set(sap_codice);
+    }
 }

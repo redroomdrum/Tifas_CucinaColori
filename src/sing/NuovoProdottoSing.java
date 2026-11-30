@@ -315,7 +315,7 @@ public class NuovoProdottoSing
 		}
 	}
 	
-	public boolean insertProdotto(TreeMap<String, String> tm_ap, TreeMap<String, String> tm_ap2f)
+	public boolean insertProdotto(TreeMap<String, String> tm_ap, TreeMap<String, String> tm_ap2f, boolean isModifica)
 	{
 		try
 		{
@@ -337,8 +337,9 @@ public class NuovoProdottoSing
 			con.insertAl(al_row_ap2f, "archivio_prodotti2fornitore");
 			
 			con.close();
-			
-			updateProdottiCodifica(tm_ap.get("tipo"), tm_ap.get("classe"), tm_ap.get("classe_spec"), tm_ap.get("codice"));
+			if(!isModifica){
+				updateProdottiCodifica(tm_ap.get("tipo"), tm_ap.get("classe"), tm_ap.get("classe_spec"), tm_ap.get("codice"));
+			}
 			
 			return true;
 		}

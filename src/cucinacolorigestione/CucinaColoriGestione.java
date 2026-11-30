@@ -34,12 +34,15 @@ public class CucinaColoriGestione extends Application
 		{
 			String db_path = "";
 			
+			/*
 			for (int i = 0; i < args.length; i += 2)
 				if (args[i].equals("-dbPath"))
 					db_path = args[i + 1];
 			
 			if (db_path.isEmpty())
 				System.exit(1);
+			*/
+			db_path = "C:\\Users\\t.bernasconi\\Ti.F.A.S. Spa Dropbox\\Enrico Carrer\\edp\\Netbeans Project GitHub\\CucinaColori";
 			
 			CaricaDati cd = new CaricaDati(db_path);
 			
@@ -88,7 +91,7 @@ public class CucinaColoriGestione extends Application
 		ControllerTemplate controllerTemplate = new ControllerTemplate();
 		
 		controllerTemplate.setFxmlLocation(new FXMLLoader(CucinaColoriGestione.class.getResource("MainGui.fxml")));
-		controllerTemplate.setFormTitle("Cucina Colori Gestione - v. 3.1.0");
+		controllerTemplate.setFormTitle("Cucina Colori Gestione - v. 3.4.4");
 		
 		Login login = new Login();
 		

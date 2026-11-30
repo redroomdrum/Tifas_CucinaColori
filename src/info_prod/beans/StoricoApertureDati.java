@@ -7,6 +7,9 @@ public class StoricoApertureDati
 	private String lotto = "";
 	private String collocazione = "";
 	private double kgAperti = 0;
+	private String utente ="";
+	private String utenteCarica;
+	private String utenteCarico ="";
 	private LocalDateTime dataApertura = null;
 	private LocalDateTime dataFine = null;
 	
@@ -65,5 +68,18 @@ public class StoricoApertureDati
 		this.collocazione = collocazione;
 	}
 	
+	public String getUtente()
+	{
+		return utente;
+	}
+	
+	public void setUtente(String utente)
+	{
+		this.utente = utente;
+	}
+	
+	public String getUtenteCarica() 	{ 		return utenteCarica;	}
+	
+	public void setUtenteCarica(String utenteCarica) 	{ 		this.utenteCarica = utenteCarica; 	}
 	
 }

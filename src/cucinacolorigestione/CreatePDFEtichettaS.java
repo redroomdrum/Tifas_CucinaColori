@@ -213,6 +213,8 @@ public class CreatePDFEtichettaS
 	{
 		SwitchDB.getIstance().setDbTifas("tifas");
 		SwitchDB.getIstance().setDbLab("laboratorio");
+		SwitchDB.getIstance().setDbSap("sap");
+
 		int oid_campione_old = 3644;
 		MachineConfig.getInstance(new Metodi().getNomePC().toUpperCase(), SwitchDB.getIstance().getDbTifas(), "CucinaColoriGestione");
 		TreeMap<String, String> tm_prod = getDatiProd(oid_campione_old);

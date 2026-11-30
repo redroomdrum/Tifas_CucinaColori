@@ -7,6 +7,8 @@ import adr.beans.ADR_Trasporto;
 import cucinacolorigestione.*;
 import cucinacolorigestione.beans.Prodotto;
 import frasi_rischio.FR_ShowController;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -22,11 +24,15 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.util.Callback;
+import jfx_table_row.NormativaProdottoTRow;
 import jfx_table_row.OrdineCreaRicercaTRow;
 import metodiFX.login.beans.UserData;
 import metodiFX.login.singleton.UserSing;
 import metodiFX.utils.DialogCreator;
+import my.beans.MSSQL_TableData;
 import my.metodi.*;
+import my.singleton.SingSapMSSQL;
 import network.NetLogger;
 import network.beans.LogType;
 import normative.ShowNormativaProdottoController;
@@ -34,6 +40,8 @@ import schede.MSDS_SetiDatiController;
 import sing.FornitoreSing;
 import sing.ListaProdottiSing;
 import sing.SingADR;
+import utils.CustomDialogCreator;
+import utils.NetworkShare;
 
 import java.io.File;
 import java.io.IOException;
@@ -44,6 +52,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.*;
 
 public class InfoProdottiController implements Initializable
@@ -51,8 +60,8 @@ public class InfoProdottiController implements Initializable
 	private final ListaProdottiSing lp = ListaProdottiSing.getInstance();
 	private final String dbTifas = SwitchDB.getIstance().getDbTifas();
 	private final String dbLab = SwitchDB.getIstance().getDbLab();
-	private final String path_sicurezza = "\\\\192.168.1.5\\Schede\\SCHEDE DI SICUREZZA\\";
-	private final String path_tecnica = "\\\\192.168.1.5\\Schede\\SCHEDE TECNICHE\\";
+	public  static final String path_sicurezza = "\\\\192.168.1.5\\Schede\\SCHEDE DI SICUREZZA\\";
+	public  static final String path_tecnica = "\\\\192.168.1.5\\Schede\\SCHEDE TECNICHE\\";
 	private final MachineConfig mc = MachineConfig.getInstanceData();
 	private final SingADR adr_sing = SingADR.getInstance(false);
 	private final UserData utente = UserSing.getInstance(false, "").getUtenteLoggato();
@@ -60,6 +69,7 @@ public class InfoProdottiController implements Initializable
 	private final NetLogger netLogger = NetLogger.getInstance();
 	private Integer copyType = null;
 	private TreeMap<String, String> tm_prod_copia = null;
+	private final static SingSapMSSQL singSap = SingSapMSSQL.getInstance();
 	
 	@FXML
 	private TextField jtf_prodotto;
@@ -73,6 +83,8 @@ public class InfoProdottiController implements Initializable
 	private TableColumn<OrdineCreaRicercaTRow, String> colNome;
 	@FXML
 	private TableColumn<OrdineCreaRicercaTRow, String> colFornitore;
+	@FXML
+	private TableColumn<OrdineCreaRicercaTRow, Boolean> colInUso;
 	@FXML
 	private Label jl_codice;
 	@FXML
@@ -130,8 +142,25 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private Button jb_edit_prod;
 	@FXML
+	private Button jb_abilita_disabilita_prod;
+	@FXML
 	private Label jl_quarantena;
-	
+	@FXML
+	private Label jl_zhdc;
+
+
+
+	//@FXML
+	//private TableView<NormativaProdottoTRow> jt_norme;
+	@FXML
+	private TableColumn<NormativaProdottoTRow, String> colNormativa;
+	@FXML
+	private TableColumn<NormativaProdottoTRow, String> colAnno;
+	@FXML
+	private TableColumn<NormativaProdottoTRow, String> colVersione;
+	@FXML
+	private TableColumn<NormativaProdottoTRow, Boolean> colCheckBox;
+
 	@Override
 	public void initialize(URL url, ResourceBundle rb) { }
 	
@@ -149,7 +178,7 @@ public class InfoProdottiController implements Initializable
 		
 		jb_edit_prod.setVisible(false);
 		jb_storico_aperture.setVisible(false);
-		
+		jb_abilita_disabilita_prod.setVisible(false);
 		jb_copia_prodotto.setVisible(copyType != null);
 		
 		if (copyType != null && copyType == 2)
@@ -161,6 +190,7 @@ public class InfoProdottiController implements Initializable
 		jb_etichetta_campione.setDisable(true);
 		jb_foglio_cis.setDisable(true);
 		jb_etichetta_man.setDisable(true);
+		jb_abilita_disabilita_prod.setDisable(true);
 	}
 	
 	private void setProdottoSel(String codice, String fornitore)
@@ -200,6 +230,7 @@ public class InfoProdottiController implements Initializable
 				jb_etichetta.setVisible(false);
 				jb_etichetta_campione.setVisible(false);
 				jb_foglio_cis.setVisible(false);
+				jb_abilita_disabilita_prod.setVisible(false);
 				jl_msds.setOnMouseClicked(null);
 				jl_prezzo.setOnMouseClicked(null);
 				jl_qta_ordine.setOnMouseClicked(null);
@@ -209,11 +240,13 @@ public class InfoProdottiController implements Initializable
 				jl_adr_onu.setOnMouseClicked(null);
 				jl_stato_utilizzo.setOnMouseClicked(null);
 				jl_quarantena.setOnMouseClicked(null);
+				jl_zhdc.setOnMouseClicked(null);
 				break;
 			case 1:
 			case 3:
 			case 5:
 				jb_copia_prodotto.setVisible(false);
+				jb_abilita_disabilita_prod.setVisible(false);
 				jb_edit_prod.setVisible(false);
 				jb_etichetta_man.setVisible(false);
 				jb_etichetta.setVisible(false);
@@ -228,20 +261,24 @@ public class InfoProdottiController implements Initializable
 				jb_etichetta.setVisible(false);
 				jb_etichetta_campione.setVisible(false);
 				jb_foglio_cis.setVisible(false);
+				jb_abilita_disabilita_prod.setVisible(false);
 				jl_prezzo.setOnMouseClicked(null);
 				jl_qta_ordine.setOnMouseClicked(null);
 				jl_stato_utilizzo.setOnMouseClicked(null);
 				jl_quarantena.setOnMouseClicked(null);
+				jl_zhdc.setOnMouseClicked(null);
 				break;
 			case 7:
 				jb_etichetta_man.setVisible(false);
 				jb_etichetta.setVisible(false);
 				jb_etichetta_campione.setVisible(false);
 				jb_foglio_cis.setVisible(false);
+				jb_abilita_disabilita_prod.setVisible(false);
 				break;
 			case 8:
 				jb_copia_prodotto.setVisible(false);
 				jb_edit_prod.setVisible(false);
+				jb_abilita_disabilita_prod.setVisible(false);
 				jl_prezzo.setOnMouseClicked(null);
 				break;
 			case 9:
@@ -249,6 +286,7 @@ public class InfoProdottiController implements Initializable
 				jb_edit_prod.setVisible(false);
 				jb_load_msds.setVisible(false);
 				jb_load_st.setVisible(false);
+				jb_abilita_disabilita_prod.setVisible(false);
 				jl_prezzo.setOnMouseClicked(null);
 				break;
 			default:
@@ -260,10 +298,28 @@ public class InfoProdottiController implements Initializable
 	{
 		jt_ricerca.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
 		jt_ricerca.getItems().clear();
-		
+
+		//jt_norme.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+		//jt_norme.getItems().clear();
+
 		colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
 		colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
 		colFornitore.setCellValueFactory(new PropertyValueFactory<>("fornitore"));
+		colInUso.setCellValueFactory(new PropertyValueFactory<>("InUso"));
+		colInUso.setCellFactory(booleanCellFactory);
+
+
+		//colCheckBox.setCellValueFactory(new PropertyValueFactory<>("check"));
+
+		//colCheckBox.setCellValueFactory(new PropertyValueFactory<NormativaProdottoTRow,Boolean>("check"));
+		//colCheckBox.setCellFactory(booleanCellFactory);
+
+		//colNormativa.setCellValueFactory(new PropertyValueFactory<>("normativa"));
+
+		//colCheckBox.setCellValueFactory(new PropertyValueFactory<>("check"));
+
+		//colCheckBox.setCellValueFactory(new PropertyValueFactory<NormativaProdottoTRow,Boolean>("check"));
+		//colCheckBox.setCellFactory(booleanCellFactory);
 	}
 	
 	@FXML
@@ -307,6 +363,7 @@ public class InfoProdottiController implements Initializable
 		jb_etichetta_campione.setDisable(true);
 		jb_foglio_cis.setDisable(true);
 		jb_etichetta_man.setDisable(true);
+		jb_abilita_disabilita_prod.setDisable(true);
 	}
 	
 	@FXML
@@ -555,6 +612,12 @@ public class InfoProdottiController implements Initializable
 		selColorante();
 	}
 	
+	@FXML
+	private void zdhcClick(MouseEvent mouseEvent)
+	{
+
+	}
+	
 	private File loadFile()
 	{
 		FileChooser fileChooser = new FileChooser();
@@ -580,31 +643,42 @@ public class InfoProdottiController implements Initializable
 			else
 			{
 				String codice = jl_codice.getText().replace("Codice:", "").trim();
-				
-				if (isSchedaPresente(true))
+				utils.NetworkShare ns = NetworkShare.getInstance(""
+								+ "\\\\192.168.1.5\\Schede\\",
+						"guest",
+						"\"\"");
+				ns.openConnection();
+				if (!ns.isConnectionOpen())
 				{
-					moveSchedaOld(true);
+		
+					if (isSchedaPresente(true))
+					{
+						moveSchedaOld(true);
+						
+						String azione = "Scheda di sicurezza vecchia del prodotto " + codice + " spostata nella cartella old";
+						
+						inserisciLog(azione);
+					}
 					
-					String azione = "Scheda di sicurezza vecchia del prodotto " + codice + " spostata nella cartella old";
-					
-					inserisciLog(azione);
+					if (copyFile(sel_file, true))
+					{
+						DialogCreator.showAlertDialog("",
+								"Scheda di sicurezza caricata correttamente",
+								"", Alert.AlertType.INFORMATION);
+						
+						String azione = "Scheda di sicurezza del prodotto " + codice + " caricata";
+						
+						inserisciLog(azione);
+						msdsClick(event);
+					}
+					else
+						DialogCreator.showAlertDialog("Errore",
+								"Errore durante il caricamento della scheda di sicurezza",
+								"", Alert.AlertType.ERROR);
 				}
-				
-				if (copyFile(sel_file, true))
-				{
-					DialogCreator.showAlertDialog("",
-							"Scheda di sicurezza caricata correttamente",
-							"", Alert.AlertType.INFORMATION);
-					
-					String azione = "Scheda di sicurezza del prodotto " + codice + " caricata";
-					
-					inserisciLog(azione);
-					msdsClick(event);
+				if (ns.isConnectionOpen()) {
+					ns.closeConnection();
 				}
-				else
-					DialogCreator.showAlertDialog("Errore",
-							"Errore durante il caricamento della scheda di sicurezza",
-							"", Alert.AlertType.ERROR);
 			}
 		}
 	}
@@ -630,30 +704,40 @@ public class InfoProdottiController implements Initializable
 			else
 			{
 				String codice = jl_codice.getText().replace("Codice:", "").trim();
-				
-				if (isSchedaPresente(false))
+				utils.NetworkShare ns = NetworkShare.getInstance(""
+								+ "\\\\192.168.1.5\\Schede\\",
+						"guest",
+						"\"\"");
+				ns.openConnection();
+				if (!ns.isConnectionOpen())
 				{
-					moveSchedaOld(false);
+					if (isSchedaPresente(false))
+					{
+						moveSchedaOld(false);
+						
+						String azione = "Scheda tecnica vecchia del prodotto " + codice + " spostata nella cartella old";
+						
+						inserisciLog(azione);
+					}
 					
-					String azione = "Scheda tecnica vecchia del prodotto " + codice + " spostata nella cartella old";
-					
-					inserisciLog(azione);
+					if (copyFile(sel_file, false))
+					{
+						DialogCreator.showAlertDialog("",
+								"Scheda tecnica caricata correttamente",
+								"", Alert.AlertType.INFORMATION);
+						
+						String azione = "Scheda tecnica del prodotto " + codice + " caricata";
+						
+						inserisciLog(azione);
+					}
+					else
+						DialogCreator.showAlertDialog("Errore",
+								"Errore durante il caricamento della scheda tecnica",
+								"", Alert.AlertType.ERROR);
 				}
-				
-				if (copyFile(sel_file, false))
-				{
-					DialogCreator.showAlertDialog("",
-							"Scheda tecnica caricata correttamente",
-							"", Alert.AlertType.INFORMATION);
-					
-					String azione = "Scheda tecnica del prodotto " + codice + " caricata";
-					
-					inserisciLog(azione);
+				if (ns.isConnectionOpen()) {
+					ns.closeConnection();
 				}
-				else
-					DialogCreator.showAlertDialog("Errore",
-							"Errore durante il caricamento della scheda tecnica",
-							"", Alert.AlertType.ERROR);
 			}
 		}
 	}
@@ -960,29 +1044,41 @@ public class InfoProdottiController implements Initializable
 	{
 		String prodotto = jl_nome.getText().replace("Nome:", "").trim();
 		String fornitore = jl_fornitore.getText().replace("Fornitore:", "").trim();
-		String s_path_sic = path_sicurezza + fornitore + "\\" + prodotto + ".pdf";
-		String s_path_tec = path_tecnica + fornitore + "\\" + prodotto + ".pdf";
 		
-		File f_sds = new File(s_path_sic);
-		File f_st = new File(s_path_tec);
-		
-		if (sicurezza)
+		utils.NetworkShare ns = NetworkShare.getInstance(""
+						+ "\\\\192.168.1.5\\Schede\\",
+				"guest",
+				"\"\"");
+		ns.openConnection();
+		if (!ns.isConnectionOpen())
 		{
-			if (f_sds.exists())
-				new OpenDocument(f_sds);
+			String s_path_sic = path_sicurezza + fornitore + "\\" + prodotto + ".pdf";
+			String s_path_tec = path_tecnica + fornitore + "\\" + prodotto + ".pdf";
+			
+			File f_sds = new File(s_path_sic);
+			File f_st = new File(s_path_tec);
+			
+			if (sicurezza)
+			{
+				if (f_sds.exists())
+					new OpenDocument(f_sds);
+				else
+					DialogCreator.showAlertDialog("Attenzione",
+							"La scheda di sicurezza per il prodotto selezionato non è stata trovata",
+							"", Alert.AlertType.WARNING);
+			}
 			else
-				DialogCreator.showAlertDialog("Attenzione",
-						"La scheda di sicurezza per il prodotto selezionato non è stata trovata",
-						"", Alert.AlertType.WARNING);
+			{
+				if (f_st.exists())
+					new OpenDocument(f_st);
+				else
+					DialogCreator.showAlertDialog("Attenzione",
+							"La scheda tecnica per il prodotto selezionato non è stata trovata",
+							"", Alert.AlertType.WARNING);
+			}
 		}
-		else
-		{
-			if (f_st.exists())
-				new OpenDocument(f_st);
-			else
-				DialogCreator.showAlertDialog("Attenzione",
-						"La scheda tecnica per il prodotto selezionato non è stata trovata",
-						"", Alert.AlertType.WARNING);
+		if (ns.isConnectionOpen()) {
+			ns.closeConnection();
 		}
 	}
 	
@@ -999,12 +1095,22 @@ public class InfoProdottiController implements Initializable
 			String s_sql = "SELECT ap.nome, f.nome, ap.tipo, ap.classe, pz.data,"
 					+ " pz.prezzo,ap.color_index, ap.note, ap.note_l,"
 					+ " ap.qta_ordine_std, ap2f.msds_versione, ap2f.msds_data, ap2f.id_adr_classe, ap2f.id_adr_trasporto, "
-					+ " ap2f.id_adr_imballaggio, ap2f.numero_onu, ap.in_produzione, ap.in_quarantena "
+					+ " ap2f.id_adr_imballaggio, ap2f.numero_onu, ap.in_produzione, ap.in_quarantena, "
+					+ " zdhc.livello_zdhc, zdhc.grs, zdhc.gots "
+
 					+ " FROM archivio_prodotti ap INNER JOIN archivio_prodotti2fornitore ap2f "
 					+ " ON ap.codice = ap2f.codice_prodotto "
 					+ " INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice "
+
 					+ " LEFT JOIN archivio_prezzi pz "
 					+ " ON ap2f.codice_prodotto = pz.codice AND ap2f.codice_fornitore = pz.codice_fornitore  "
+
+					+ " LEFT JOIN prodotti_zdhc zdhc  "
+					+ " ON ap2f.codice_prodotto = zdhc.codice_prodotto AND ap2f.codice_fornitore = zdhc.codice_fornitore  "
+
+
+
+
 					+ " WHERE ap.codice = '" + sel_row.getCodice() + "' "
 					+ " AND f.nome = '" + sel_row.getFornitore() + "' "
 					+ " ORDER BY pz.data DESC LIMIT 1";
@@ -1012,11 +1118,39 @@ public class InfoProdottiController implements Initializable
 					+ " FROM archivio_prodotti a, prodotti_comp c"
 					+ " WHERE c.id_prodotto = a.codice and c.id_prodotto = '"
 					+ sel_row.getCodice() + "'";
+
+			String s_sql_norm =
+					"SELECT  pci.normativa, pci.data, pci.versione, pci.esito_text, pci.commenti , pci.sap_codice"
+						+ " FROM prodotti2controllo_icea pci  INNER JOIN fornitore f ON pci.codice_fornitore = f.codice  "
+							+ " WHERE pci.codice_prodotto = '" +  sel_row.getCodice() + "' AND f.nome = '" + sel_row.getFornitore() + "' AND esito_boolean = true ";
+
+
 			Vector<Hashtable<String, String>> al_res = conPG.getResult(s_sql);
 			Vector<Hashtable<String, String>> al_res_comp = conPG.getResult(s_sql_compl);
-			
+			Vector<Hashtable<String, String>> al_res_norm = conPG.getResult(s_sql_norm);
+
+			//MG
 			conPG.close();
-			
+
+			ArrayList<MSSQL_TableData> listaNormative = this.singSap.getListaCertificazioni();
+			ArrayList<NormativaProdottoTRow> norme = new ArrayList<>();
+
+			for (MSSQL_TableData p : listaNormative)
+			{
+				NormativaProdottoTRow row = new NormativaProdottoTRow();
+
+				row.setNormativa(p.getName());
+				if (al_res_norm.stream().filter( n -> n.get("pci.sap_codice").trim().equalsIgnoreCase(p.getName())).count() > 0){
+					row.setCheck(true);
+				}else {
+					row.setCheck(false);
+				}
+				norme.add(row);
+			}
+
+			//jt_norme.setItems(FXCollections.observableArrayList(norme));
+
+
 			if (al_res == null || al_res.isEmpty())
 			{
 				DialogCreator.showAlertDialog("Attenzione",
@@ -1025,6 +1159,14 @@ public class InfoProdottiController implements Initializable
 				
 				return;
 			}
+
+
+
+
+
+
+
+
 			
 			Hashtable<String, String> tm = al_res.get(0);
 			
@@ -1036,6 +1178,25 @@ public class InfoProdottiController implements Initializable
 				
 				return;
 			}
+
+
+
+			String livello = tm.get("zdhc.livello_zdhc") == null ? "": "Livello " + tm.get("zdhc.livello_zdhc");
+			String gots = tm.get("zdhc.gots") == null ||  tm.get("zdhc.gots").equals("f") ? "": "GOTS";
+			String grs = tm.get("zdhc.grs") == null ||  tm.get("zdhc.grs").equals("f") ? "": "GRS";
+
+			String gots_grs = "";
+
+			if (!gots.isEmpty() && !grs.isEmpty()){
+				gots_grs = gots + " - " + grs;
+			}else {
+				gots_grs += gots;
+				gots_grs += grs;
+			}
+
+			//String gots = tm.get("zdhc.gots") == null ? "": "Livello " + tm.get("zdhc.livello");
+
+			this.jl_zhdc.setText("Zhdc: " + livello + " " + gots_grs);
 			
 			String s_prezzo = tm.get("pz.prezzo");
 			double d_prezzo = 0.0;
@@ -1127,7 +1288,7 @@ public class InfoProdottiController implements Initializable
 			
 			paneMSDS.setVisible(true);
 			
-			if (!tm.get("ap.tipo").equals("colorante"))
+			if (tm.get("ap.tipo").equals("prodotto") ||  tm.get("ap.classe").equals("ottico"))
 				paneST.setVisible(true);
 			
 			//ADR classe
@@ -1220,12 +1381,23 @@ public class InfoProdottiController implements Initializable
 			if (utente.getIdGruppo() == 3 || utente.getIdGruppo() == 4 || utente.getIdGruppo() == 7)
 				jb_edit_prod.setVisible(true);
 			
+			if (utente.getIdGruppo() != 0 && utente.getIdGruppo() != 2)
+				jb_abilita_disabilita_prod.setVisible(true);
+
+			if (sel_row.getInUso()){
+				this.jb_abilita_disabilita_prod.setText("Disabilita");
+			}else {
+				this.jb_abilita_disabilita_prod.setText("Abilita");
+			}
+
+
 			jb_normative.setDisable(false);
 			jb_pericoli.setDisable(false);
 			jb_etichetta.setDisable(false);
 			jb_etichetta_campione.setDisable(false);
 			jb_foglio_cis.setDisable(false);
 			jb_etichetta_man.setDisable(false);
+			jb_abilita_disabilita_prod.setDisable(false);
 			
 			setPermessi();
 		}
@@ -1252,7 +1424,7 @@ public class InfoProdottiController implements Initializable
 					row.setCodice(p.getCodice());
 					row.setNome(p.getNome());
 					row.setFornitore(p.getFornitore());
-					
+					row.setInUso(p.getUso());
 					al_data.add(row);
 				}
 			
@@ -1456,6 +1628,125 @@ public class InfoProdottiController implements Initializable
 	}
 	
 	@FXML
+	private void abilitaDisabilitaBtnClick(MouseEvent me)
+	{
+		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
+		
+		if (sel_row == null)
+			return;
+
+		try
+
+
+
+		{
+
+			String codice = sel_row.getCodice();
+			boolean uso = sel_row.getInUso();
+			LocalDate dataFineVal = LocalDate.now();
+			if (uso == true){
+				dataFineVal =  CustomDialogCreator.showDatePicker("Immettere data di fine validaità", "Fine Validità");
+				if (dataFineVal == null){
+
+					DialogCreator.showAlertDialog("Attenzione",
+							"Impossibile salvare le modifiche al prodotto",
+							"", Alert.AlertType.WARNING);
+					return;
+				}
+			}
+
+
+			my.metodi.ConnessionePG con = new my.metodi.ConnessionePG(dbTifas);
+
+			{
+
+				if (uso == true){
+					String sql = "UPDATE archivio_prodotti set uso = " +  ( uso ? "false" : "true" ) +   ", data_fine_utilizzo = '" + dataFineVal.toString() + "' WHERE codice = '"+codice +"'";
+					con.update(sql);
+
+
+					DialogCreator.showAlertDialog("Attenzione",
+							"Il prodotto " +  codice + " non è più in uso",
+							"", Alert.AlertType.WARNING);
+
+
+				}else {
+					String sql = "UPDATE archivio_prodotti set uso = " +  ( uso ? "false" : "true" ) +   ", data_fine_utilizzo = NULL WHERE codice = '"+codice +"'";
+					con.update(sql);
+
+
+					DialogCreator.showAlertDialog("Attenzione",
+							"Il prodotto " +  codice + " è in uso",
+							"", Alert.AlertType.INFORMATION);
+
+				}
+
+
+			}
+
+			{
+
+
+				String sql = " INSERT INTO archivio_prodotti_uso_log ( codice, uso, data, operatore) ";
+				sql +=  " VALUES ('"+codice+"',"+  ( uso ? "false" : "true" ) + ", now(), '"+ 	UserSing.getInstance(false, "").getUtenteLoggato().getUsername() +"'); ";
+				con.update(sql);
+			}
+
+
+
+			con.close();
+
+			ListaProdottiSing.getInstance().reload();
+			ricercaColorante(jtf_prodotto.getText().toUpperCase());
+
+
+		}
+		catch (SQLException ex)
+		{
+			System.err.println(ex.getMessage());
+		}
+
+
+
+		/*
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(CucinaColoriGestione.class.getResource("StoricoAperture.fxml"));
+			Parent root = loader.load();
+			StoricoApertureController controller = loader.getController();
+			
+			controller.initView(sel_row.getCodice(),
+					FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore()).getCodice());
+			
+			if (!controller.areAperturePresenti())
+			{
+				DialogCreator.showAlertDialog("Attenzione",
+						"Il prodotto selezionato non è ancora stato aperto",
+						"", Alert.AlertType.WARNING);
+				
+				return;
+			}
+			
+			Scene scene = new Scene(root);
+			Stage stage_new = new Stage();
+			
+			stage_new.setScene(scene);
+			stage_new.setResizable(false);
+			stage_new.centerOnScreen();
+			stage_new.showAndWait();
+		}
+		catch (IOException ex)
+		{
+			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo storicoApertureBtnClick in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "StoricoAperture.fxml");
+		}
+
+
+		 */
+	}
+	
+	@FXML
 	private void storicoApertureBtnClick(MouseEvent me)
 	{
 		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
@@ -1527,6 +1818,59 @@ public class InfoProdottiController implements Initializable
 			ex.printStackTrace();
 			netLogger.addLogString("Errore nel metodo editProdBtnClick in InfoProdottiController");
 			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "NuovoProdotto.fxml");
+		}
+	}
+
+
+
+	Callback<TableColumn<OrdineCreaRicercaTRow, Boolean>, TableCell<OrdineCreaRicercaTRow, Boolean>> booleanCellFactory =
+			new Callback<TableColumn<OrdineCreaRicercaTRow, Boolean>, TableCell<OrdineCreaRicercaTRow, Boolean>>() {
+				@Override
+				public TableCell<OrdineCreaRicercaTRow, Boolean> call(TableColumn<OrdineCreaRicercaTRow, Boolean> p) {
+					return new BooleanCell();
+				}
+			};
+
+
+	class BooleanCell extends TableCell<OrdineCreaRicercaTRow, Boolean> {
+		private CheckBox checkBox;
+		public BooleanCell() {
+			checkBox = new CheckBox();
+			checkBox.setDisable(true);
+			checkBox.selectedProperty().addListener(new ChangeListener<Boolean>() {
+				public void changed(ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
+					if(isEditing())
+						commitEdit(newValue == null ? false : newValue);
+				}
+			});
+			this.setGraphic(checkBox);
+			this.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+			this.setEditable(true);
+		}
+		@Override
+		public void startEdit() {
+			super.startEdit();
+			if (isEmpty()) {
+				return;
+			}
+			checkBox.setDisable(false);
+			checkBox.requestFocus();
+		}
+		@Override
+		public void cancelEdit() {
+			super.cancelEdit();
+			checkBox.setDisable(true);
+		}
+		public void commitEdit(Boolean value) {
+			super.commitEdit(value);
+			checkBox.setDisable(true);
+		}
+		@Override
+		public void updateItem(Boolean item, boolean empty) {
+			super.updateItem(item, empty);
+			if (!isEmpty()) {
+				checkBox.setSelected(item);
+			}
 		}
 	}
 }
