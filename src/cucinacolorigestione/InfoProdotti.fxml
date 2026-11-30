@@ -36,7 +36,7 @@
 
             <!-- //MG : modifica archivio_prodotti2fornitore -->
             <TableColumn fx:id="colCodice" editable="false" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
-            <TableColumn fx:id="colNome" editable="false" maxWidth="470.0" minWidth="470.0" prefWidth="470.0" resizable="false" sortable="false" text="Nome" />
+            <TableColumn fx:id="colNome" editable="false" maxWidth="250.0" minWidth="250.0" prefWidth="250.0" resizable="false" sortable="false" text="Nome" />
             <TableColumn fx:id="colFornitore" editable="false" maxWidth="300.0" minWidth="300.0" prefWidth="300.0" resizable="false" sortable="false" text="Fornitore" />
             <TableColumn fx:id="colInUso" editable="false" maxWidth="340.0" minWidth="40.0" prefWidth="40.0" resizable="false" sortable="false" text="In Uso" />
 
