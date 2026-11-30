@@ -88,7 +88,7 @@ public class InfoProdottiController implements Initializable
 	private TableColumn<OrdineCreaRicercaTRow, Boolean> colInUso;
 
 	@FXML
-	private TableColumn<OrdineCreaRicercaTRow, String> colAttivoFornitore; //MG : modifica archivio_prodotti2fornitore
+	private TableColumn<OrdineCreaRicercaTRow, Boolean> colAttivoFornitore; //MG : modifica archivio_prodotti2fornitore
 
 	@FXML
 	private Label jl_codice;
@@ -327,7 +327,8 @@ public class InfoProdottiController implements Initializable
 		//colCheckBox.setCellValueFactory(new PropertyValueFactory<NormativaProdottoTRow,Boolean>("check"));
 		//colCheckBox.setCellFactory(booleanCellFactory);
 
-		colAttivoFornitore.setCellValueFactory(new PropertyValueFactory<>("abilitatoFornitore")); //MG : modifica archivio_prodotti2fornitore
+		colAttivoFornitore.setCellValueFactory(new PropertyValueFactory<>("attivoFornitore")); //MG : modifica archivio_prodotti2fornitore
+		colAttivoFornitore.setCellFactory(booleanCellFactory); //MG : modifica archivio_prodotti2fornitore
 
 	}
 	

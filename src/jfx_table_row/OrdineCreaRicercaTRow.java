@@ -17,7 +17,6 @@ public class OrdineCreaRicercaTRow
 
     private SimpleBooleanProperty inUso = new SimpleBooleanProperty(false);
 
-    private SimpleStringProperty abilitatoFornitore = new SimpleStringProperty(""); //MG : modifica archivio_prodotti2fornitore
     private boolean attivoFornitore = true; //MG : modifica archivio_prodotti2fornitore
 
     public String getCodice()
@@ -51,15 +50,9 @@ public class OrdineCreaRicercaTRow
     }
 
     //MG : modifica archivio_prodotti2fornitore
-    public String getAbilitatoFornitore()
+    public Boolean getAttivoFornitore()
     {
-	return abilitatoFornitore.get();
-    }
-
-    //MG : modifica archivio_prodotti2fornitore
-    public void setAbilitatoFornitore(String abilitatoFornitore)
-    {
-	this.abilitatoFornitore.set(abilitatoFornitore);
+	return attivoFornitore;
     }
 
     //MG : modifica archivio_prodotti2fornitore
@@ -72,7 +65,6 @@ public class OrdineCreaRicercaTRow
     public void setAttivoFornitore(boolean attivoFornitore)
     {
 	this.attivoFornitore = attivoFornitore;
-	this.abilitatoFornitore.set(attivoFornitore ? "Si" : "No");
     }
 	
 	public SimpleBooleanProperty getChecked()
