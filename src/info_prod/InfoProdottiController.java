@@ -1395,7 +1395,7 @@ public class InfoProdottiController implements Initializable
 			if (utente.getIdGruppo() != 0 && utente.getIdGruppo() != 2)
 				jb_abilita_disabilita_prod.setVisible(true);
 
-			if (sel_row.getInUso()){
+			if (sel_row.getAttivoFornitore()){
 				this.jb_abilita_disabilita_prod.setText("Disabilita");
 			}else {
 				this.jb_abilita_disabilita_prod.setText("Abilita");
@@ -1654,7 +1654,7 @@ public class InfoProdottiController implements Initializable
 		{
 
 			String codice = sel_row.getCodice();
-			boolean uso = sel_row.getInUso();
+			boolean attivoF = sel_row.getAttivoFornitore();
 			/*
 			LocalDate dataFineVal = LocalDate.now();
 			if (uso == true){
@@ -1675,9 +1675,9 @@ public class InfoProdottiController implements Initializable
 
 			{
 
-				if (uso == true){
+				if (attivoF == true){
 
-					cambiaStatoFornitore(true);
+					cambiaStatoFornitore(false);
 
 					/*
 					String sql = "UPDATE archivio_prodotti set uso = " +  ( uso ? "false" : "true" ) +   ", data_fine_utilizzo = '" + dataFineVal.toString() + "' WHERE codice = '"+codice +"'";
@@ -1691,7 +1691,7 @@ public class InfoProdottiController implements Initializable
 
 				}else {
 
-					cambiaStatoFornitore(false);
+					cambiaStatoFornitore(true);
 
 					/*
 					String sql = "UPDATE archivio_prodotti set uso = " +  ( uso ? "false" : "true" ) +   ", data_fine_utilizzo = NULL WHERE codice = '"+codice +"'";
@@ -1713,7 +1713,7 @@ public class InfoProdottiController implements Initializable
 
 
 				String sql = " INSERT INTO archivio_prodotti_uso_log ( codice, uso, data, operatore) ";
-				sql +=  " VALUES ('"+codice+"',"+  ( uso ? "false" : "true" ) + ", now(), '"+ 	UserSing.getInstance(false, "").getUtenteLoggato().getUsername() +"'); ";
+				sql +=  " VALUES ('"+codice+"',"+  ( attivoF ? "false" : "true" ) + ", now(), '"+ 	UserSing.getInstance(false, "").getUtenteLoggato().getUsername() +"'); ";
 				con.update(sql);
 			}
 

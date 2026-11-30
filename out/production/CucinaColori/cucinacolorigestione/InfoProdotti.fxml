@@ -41,6 +41,7 @@
             <TableColumn fx:id="colInUso" editable="false" maxWidth="340.0" minWidth="40.0" prefWidth="40.0" resizable="false" sortable="false" text="In Uso" />
 
           
+            <!-- //MG : modifica archivio_prodotti2fornitore -->
             <TableColumn fx:id="colAttivoFornitore" editable="false" maxWidth="210.0" minWidth="210.0" prefWidth="210.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Abilitato per fornitore" />
 
          </columns>
