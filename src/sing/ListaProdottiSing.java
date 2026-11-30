@@ -37,7 +37,8 @@ public class ListaProdottiSing
 	
 	private void setListaProdotti()
 	{
-		String sql_select_prodotti = "SELECT ap.codice, ap.nome, f.nome, ap.uso,"
+		//MG : modifica archivio_prodotti2fornitore
+		String sql_select_prodotti = "SELECT ap.codice, ap.nome, f.nome, ap.uso,ap2f.attivo," 
 				+ " ap.data_eliminazione_lotto_manuale, ap.tipo, ap.classe, ap.classe_spec, ap.data_fine_utilizzo "
 				+ " FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f,"
 				+ " fornitore f "
@@ -63,6 +64,7 @@ public class ListaProdottiSing
 					p_temp.setNome(tm.get("ap.nome"));
 					p_temp.setFornitore(tm.get("f.nome"));
 					p_temp.setUso(tm.get("ap.uso").equals("t"));
+					p_temp.setAttivoFornitore(tm.get("ap2f.attivo") == null || tm.get("ap2f.attivo").equals("t")); //MG : modifica archivio_prodotti2fornitore
 					p_temp.setDataFineUsoManuale(tm.get("ap.data_eliminazione_lotto_manuale"));
 					p_temp.setTipo(tm.get("ap.tipo"));
 					p_temp.setDataFineUtilizzo(tm.get("ap.data_fine_utilizzo"));

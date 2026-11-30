@@ -6,6 +6,7 @@ public class Prodotto
 	private String nome = "";
 	private String fornitore = "";
 	private boolean uso = true;
+	private boolean attivoFornitore = true; //MG : modifica archivio_prodotti2fornitore
 	private String data_fine_uso_manuale = null;
 	private String data_fine_utilizzo = null;
 	private String classe = "";
@@ -51,6 +52,18 @@ public class Prodotto
 	public void setUso(boolean uso)
 	{
 		this.uso = uso;
+	}
+	
+	//MG : modifica archivio_prodotti2fornitore
+	public boolean isAttivoFornitore()
+	{
+		return attivoFornitore;
+	}
+	
+	//MG : modifica archivio_prodotti2fornitore
+	public void setAttivoFornitore(boolean attivoFornitore)
+	{
+		this.attivoFornitore = attivoFornitore;
 	}
 	
 	public String getDataFineUsoManuale()
