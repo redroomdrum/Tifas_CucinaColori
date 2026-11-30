@@ -45,6 +45,8 @@ public class MSDS_Sing
 				+ "WHERE ap.codice = ap2f.codice_prodotto "
 				+ "AND ap2f.codice_fornitore = f.codice "
 				+ "AND ap.uso = 't' "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap2f.attivo = 't' "
 				+ "AND ap.codice != 'temp' "
 				+ "ORDER BY ap.codice";
 		

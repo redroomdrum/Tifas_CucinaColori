@@ -337,7 +337,9 @@ public class CreatePDFEtichettaS
 				"AND ap2f.codice_fornitore = f.codice " +
 				"AND pp.id_prodotto = ap2f.codice_prodotto " +
 				"AND pp.codice_fornitore = ap2f.codice_fornitore " +
-				"AND pp.oid = " + id_campione;
+				"AND pp.oid = " + id_campione + " " +
+				// MG  archivio_prodotti2fornitore   
+				"AND ap2f.attivo = 't'";
 		ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
 		
 		con.close();

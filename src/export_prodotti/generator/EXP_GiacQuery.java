@@ -58,7 +58,8 @@ public class EXP_GiacQuery
 		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe, SUM(pi.numero_lotti * pi.peso_lotto) "
 				+ "FROM prodotti_in pi, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
 				+ "WHERE ap.codice = pi.codice_prodotto "
-				+ "AND ap.codice = ap2f.codice_prodotto "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap.codice = ap2f.codice_prodotto AND ap2f.attivo = 't' "
 				+ "AND ap2f.codice_fornitore = f.codice "
 				+ "AND pi.codice_fornitore = f.codice "
 				+ "AND data_arrivo >= '" + data_inizio + "' "
@@ -178,7 +179,8 @@ public class EXP_GiacQuery
 		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pm.lotto, ap.tipo, ap.classe, SUM(pm.numero_lotti * pm.peso_lotto) "
 				+ "FROM prodotti_magazzino pm, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
 				+ "WHERE ap.codice = pm.codice_prodotto "
-				+ "AND ap.codice = ap2f.codice_prodotto "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap.codice = ap2f.codice_prodotto AND ap2f.attivo = 't' "
 				+ "AND ap2f.codice_fornitore = f.codice "
 				+ "AND pm.codice_fornitore = f.codice "
 				+ "AND ap.codice != '1' ";
@@ -251,7 +253,8 @@ public class EXP_GiacQuery
 		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pm.lotto, ap.tipo, ap.classe, SUM(pm.peso_lotto) "
 				+ "FROM prodotti_uso_cc pm, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
 				+ "WHERE ap.codice = pm.id_prodotto "
-				+ "AND ap.codice = ap2f.codice_prodotto "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap.codice = ap2f.codice_prodotto AND ap2f.attivo = 't' "
 				+ "AND ap2f.codice_fornitore = f.codice "
 				+ "AND pm.codice_fornitore = f.codice "
 				+ "AND ap.codice != '1' "
@@ -331,7 +334,8 @@ public class EXP_GiacQuery
 		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe, SUM(pi.numero_lotti * pi.peso_lotto) "
 				+ "FROM prodotti_in pi, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
 				+ "WHERE ap.codice = pi.codice_prodotto "
-				+ "AND ap.codice = ap2f.codice_prodotto "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap.codice = ap2f.codice_prodotto AND ap2f.attivo = 't' "
 				+ "AND ap2f.codice_fornitore = f.codice "
 				+ "AND pi.codice_fornitore = f.codice "
 				+ "AND ap.codice != '1' "
@@ -405,7 +409,8 @@ public class EXP_GiacQuery
 		String sql_select = "SELECT ap.codice, ap.nome, f.nome, pi.lotto, ap.tipo, ap.classe, SUM(pi.peso_lotto) "
 				+ "FROM prodotti_uso_cc pi, archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f "
 				+ "WHERE ap.codice = pi.id_prodotto "
-				+ "AND ap.codice = ap2f.codice_prodotto "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap.codice = ap2f.codice_prodotto AND ap2f.attivo = 't' "
 				+ "AND ap2f.codice_fornitore = f.codice "
 				+ "AND pi.codice_fornitore = f.codice "
 				+ "AND ap.codice != '1' "
@@ -481,7 +486,8 @@ public class EXP_GiacQuery
 				+ "WHERE po.codice_fornitore = f.codice "
 				+ "AND po.codice_prodotto = ap2f.codice_prodotto "
 				+ "AND ap2f.codice_fornitore = f.codice "
-				+ "AND ap.codice = ap2f.codice_prodotto "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap.codice = ap2f.codice_prodotto AND ap2f.attivo = 't' "
 				+ "AND ap.codice = po.codice_prodotto "
 				+ "AND po.data_uscita " + comparatore + " '" + data + "' ";
 		
@@ -563,7 +569,8 @@ public class EXP_GiacQuery
 				"AND pcc.id_prodotto = ap2f.codice_prodotto " +
 				"AND pcc.codice_fornitore = ap2f.codice_fornitore " +
 				"AND ap.codice = pg.codice_prodotto " +
-				"AND ap.codice = ap2f.codice_prodotto " +
+				// MG  archivio_prodotti2fornitore   
+				"AND ap.codice = ap2f.codice_prodotto AND ap2f.attivo = 't' " +
 				"AND pcc.id_prodotto = ap.codice " +
 				"AND pg.data_giacenza = '" + data_c + "' " +
 				"AND pcc.data_inserimento <= '" + data_c + "' " +

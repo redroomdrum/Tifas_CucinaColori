@@ -36,6 +36,8 @@ public class InserimentoArriviQuery
 				+ " INNER JOIN archivio_prodotti ap ON ap.codice = po.id_prodotto "
 				+ " INNER JOIN archivio_prodotti2fornitore ap2f ON ap2f.codice_prodotto = ap.codice "
 				+ " AND ap2f.codice_fornitore = po.codice_fornitore "
+				// MG  archivio_prodotti2fornitore   
+				+ " AND ap2f.attivo = 't' "
 				+ " INNER JOIN fornitore f  ON ap2f.codice_fornitore = f.codice "
 				+ " WHERE po.stato = 't' "
 				+ " AND po.codice_fornitore = '" + fornitore.getCodice() + "' "

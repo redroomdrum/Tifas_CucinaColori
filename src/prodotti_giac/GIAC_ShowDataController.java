@@ -226,7 +226,9 @@ public class GIAC_ShowDataController implements Initializable
 				+ "AND ap2f.codice_fornitore = f.codice "
 				+ "AND pcg.giac_controllo IS NOT NULL "
 				+ "AND pcg.giac_db IS NOT NULL "
-				+ "AND ap.in_produzione = true ";
+				+ "AND ap.in_produzione = true "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap2f.attivo = 't' ";
 		
 		try
 		{
@@ -348,7 +350,8 @@ public class GIAC_ShowDataController implements Initializable
 						"WHERE ap.codice = ap2f.codice_prodotto " +
 						"AND ap2f.codice_fornitore = f.codice " +
 						"AND ap2f.codice_prodotto = pm.codice_prodotto " +
-						"AND ap2f.codice_fornitore = pm.codice_fornitore " +
+						// MG  archivio_prodotti2fornitore   
+						"AND ap2f.codice_fornitore = pm.codice_fornitore AND ap2f.attivo = 't' " +
 						"UNION " +
 						"SELECT ap.codice, ap.nome AS nome_prod, f.nome " +
 						"FROM archivio_prodotti ap, archivio_prodotti2fornitore ap2f, fornitore f, " +
@@ -356,7 +359,8 @@ public class GIAC_ShowDataController implements Initializable
 						"WHERE ap.codice = ap2f.codice_prodotto " +
 						"AND ap2f.codice_fornitore = f.codice " +
 						"AND ap2f.codice_prodotto = pcc.id_prodotto " +
-						"AND ap2f.codice_fornitore = pcc.codice_fornitore " +
+						// MG  archivio_prodotti2fornitore   
+						"AND ap2f.codice_fornitore = pcc.codice_fornitore AND ap2f.attivo = 't' " +
 						"AND pcc.data_inserimento >= '" + LocalDate.now().minusMonths(3).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 00:00:00' " +
 						"AND pcc.data_inserimento <= '" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + " 23:59:59' " +
 						"ORDER BY codice, nome_prod, nome";

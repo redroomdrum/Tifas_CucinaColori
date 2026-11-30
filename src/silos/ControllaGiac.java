@@ -45,7 +45,8 @@ public class ControllaGiac
 					"WHERE pcg.codice_prodotto = ap.codice " +
 					"AND pcg.codice_fornitore = ap2f.codice_fornitore " +
 					"AND pcg.codice_prodotto = ap2f.codice_prodotto " +
-					"AND ap.codice = ap2f.codice_prodotto " +
+					// MG  archivio_prodotti2fornitore   
+					"AND ap.codice = ap2f.codice_prodotto AND ap2f.attivo = 't' " +
 					//"AND ap.id_progr_cc IS NOT NULL " +
 					"AND pcg.data_giacenza = '" + dataEndCheck + "'";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);
@@ -223,7 +224,8 @@ public class ControllaGiac
 					"WHERE pcg.codice_prodotto = ap.codice " +
 					"AND pcg.codice_fornitore = ap2f.codice_fornitore " +
 					"AND pcg.codice_prodotto = ap2f.codice_prodotto " +
-					"AND ap.codice = ap2f.codice_prodotto " +
+					// MG  archivio_prodotti2fornitore   
+					"AND ap.codice = ap2f.codice_prodotto AND ap2f.attivo = 't' " +
 					//"AND ap.id_progr_cc IS NOT NULL " +
 					"AND pcg.data_giacenza = '" + dataStartCheck + "'";
 			ArrayList<TreeMap<String, String>> al_res = con.getResultAlTm(sql_select);

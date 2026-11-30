@@ -479,7 +479,8 @@ public class ScaricoProdottoController implements Initializable
 	private void ricercaColorante(String s)
 	{
 		ArrayList<OrdineCreaRicercaTRow> al_row = new ArrayList<>();
-		ArrayList<Prodotto> v_res = lp.getProdottiRicerca(s, true);
+		// MG  archivio_prodotti2fornitore   
+		ArrayList<Prodotto> v_res = lp.getProdottiRicerca(s, true, true);
 		
 		if (!v_res.isEmpty())
 			for (Prodotto p : v_res)
@@ -517,7 +518,9 @@ public class ScaricoProdottoController implements Initializable
 				+ " AND pm.codice_prodotto = ap.codice "
 				+ " AND ap2f.codice_fornitore = pm.codice_fornitore "
 				+ " AND ap.codice = '" + s_col + "'"
-				+ " AND ap2f.codice_fornitore = '" + codice_fornitore + "'";
+				+ " AND ap2f.codice_fornitore = '" + codice_fornitore + "'"
+				// MG  archivio_prodotti2fornitore   
+				+ " AND ap2f.attivo = 't'";
 		
 		try
 		{

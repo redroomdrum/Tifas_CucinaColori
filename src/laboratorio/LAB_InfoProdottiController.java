@@ -685,6 +685,8 @@ public class LAB_InfoProdottiController implements Initializable
 					+ " INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice "
 					+ " WHERE ap.codice = '" + sel_row.getCodice() + "' "
 					+ " AND f.nome = '" + sel_row.getFornitore() + "' "
+					// MG  archivio_prodotti2fornitore   
+					+ " AND ap2f.attivo = 't' "
 					+ " ORDER BY ap.nome DESC LIMIT 1";
 
 			

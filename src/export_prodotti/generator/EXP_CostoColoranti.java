@@ -89,6 +89,8 @@ public class EXP_CostoColoranti
 				+ "AND pcc.codice_fornitore = ap2f.codice_fornitore "
 				+ "AND pcc.codice_fornitore = f.codice "
 				+ "AND ap2f.codice_fornitore = f.codice "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap2f.attivo = 't' "
 				+ "AND ap.codice = pcc.id_prodotto "
 				+ "AND pcc.data_inserimento >= '" + data_inizio + " 00:00:00' "
 				+ "AND pcc.data_inserimento <= '" + data_fine + " 23:59:59' "

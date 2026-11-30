@@ -78,7 +78,9 @@ public class LAB_FornitoreSing
 	{
 		String sql_select = "SELECT ap.nome, ap.codice, p2f.codice_fornitore "
 				+ "FROM archivio_prodotti ap, archivio_prodotti2fornitore p2f "
-				+ "WHERE ap.codice = p2f.codice_prodotto";
+				+ "WHERE ap.codice = p2f.codice_prodotto "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND p2f.attivo = 't'";
 		
 		try
 		{

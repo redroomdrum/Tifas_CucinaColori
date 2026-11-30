@@ -56,7 +56,8 @@ public class EXP_LottiProdotti
 				+ "INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto "
 				+ "INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice "
 				+ "LEFT JOIN prodotti_magazzino pm ON pm.codice_prodotto = ap2f.codice_prodotto AND pm.codice_fornitore = f.codice "
-				+ "WHERE ap.codice != 'temp' "
+				// MG  archivio_prodotti2fornitore   
+				+ "WHERE ap.codice != 'temp' AND ap2f.attivo = 't' "
 				+ "AND ap.nome != '' "
 				+ "GROUP BY ap.codice, ap.nome, f.nome "
 				+ "ORDER BY ap.nome";
@@ -109,7 +110,8 @@ public class EXP_LottiProdotti
 				+ "INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto "
 				+ "INNER JOIN fornitore f ON ap2f.codice_fornitore = f.codice "
 				+ "LEFT JOIN prodotti_magazzino pm ON pm.codice_prodotto = ap2f.codice_prodotto AND pm.codice_fornitore = f.codice "
-				+ "WHERE ap.codice != 'temp' "
+				// MG  archivio_prodotti2fornitore   
+				+ "WHERE ap.codice != 'temp' AND ap2f.attivo = 't' "
 				+ "AND ap.nome != '' "
 				+ "GROUP BY ap.codice, ap.nome, f.nome, pm.lotto "
 				+ "ORDER BY ap.nome";

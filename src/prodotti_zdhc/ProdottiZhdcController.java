@@ -252,7 +252,8 @@ public class ProdottiZhdcController implements Initializable
 						" LEFT JOIN prodotti_zdhc pz on ap.codice = pz.codice_prodotto and f.codice = pz.codice_fornitore "
 		);
 		//sql_select.append("WHERE ap.data_inserimento > '" + s_data_start + "'   ");
-		sql_select.append("WHERE  f.attivo='t' " );
+		// MG  archivio_prodotti2fornitore   
+		sql_select.append("WHERE  f.attivo='t' AND ap2f.attivo = 't' " );
 		if (s != null && !s.isEmpty()){
 			sql_select.append(" AND ap.codice like '%" + s.toUpperCase()  +  "%'");
 			sql_select.append(" OR ap.nome like '%" + s.toUpperCase()  +  "%'");

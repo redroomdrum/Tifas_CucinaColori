@@ -121,7 +121,8 @@ public class MagazzinoController implements Initializable
 				+ "FROM prodotti_magazzino a "
 				 + " LEFT OUTER JOIN archivio_prodotti b ON a.codice_prodotto = b.codice "
 				 + " INNER JOIN archivio_prodotti2fornitore c ON c.codice_prodotto = a.codice_prodotto"
-			     +  " INNER JOIN fornitore f ON c.codice_fornitore = f.codice  WHERE 1=1 ";
+			     // MG  archivio_prodotti2fornitore   
+			     +  " INNER JOIN fornitore f ON c.codice_fornitore = f.codice  WHERE 1=1 AND c.attivo = 't' ";
 		
 		if (!codice_prodotto_filtro.isEmpty())
 			s_sql_giacenza += " AND  (b.nome LIKE '%" + s_filtro_codice + "%' OR "
@@ -203,7 +204,9 @@ public class MagazzinoController implements Initializable
 				+ " AND ap2f.codice_fornitore = f.codice "
 				+ " AND ap2f.codice_prodotto = cc.id_prodotto "
 				+ " AND ap2f.codice_fornitore = cc.codice_fornitore "
-				+ " AND cc.data_inserimento > '" + s_data_start + "' ";
+				+ " AND cc.data_inserimento > '" + s_data_start + "' "
+				// MG  archivio_prodotti2fornitore   
+				+ " AND ap2f.attivo = 't' ";
 		
 
 		

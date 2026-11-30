@@ -46,6 +46,8 @@ public class LAB_ListaProdottiSing
 				+ " AND ap2f.codice_fornitore = f.codice"
 				+ " AND ap.codice != '1' "
 				+ " AND f.attivo='t' "
+				// MG  archivio_prodotti2fornitore   
+				+ " AND ap2f.attivo = 't' "
 				+ " ORDER BY ap.codice";
 		
 		try

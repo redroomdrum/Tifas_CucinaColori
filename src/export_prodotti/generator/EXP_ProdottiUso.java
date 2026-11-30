@@ -22,7 +22,12 @@ public class EXP_ProdottiUso
 {
 	public String run()
 	{
-		ArrayList<Prodotto>	al_prodotti = ListaProdottiSing.getInstance().getListaProdottiInUso();
+		// MG  archivio_prodotti2fornitore   
+		ArrayList<Prodotto> al_prodotti = new ArrayList<>();
+		
+		for (Prodotto prodotto : ListaProdottiSing.getInstance().getListaProdottiInUso())
+			if (prodotto.isAttivoFornitore())
+				al_prodotti.add(prodotto);
 		
 		al_prodotti.sort(Comparator.comparing(Prodotto::getCodice).thenComparing(Prodotto::getNome).thenComparing(Prodotto::getFornitore));
 		

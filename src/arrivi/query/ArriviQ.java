@@ -57,7 +57,8 @@ public class ArriviQ
 				"INNER JOIN prodotti_in pi ON pi.codice_prodotto = po.id_prodotto " +
 				"AND pi.codice_fornitore = po.codice_fornitore AND po.id = pi.id_ordine " +
 				"LEFT JOIN prodotti_arrivo pa ON pa.id = pi.id_arrivo " +
-				"WHERE ap.codice IS NOT NULL ";
+				// MG  archivio_prodotti2fornitore   
+				"WHERE ap.codice IS NOT NULL AND ap2f.attivo = 't' ";
 		
 		if (!s_temp_nome.isEmpty())
 			s_sql += "AND (ap.nome LIKE '%" + s_nome + "%' OR "

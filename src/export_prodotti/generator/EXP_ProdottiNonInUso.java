@@ -28,7 +28,8 @@ public class EXP_ProdottiNonInUso
 		ArrayList<Prodotto>	al_prodotti_range_unknow = new ArrayList<>();
 
 		for (Prodotto prod : al_prodotti){
-			if (prod.getUso() == true)
+			// MG  archivio_prodotti2fornitore   
+			if (prod.getUso() == true || !prod.isAttivoFornitore())
 				continue;
 
 			if (prod.getDataFineUtilizzo() == null) {

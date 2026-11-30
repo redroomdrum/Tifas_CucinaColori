@@ -65,6 +65,8 @@ public class ControlloDDTSing
 				+ "AND pi.codice_prodotto = ap2f.codice_prodotto "
 				+ "AND pi.codice_fornitore = ap2f.codice_fornitore "
 				+ "AND pa.codice_fornitore = ap2f.codice_fornitore "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap2f.attivo = 't' "
 				+ "ORDER BY f.nome, pa.ddt_data, pa.ddt_numero";
 		
 		try

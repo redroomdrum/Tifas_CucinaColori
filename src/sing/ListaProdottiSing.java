@@ -137,7 +137,14 @@ public class ListaProdottiSing
 		return prodotti_totale;
 	}
 	
+	// MG  archivio_prodotti2fornitore   
 	public ArrayList<Prodotto> getProdottiRicerca(String s, boolean in_uso)
+	{
+		return getProdottiRicerca(s, in_uso, false);
+	}
+	
+	// MG  archivio_prodotti2fornitore   
+	public ArrayList<Prodotto> getProdottiRicerca(String s, boolean in_uso, boolean soloAttivi)
 	{
 		s = s.toUpperCase();
 		
@@ -147,6 +154,10 @@ public class ListaProdottiSing
 		
 		for (Prodotto p : prodotti)
 		{
+			// MG  archivio_prodotti2fornitore   
+			if (soloAttivi && !p.isAttivoFornitore())
+				continue;
+			
 			boolean to_insert;
 			boolean[] inserire = new boolean[s_split.length];
 			

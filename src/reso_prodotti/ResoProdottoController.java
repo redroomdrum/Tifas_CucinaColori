@@ -149,6 +149,8 @@ public class ResoProdottoController implements Initializable
 				+ "AND po.codice_fornitore = ap2f.codice_fornitore "
 				+ "AND po.codice_prodotto = ap2f.codice_prodotto "
 				+ "AND ap.codice = ap2f.codice_prodotto "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap2f.attivo = 't' "
 				+ "ORDER BY po.data_uscita DESC";
 		
 		try

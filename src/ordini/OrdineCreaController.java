@@ -123,6 +123,8 @@ public class OrdineCreaController implements Initializable
 				+ "AND f.codice = po.codice_fornitore "
 				+ "AND po.id = " + id_ordine_del + " "
 				+ "AND po.attivo = 't' "
+				// MG  archivio_prodotti2fornitore   
+				+ "AND ap2f.attivo = 't' "
 				+ "ORDER BY ap.nome";
 		
 		try
@@ -218,7 +220,8 @@ public class OrdineCreaController implements Initializable
 			prod_search = prod_search.toUpperCase();
 			
 			ArrayList<OrdineCreaRicercaTRow> al_data = new ArrayList<>();
-			ArrayList<Prodotto> v_res = lp.getProdottiRicerca(prod_search, true);
+			// MG  archivio_prodotti2fornitore   
+			ArrayList<Prodotto> v_res = lp.getProdottiRicerca(prod_search, true, true);
 			
 			if (!v_res.isEmpty())
 				for (Prodotto p : v_res)

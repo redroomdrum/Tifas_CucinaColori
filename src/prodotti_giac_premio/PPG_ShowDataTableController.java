@@ -481,7 +481,8 @@ public class PPG_ShowDataTableController implements Initializable
 				"INNER JOIN fornitore f ON f.codice = ap2f.codice_fornitore " +
 				"INNER JOIN prodotti_uso_cc pcc ON ap.codice = pcc.id_prodotto AND ap2f.codice_prodotto = pcc.id_prodotto " +
 				"AND ap2f.codice_fornitore = pcc.codice_fornitore " +
-				"WHERE ap.uso = 't' " +
+				// MG  archivio_prodotti2fornitore   
+				"WHERE ap.uso = 't' AND ap2f.attivo = 't' " +
 				"AND ap.id_progr_cc IS NULL " +
 				"AND ap.in_produzione = 't' " +
 				"AND ap.codice NOT LIKE 'TEMP%' " +
@@ -492,7 +493,8 @@ public class PPG_ShowDataTableController implements Initializable
 				"INNER JOIN archivio_prodotti2fornitore ap2f ON ap.codice = ap2f.codice_prodotto " +
 				"INNER JOIN fornitore f ON f.codice = ap2f.codice_fornitore " +
 				"INNER JOIN prodotti_giacenza_new pg ON ap.codice = pg.codice_prodotto AND f.codice = pg.codice_fornitore " +
-				"WHERE ap.uso = 't' " +
+				// MG  archivio_prodotti2fornitore   
+				"WHERE ap.uso = 't' AND ap2f.attivo = 't' " +
 				"AND ap.id_progr_cc IS NULL " +
 				"AND ap.in_produzione = 't' " +
 				"AND ap.codice NOT LIKE 'TEMP%' " +

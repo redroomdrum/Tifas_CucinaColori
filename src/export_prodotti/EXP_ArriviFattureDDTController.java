@@ -247,7 +247,8 @@ public class EXP_ArriviFattureDDTController implements Initializable
 				"AND pi.codice_prodotto = ap2f.codice_prodotto " +
 				"AND pi.codice_prodotto = ap.codice " +
 				"AND ap.codice = ap2f.codice_prodotto " +
-				"AND f.codice = ap2f.codice_fornitore ";
+				// MG  archivio_prodotti2fornitore   
+				"AND f.codice = ap2f.codice_fornitore AND ap2f.attivo = 't' ";
 		
 		switch (tipo_date)
 		{
