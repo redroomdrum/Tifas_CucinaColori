@@ -24,9 +24,11 @@
       </CheckBox>
       <TableView fx:id="jt_ricerca" layoutX="14.0" layoutY="52.0" onMouseClicked="#coloranteRicercaClick" prefHeight="200.0" prefWidth="200.0" style="-fx-font-size: 14px;" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="55.0">
          <columns>
-            <TableColumn fx:id="colCodice" editable="false" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
-            <TableColumn fx:id="colNome" editable="false" maxWidth="470.0" minWidth="470.0" prefWidth="470.0" resizable="false" sortable="false" text="Nome" />
-            <TableColumn fx:id="colFornitore" editable="false" maxWidth="340.0" minWidth="340.0" prefWidth="340.0" resizable="false" sortable="false" text="Fornitore" />
+            <!-- //MG : modifica archivio_prodotti2fornitore -->
+            <TableColumn fx:id="colCodice" editable="false" maxWidth="110.0" minWidth="110.0" prefWidth="110.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Codice" />
+            <TableColumn fx:id="colNome" editable="false" maxWidth="400.0" minWidth="400.0" prefWidth="400.0" resizable="false" sortable="false" text="Nome" />
+            <TableColumn fx:id="colFornitore" editable="false" maxWidth="260.0" minWidth="260.0" prefWidth="260.0" resizable="false" sortable="false" text="Fornitore" />
+            <TableColumn fx:id="colAttivoFornitore" editable="false" maxWidth="210.0" minWidth="210.0" prefWidth="210.0" resizable="false" sortable="false" style="-fx-alignment: CENTER;" text="Abilitato per fornitore" />
          </columns>
       </TableView>
       <AnchorPane layoutX="10.0" layoutY="270.0" prefWidth="200.0" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="290.0" AnchorPane.topAnchor="265.0">
@@ -220,6 +222,24 @@
          </cursor>
       </Button>
       <Button fx:id="jb_etichetta_man" layoutX="747.0" layoutY="595.0" mnemonicParsing="false" onMouseClicked="#stampaEtichettaManBtnClick" prefHeight="29.0" prefWidth="285.0" text="Stampa Etichetta Man" AnchorPane.bottomAnchor="10.0" AnchorPane.rightAnchor="10.0">
+         <font>
+            <Font name="Verdana" size="15.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <!-- //MG : modifica archivio_prodotti2fornitore -->
+      <Button fx:id="jb_disabilita" layoutX="720.0" layoutY="385.0" mnemonicParsing="false" onMouseClicked="#disabilitaBtnClick" prefHeight="29.0" prefWidth="128.0" text="Disabilita" visible="false" AnchorPane.rightAnchor="148.0" AnchorPane.topAnchor="385.0">
+         <font>
+            <Font name="Verdana" size="15.0" />
+         </font>
+         <cursor>
+            <Cursor fx:constant="HAND" />
+         </cursor>
+      </Button>
+      <!-- //MG : modifica archivio_prodotti2fornitore -->
+      <Button fx:id="jb_abilita" layoutX="858.0" layoutY="385.0" mnemonicParsing="false" onMouseClicked="#abilitaBtnClick" prefHeight="29.0" prefWidth="128.0" text="Abilita" visible="false" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="385.0">
          <font>
             <Font name="Verdana" size="15.0" />
          </font>

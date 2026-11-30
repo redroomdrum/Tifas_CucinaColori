@@ -74,6 +74,8 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private TableColumn<OrdineCreaRicercaTRow, String> colFornitore;
 	@FXML
+	private TableColumn<OrdineCreaRicercaTRow, String> colAttivoFornitore; //MG : modifica archivio_prodotti2fornitore
+	@FXML
 	private Label jl_codice;
 	@FXML
 	private Label jl_nome;
@@ -130,6 +132,10 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private Button jb_edit_prod;
 	@FXML
+	private Button jb_disabilita; //MG : modifica archivio_prodotti2fornitore
+	@FXML
+	private Button jb_abilita; //MG : modifica archivio_prodotti2fornitore
+	@FXML
 	private Label jl_quarantena;
 	
 	@Override
@@ -148,6 +154,10 @@ public class InfoProdottiController implements Initializable
 			setProdottoSel(codice, fornitore);
 		
 		jb_edit_prod.setVisible(false);
+		jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
+		jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
+		jb_disabilita.setDisable(true); //MG : modifica archivio_prodotti2fornitore
+		jb_abilita.setDisable(true); //MG : modifica archivio_prodotti2fornitore
 		jb_storico_aperture.setVisible(false);
 		
 		jb_copia_prodotto.setVisible(copyType != null);
@@ -196,6 +206,8 @@ public class InfoProdottiController implements Initializable
 				jb_copia_prodotto.setVisible(false);
 				jb_storico_aperture.setVisible(false);
 				jb_edit_prod.setVisible(false);
+				jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
+				jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
 				jb_etichetta_man.setVisible(false);
 				jb_etichetta.setVisible(false);
 				jb_etichetta_campione.setVisible(false);
@@ -215,6 +227,8 @@ public class InfoProdottiController implements Initializable
 			case 5:
 				jb_copia_prodotto.setVisible(false);
 				jb_edit_prod.setVisible(false);
+				jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
+				jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
 				jb_etichetta_man.setVisible(false);
 				jb_etichetta.setVisible(false);
 				jb_etichetta_campione.setVisible(false);
@@ -224,6 +238,8 @@ public class InfoProdottiController implements Initializable
 			case 6:
 				jb_copia_prodotto.setVisible(false);
 				jb_edit_prod.setVisible(false);
+				jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
+				jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
 				jb_etichetta_man.setVisible(false);
 				jb_etichetta.setVisible(false);
 				jb_etichetta_campione.setVisible(false);
@@ -242,11 +258,15 @@ public class InfoProdottiController implements Initializable
 			case 8:
 				jb_copia_prodotto.setVisible(false);
 				jb_edit_prod.setVisible(false);
+				jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
+				jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
 				jl_prezzo.setOnMouseClicked(null);
 				break;
 			case 9:
 				jb_copia_prodotto.setVisible(false);
 				jb_edit_prod.setVisible(false);
+				jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
+				jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
 				jb_load_msds.setVisible(false);
 				jb_load_st.setVisible(false);
 				jl_prezzo.setOnMouseClicked(null);
@@ -264,6 +284,7 @@ public class InfoProdottiController implements Initializable
 		colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
 		colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
 		colFornitore.setCellValueFactory(new PropertyValueFactory<>("fornitore"));
+		colAttivoFornitore.setCellValueFactory(new PropertyValueFactory<>("abilitatoFornitore")); //MG : modifica archivio_prodotti2fornitore
 	}
 	
 	@FXML
@@ -298,6 +319,10 @@ public class InfoProdottiController implements Initializable
 		paneST.setVisible(false);
 		setPermessi();
 		jb_edit_prod.setVisible(false);
+		jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
+		jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
+		jb_disabilita.setDisable(true); //MG : modifica archivio_prodotti2fornitore
+		jb_abilita.setDisable(true); //MG : modifica archivio_prodotti2fornitore
 		jb_storico_aperture.setVisible(false);
 		
 		jb_copia_prodotto.setVisible(copyType != null);
@@ -1218,7 +1243,11 @@ public class InfoProdottiController implements Initializable
 				jb_storico_aperture.setVisible(true);
 			
 			if (utente.getIdGruppo() == 3 || utente.getIdGruppo() == 4 || utente.getIdGruppo() == 7)
+			{
 				jb_edit_prod.setVisible(true);
+				jb_disabilita.setVisible(true); //MG : modifica archivio_prodotti2fornitore
+				jb_abilita.setVisible(true); //MG : modifica archivio_prodotti2fornitore
+			}
 			
 			jb_normative.setDisable(false);
 			jb_pericoli.setDisable(false);
@@ -1228,6 +1257,8 @@ public class InfoProdottiController implements Initializable
 			jb_etichetta_man.setDisable(false);
 			
 			setPermessi();
+			jb_disabilita.setDisable(!sel_row.isAttivoFornitore()); //MG : modifica archivio_prodotti2fornitore
+			jb_abilita.setDisable(sel_row.isAttivoFornitore()); //MG : modifica archivio_prodotti2fornitore
 		}
 		catch (SQLException ex)
 		{
@@ -1252,6 +1283,7 @@ public class InfoProdottiController implements Initializable
 					row.setCodice(p.getCodice());
 					row.setNome(p.getNome());
 					row.setFornitore(p.getFornitore());
+					row.setAttivoFornitore(p.isAttivoFornitore()); //MG : modifica archivio_prodotti2fornitore
 					
 					al_data.add(row);
 				}
@@ -1527,6 +1559,130 @@ public class InfoProdottiController implements Initializable
 			ex.printStackTrace();
 			netLogger.addLogString("Errore nel metodo editProdBtnClick in InfoProdottiController");
 			netLogger.addExceptionLogString(LogType.IO_EXC, ex, "NuovoProdotto.fxml");
+		}
+	}
+	
+	//MG : modifica archivio_prodotti2fornitore
+	@FXML
+	private void disabilitaBtnClick(MouseEvent event)
+	{
+		cambiaStatoFornitore(false);
+	}
+	
+	//MG : modifica archivio_prodotti2fornitore
+	@FXML
+	private void abilitaBtnClick(MouseEvent event)
+	{
+		cambiaStatoFornitore(true);
+	}
+	
+	//MG : modifica archivio_prodotti2fornitore
+	private void cambiaStatoFornitore(boolean attivo)
+	{
+		OrdineCreaRicercaTRow sel_row = jt_ricerca.getSelectionModel().getSelectedItem();
+		
+		if (sel_row == null || sel_row.isAttivoFornitore() == attivo)
+			return;
+		
+		fornitore.beans.Fornitore fornitoreSel = FornitoreSing.getInstance(false).getFornitoreByNome(sel_row.getFornitore());
+		
+		if (fornitoreSel == null)
+		{
+			DialogCreator.showAlertDialog("Attenzione",
+					"Il fornitore del prodotto selezionato non è stato trovato",
+					"", Alert.AlertType.WARNING);
+			
+			return;
+		}
+		
+		Boolean conferma = DialogCreator.showConfirmDialogV2("",
+				attivo ? "Abilitazione prodotto" : "Disabilitazione prodotto",
+				"Vuoi " + (attivo ? "abilitare" : "disabilitare") + " il prodotto " + sel_row.getCodice()
+						+ " per il fornitore " + sel_row.getFornitore() + "?",
+				"Si", "No");
+		
+		if (conferma == null || !conferma)
+			return;
+		
+		String flag = attivo ? "t" : "f";
+		String sqlAp2f = "UPDATE archivio_prodotti2fornitore "
+				+ "SET attivo = '" + flag + "' "
+				+ "WHERE codice_prodotto = '" + sel_row.getCodice() + "' "
+				+ "AND codice_fornitore = '" + fornitoreSel.getCodice() + "'";
+		String sqlUso = "UPDATE archivio_prodotti "
+				+ "SET uso = '" + flag + "' "
+				+ "WHERE codice = '" + sel_row.getCodice() + "'";
+		String sqlAttivi = "SELECT codice_prodotto "
+				+ "FROM archivio_prodotti2fornitore "
+				+ "WHERE codice_prodotto = '" + sel_row.getCodice() + "' "
+				+ "AND (attivo IS NULL OR attivo = 't')";
+		
+		try
+		{
+			ConnessionePG con = new ConnessionePG(dbTifas);
+			
+			con.update(sqlAp2f);
+			
+			boolean articoloAggiornato = false;
+			
+			if (attivo)
+			{
+				con.update(sqlUso);
+				articoloAggiornato = true;
+			}
+			else
+			{
+				ArrayList<TreeMap<String, String>> alAttivi = con.getResultAlTm(sqlAttivi);
+				
+				if (alAttivi == null || alAttivi.isEmpty())
+				{
+					con.update(sqlUso);
+					articoloAggiornato = true;
+				}
+			}
+			
+			con.close();
+			
+			String azione = (attivo ? "Abilitato" : "Disabilitato")
+					+ " il prodotto " + sel_row.getCodice()
+					+ " per il fornitore " + sel_row.getFornitore();
+			
+			if (articoloAggiornato)
+				azione += attivo
+						? ". Articolo riabilitato"
+						: ". Articolo disabilitato: tutti i fornitori sono disabilitati";
+			
+			inserisciLog(azione);
+			
+			String codice = sel_row.getCodice();
+			String nomeFornitore = sel_row.getFornitore();
+			
+			lp.reload();
+			ricercaColorante(jtf_prodotto.getText().trim());
+			
+			OrdineCreaRicercaTRow nuova = null;
+			
+			for (OrdineCreaRicercaTRow row : jt_ricerca.getItems())
+				if (row.getCodice().equals(codice) && row.getFornitore().equals(nomeFornitore))
+				{
+					nuova = row;
+					
+					break;
+				}
+			
+			if (nuova != null)
+			{
+				jt_ricerca.getSelectionModel().select(nuova);
+				selColorante();
+			}
+			else
+				clear();
+		}
+		catch (SQLException ex)
+		{
+			ex.printStackTrace();
+			netLogger.addLogString("Errore nel metodo cambiaStatoFornitore in InfoProdottiController");
+			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sqlAp2f);
 		}
 	}
 }
