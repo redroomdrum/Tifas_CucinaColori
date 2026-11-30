@@ -84,8 +84,9 @@ public class InfoProdottiController implements Initializable
 	@FXML
 	private TableColumn<OrdineCreaRicercaTRow, String> colFornitore;
 	@FXML
-
 	private TableColumn<OrdineCreaRicercaTRow, Boolean> colInUso;
+
+	@FXML
 	private TableColumn<OrdineCreaRicercaTRow, String> colAttivoFornitore; //MG : modifica archivio_prodotti2fornitore
 
 	@FXML
@@ -146,9 +147,6 @@ public class InfoProdottiController implements Initializable
 	private Button jb_edit_prod;
 	@FXML
 	private Button jb_abilita_disabilita_prod;
-	private Button jb_disabilita; //MG : modifica archivio_prodotti2fornitore
-	@FXML
-	private Button jb_abilita; //MG : modifica archivio_prodotti2fornitore
 	@FXML
 	private Label jl_quarantena;
 	@FXML
@@ -183,10 +181,6 @@ public class InfoProdottiController implements Initializable
 			setProdottoSel(codice, fornitore);
 		
 		jb_edit_prod.setVisible(false);
-		jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
-		jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
-		jb_disabilita.setDisable(true); //MG : modifica archivio_prodotti2fornitore
-		jb_abilita.setDisable(true); //MG : modifica archivio_prodotti2fornitore
 		jb_storico_aperture.setVisible(false);
 		jb_abilita_disabilita_prod.setVisible(false);
 		jb_copia_prodotto.setVisible(copyType != null);
@@ -236,8 +230,6 @@ public class InfoProdottiController implements Initializable
 				jb_copia_prodotto.setVisible(false);
 				jb_storico_aperture.setVisible(false);
 				jb_edit_prod.setVisible(false);
-				jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
-				jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
 				jb_etichetta_man.setVisible(false);
 				jb_etichetta.setVisible(false);
 				jb_etichetta_campione.setVisible(false);
@@ -260,8 +252,6 @@ public class InfoProdottiController implements Initializable
 				jb_copia_prodotto.setVisible(false);
 				jb_abilita_disabilita_prod.setVisible(false);
 				jb_edit_prod.setVisible(false);
-				jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
-				jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
 				jb_etichetta_man.setVisible(false);
 				jb_etichetta.setVisible(false);
 				jb_etichetta_campione.setVisible(false);
@@ -271,8 +261,6 @@ public class InfoProdottiController implements Initializable
 			case 6:
 				jb_copia_prodotto.setVisible(false);
 				jb_edit_prod.setVisible(false);
-				jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
-				jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
 				jb_etichetta_man.setVisible(false);
 				jb_etichetta.setVisible(false);
 				jb_etichetta_campione.setVisible(false);
@@ -295,16 +283,11 @@ public class InfoProdottiController implements Initializable
 				jb_copia_prodotto.setVisible(false);
 				jb_edit_prod.setVisible(false);
 				jb_abilita_disabilita_prod.setVisible(false);
-
-				jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
-				jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
 				jl_prezzo.setOnMouseClicked(null);
 				break;
 			case 9:
 				jb_copia_prodotto.setVisible(false);
 				jb_edit_prod.setVisible(false);
-				jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
-				jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
 				jb_load_msds.setVisible(false);
 				jb_load_st.setVisible(false);
 				jb_abilita_disabilita_prod.setVisible(false);
@@ -379,12 +362,7 @@ public class InfoProdottiController implements Initializable
 		paneST.setVisible(false);
 		setPermessi();
 		jb_edit_prod.setVisible(false);
-		jb_disabilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
-		jb_abilita.setVisible(false); //MG : modifica archivio_prodotti2fornitore
-		jb_disabilita.setDisable(true); //MG : modifica archivio_prodotti2fornitore
-		jb_abilita.setDisable(true); //MG : modifica archivio_prodotti2fornitore
 		jb_storico_aperture.setVisible(false);
-		
 		jb_copia_prodotto.setVisible(copyType != null);
 		jb_normative.setDisable(true);
 		jb_pericoli.setDisable(true);
@@ -1410,8 +1388,6 @@ public class InfoProdottiController implements Initializable
 			if (utente.getIdGruppo() == 3 || utente.getIdGruppo() == 4 || utente.getIdGruppo() == 7)
 			{
 				jb_edit_prod.setVisible(true);
-				jb_disabilita.setVisible(true); //MG : modifica archivio_prodotti2fornitore
-				jb_abilita.setVisible(true); //MG : modifica archivio_prodotti2fornitore
 			}
 			
 			if (utente.getIdGruppo() != 0 && utente.getIdGruppo() != 2)
@@ -1433,8 +1409,6 @@ public class InfoProdottiController implements Initializable
 			jb_abilita_disabilita_prod.setDisable(false);
 			
 			setPermessi();
-			jb_disabilita.setDisable(!sel_row.isAttivoFornitore()); //MG : modifica archivio_prodotti2fornitore
-			jb_abilita.setDisable(sel_row.isAttivoFornitore()); //MG : modifica archivio_prodotti2fornitore
 		}
 		catch (SQLException ex)
 		{
@@ -1873,12 +1847,13 @@ public class InfoProdottiController implements Initializable
 
 	class BooleanCell extends TableCell<OrdineCreaRicercaTRow, Boolean> {
 		private CheckBox checkBox;
+
 		public BooleanCell() {
 			checkBox = new CheckBox();
 			checkBox.setDisable(true);
 			checkBox.selectedProperty().addListener(new ChangeListener<Boolean>() {
 				public void changed(ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
-					if(isEditing())
+					if (isEditing())
 						commitEdit(newValue == null ? false : newValue);
 				}
 			});
@@ -1886,6 +1861,7 @@ public class InfoProdottiController implements Initializable
 			this.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
 			this.setEditable(true);
 		}
+
 		@Override
 		public void startEdit() {
 			super.startEdit();
@@ -1895,21 +1871,26 @@ public class InfoProdottiController implements Initializable
 			checkBox.setDisable(false);
 			checkBox.requestFocus();
 		}
+
 		@Override
 		public void cancelEdit() {
 			super.cancelEdit();
 			checkBox.setDisable(true);
 		}
+
 		public void commitEdit(Boolean value) {
 			super.commitEdit(value);
 			checkBox.setDisable(true);
 		}
+
 		@Override
 		public void updateItem(Boolean item, boolean empty) {
 			super.updateItem(item, empty);
 			if (!isEmpty()) {
 				checkBox.setSelected(item);
 			}
+		}
+	}
 
 	
 	//MG : modifica archivio_prodotti2fornitore
