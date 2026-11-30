@@ -253,11 +253,6 @@
       </Button>
 
       <Button fx:id="jb_copia_prodotto" layoutX="723.0" layoutY="397.0" mnemonicParsing="false" onMouseClicked="#copiaProdottoBtnClick" prefWidth="267.0" text="Copia prodotto selezionato" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="397.0">
-      </Button>
-
-      <!-- //MG : modifica archivio_prodotti2fornitore -->
-      <Button fx:id="jb_disabilita" layoutX="720.0" layoutY="385.0" mnemonicParsing="false" onMouseClicked="#disabilitaBtnClick" prefHeight="29.0" prefWidth="128.0" text="Disabilita" visible="false" AnchorPane.rightAnchor="148.0" AnchorPane.topAnchor="385.0">
-
          <font>
             <Font name="Verdana" size="15.0" />
          </font>
@@ -265,20 +260,7 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-
       <Button fx:id="jb_storico_aperture" layoutX="723.0" layoutY="481.0" mnemonicParsing="false" onMouseClicked="#storicoApertureBtnClick" prefWidth="267.0" text="Storico aperture" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="481.0">
-
-      <!-- //MG : modifica archivio_prodotti2fornitore -->
-      <Button fx:id="jb_abilita" layoutX="858.0" layoutY="385.0" mnemonicParsing="false" onMouseClicked="#abilitaBtnClick" prefHeight="29.0" prefWidth="128.0" text="Abilita" visible="false" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="385.0">
-         <font>
-            <Font name="Verdana" size="15.0" />
-         </font>
-         <cursor>
-            <Cursor fx:constant="HAND" />
-         </cursor>
-      </Button>
-      <Button fx:id="jb_copia_prodotto" layoutX="938.0" layoutY="499.0" mnemonicParsing="false" onMouseClicked="#copiaProdottoBtnClick" prefWidth="267.0" text="Copia prodotto selezionato" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="420.0">
-
          <font>
             <Font name="Verdana" size="15.0" />
          </font>

@@ -50,6 +50,7 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -1649,13 +1650,11 @@ public class InfoProdottiController implements Initializable
 			return;
 
 		try
-
-
-
 		{
 
 			String codice = sel_row.getCodice();
 			boolean uso = sel_row.getInUso();
+			/*
 			LocalDate dataFineVal = LocalDate.now();
 			if (uso == true){
 				dataFineVal =  CustomDialogCreator.showDatePicker("Immettere data di fine validaità", "Fine Validità");
@@ -1668,12 +1667,18 @@ public class InfoProdottiController implements Initializable
 				}
 			}
 
+			 */
+
 
 			my.metodi.ConnessionePG con = new my.metodi.ConnessionePG(dbTifas);
 
 			{
 
 				if (uso == true){
+
+					cambiaStatoFornitore(true);
+
+					/*
 					String sql = "UPDATE archivio_prodotti set uso = " +  ( uso ? "false" : "true" ) +   ", data_fine_utilizzo = '" + dataFineVal.toString() + "' WHERE codice = '"+codice +"'";
 					con.update(sql);
 
@@ -1681,9 +1686,13 @@ public class InfoProdottiController implements Initializable
 					DialogCreator.showAlertDialog("Attenzione",
 							"Il prodotto " +  codice + " non è più in uso",
 							"", Alert.AlertType.WARNING);
-
+					*/
 
 				}else {
+
+					cambiaStatoFornitore(false);
+
+					/*
 					String sql = "UPDATE archivio_prodotti set uso = " +  ( uso ? "false" : "true" ) +   ", data_fine_utilizzo = NULL WHERE codice = '"+codice +"'";
 					con.update(sql);
 
@@ -1691,6 +1700,8 @@ public class InfoProdottiController implements Initializable
 					DialogCreator.showAlertDialog("Attenzione",
 							"Il prodotto " +  codice + " è in uso",
 							"", Alert.AlertType.INFORMATION);
+
+					 */
 
 				}
 
@@ -1892,20 +1903,7 @@ public class InfoProdottiController implements Initializable
 		}
 	}
 
-	
-	//MG : modifica archivio_prodotti2fornitore
-	@FXML
-	private void disabilitaBtnClick(MouseEvent event)
-	{
-		cambiaStatoFornitore(false);
-	}
-	
-	//MG : modifica archivio_prodotti2fornitore
-	@FXML
-	private void abilitaBtnClick(MouseEvent event)
-	{
-		cambiaStatoFornitore(true);
-	}
+
 	
 	//MG : modifica archivio_prodotti2fornitore
 	private void cambiaStatoFornitore(boolean attivo)
@@ -1940,80 +1938,60 @@ public class InfoProdottiController implements Initializable
 				+ "SET attivo = '" + flag + "' "
 				+ "WHERE codice_prodotto = '" + sel_row.getCodice() + "' "
 				+ "AND codice_fornitore = '" + fornitoreSel.getCodice() + "'";
-		String sqlUso = "UPDATE archivio_prodotti "
-				+ "SET uso = '" + flag + "' "
-				+ "WHERE codice = '" + sel_row.getCodice() + "'";
-		String sqlAttivi = "SELECT codice_prodotto "
-				+ "FROM archivio_prodotti2fornitore "
-				+ "WHERE codice_prodotto = '" + sel_row.getCodice() + "' "
-				+ "AND (attivo IS NULL OR attivo = 't')";
-		
+
+
+
 		try
 		{
+
 			ConnessionePG con = new ConnessionePG(dbTifas);
-			
 			con.update(sqlAp2f);
-			
-			boolean articoloAggiornato = false;
-			
-			if (attivo)
-			{
-				con.update(sqlUso);
-				articoloAggiornato = true;
-			}
-			else
-			{
-				ArrayList<TreeMap<String, String>> alAttivi = con.getResultAlTm(sqlAttivi);
-				
-				if (alAttivi == null || alAttivi.isEmpty())
-				{
-					con.update(sqlUso);
-					articoloAggiornato = true;
+
+			String sqlCheck  ="select count(*) as C from  archivio_prodotti2fornitore where attivo = 't' and  codice_prodotto = '" + sel_row.getCodice() + "' ";
+
+			ResultSet  resultSet = con.getConn().prepareStatement(sqlCheck).executeQuery();
+			resultSet.next();
+			Long abilitato_count = resultSet.getLong("C");
+
+			if (abilitato_count == 0 && sel_row.getInUso()){
+
+				// disabilitato;
+				LocalDate dataFineVal =  CustomDialogCreator.showDatePicker("Immettere data di fine validaità", "Fine Validità");
+				if (dataFineVal == null){
+					dataFineVal = LocalDate.now();
 				}
+
+				String sql = "UPDATE archivio_prodotti set uso = " +   "false" +   ", data_fine_utilizzo = '" + dataFineVal.toString() + "' WHERE codice = '"+ sel_row.getCodice() +"'";
+				con.update(sql);
+
+				DialogCreator.showAlertDialog("Attenzione",
+						"Il prodotto " +  sel_row.getCodice() + " non è più in uso",
+						"", Alert.AlertType.WARNING);
+
+
+			}else if ( abilitato_count > 0 && !sel_row.getInUso()){
+				// abilito
+
+				String sql = "UPDATE archivio_prodotti set uso = " +  "true" +   ", data_fine_utilizzo = NULL WHERE codice = '"+sel_row.getCodice()  +"'";
+				con.update(sql);
+
+				DialogCreator.showAlertDialog("Attenzione",
+						"Il prodotto " +  sel_row.getCodice()  + " è in uso",
+						"", Alert.AlertType.INFORMATION);
+
 			}
+
+
 			
-			con.close();
-			
-			String azione = (attivo ? "Abilitato" : "Disabilitato")
-					+ " il prodotto " + sel_row.getCodice()
-					+ " per il fornitore " + sel_row.getFornitore();
-			
-			if (articoloAggiornato)
-				azione += attivo
-						? ". Articolo riabilitato"
-						: ". Articolo disabilitato: tutti i fornitori sono disabilitati";
-			
-			inserisciLog(azione);
-			
-			String codice = sel_row.getCodice();
-			String nomeFornitore = sel_row.getFornitore();
-			
-			lp.reload();
-			ricercaColorante(jtf_prodotto.getText().trim());
-			
-			OrdineCreaRicercaTRow nuova = null;
-			
-			for (OrdineCreaRicercaTRow row : jt_ricerca.getItems())
-				if (row.getCodice().equals(codice) && row.getFornitore().equals(nomeFornitore))
-				{
-					nuova = row;
-					
-					break;
-				}
-			
-			if (nuova != null)
-			{
-				jt_ricerca.getSelectionModel().select(nuova);
-				selColorante();
-			}
-			else
-				clear();
+
 		}
 		catch (SQLException ex)
 		{
 			ex.printStackTrace();
 			netLogger.addLogString("Errore nel metodo cambiaStatoFornitore in InfoProdottiController");
 			netLogger.addExceptionLogString(LogType.SQL_EXC, ex, sqlAp2f);
+		} finally {
+
 		}
 	}
 }
